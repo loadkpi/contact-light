@@ -167,9 +167,17 @@ def visibility(h,x,z,step):
     altitude = h-(x*x+z*z)/(2*R)
     ray = nd.map_coordinates(altitude,[row-shift,col],order=1,mode='nearest')
     ray -= x*np.tan(el)/np.sin(az)
-    clearance = np.maximum.accumulate(ray[:,::-1],axis=1)[:,::-1]-ray
+    # Local incidence handles the immediate slope. Compare against the
+    # horizon beyond it so even sunlit samples retain signed clearance.
+    horizon = np.maximum.accumulate(ray[:,::-1],axis=1)[:,::-1]
+    clearance = np.full_like(ray,-step)
+    clearance[:,:-2] = horizon[:,2:]-ray[:,:-2]
     blocked = nd.map_coordinates(clearance,[row+shift,col],order=1,mode='nearest')
-    return np.rint(255*(1-smooth(blocked/.45))).astype('uint8')
+    # Filter in metres before mapping to bytes to keep sub-cell edges.
+    blocked = nd.gaussian_filter(blocked,2.4/step)
+    lit = smooth((1.1-blocked)/1.45)
+    # Antialias diagonal crossings before triangle interpolation.
+    return np.rint(255*nd.gaussian_filter(lit,1.6/step)).astype('uint8')
 
 
 def photos():
@@ -207,11 +215,22 @@ def photos():
         sign = 1 if r is hib else -1
         donor = np.ix_(np.flatnonzero(iz[:,0])-round(144/p),ix[0])
         tone = 138+sign*40*np.tanh((a-low)/50)+7*np.tanh((low-140)/54)
+        if r is hib:
+            # Near clipping, isolated dark marks are baked shadows against
+            # featureless white terrain. Use grain for detail in these areas.
+            clipped = nd.gaussian_filter((a>=250).astype('f'),14)
+            tone = 138+(tone-138)*(1-.94*smooth((clipped-.2)/.4))
         # Match local contrast before feathering. No filter across a patch edge.
         wgt = smooth((mask+7)/7)
         tone[patch] = 138+((tone[patch]-138)*(1-wgt)+(tone[donor]-138)*wgt)/np.hypot(wgt,1-wgt)
         image = Image.fromarray(tone.astype('uint8'))
-        image.save(out/(name+'.webp'),quality=80,method=5)
+        path = out/(name+'.webp')
+        image.save(path,quality=80,method=5)
+        if r is hib:
+            # West's clipped sunlit wall should retain little baked contrast.
+            with Image.open(path) as flight:
+                wall = flight.crop((2470,1210,2530,1350)).convert('L')
+                assert np.asarray(wall).std()<3
 
 
 

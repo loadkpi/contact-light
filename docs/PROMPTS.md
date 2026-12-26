@@ -273,3 +273,9 @@ Should you do commits ?
 ````text
 Initialized empty Git repository. Do commits
 ````
+
+## 023 · Received 2026-12-26T22:24:40+02:00
+
+````text
+Shadows in West Crater and Rim views look broken. West: the crater shadow has jagged spikes along its edges and a straight cut-off at the top. Rim: dark streaks smear across the sunlit wall
+````

@@ -98,3 +98,22 @@ test('lossless result map covers the stage and West, radio unchanged',()=>{
   assert.equal(createHash('sha256').update(asset('radio.mp3')).digest('hex'),
     '2c75c9ec495cc3b5c4fbb53289eb50954bcbbaa796cd2fe68e996f8917403b70');
 });
+
+test('West shadow crosses the far wall smoothly between grid samples', () => {
+  const edge=[];
+  for(let row=414;row<=458;row++) {
+    const light=col=>visibility.getX(row*1025+col);
+    let col=740;
+    while(col<800 && light(col)>.5) col++;
+    assert.ok(col>740 && col<800);
+    edge.push(col-1+(light(col-1)-.5)/(light(col-1)-light(col)));
+  }
+  // Reject spikes and long runs locked to the same grid column.
+  for(let i=2;i<edge.length;i++) {
+    assert.ok(Math.abs(edge[i]-2*edge[i-1]+edge[i-2])<.3);
+    if(i>=8) {
+      const span=edge.slice(i-8,i+1);
+      assert.ok(Math.max(...span)-Math.min(...span)>.1);
+    }
+  }
+});
