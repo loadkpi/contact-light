@@ -303,3 +303,108 @@ Give me the full promt for Day 3. Should I still run it with medium effort ?
 ````text
 Could you run chromium or should it be installed as mcp?
 ````
+
+## 028 · Received 2026-12-26T22:56:24+02:00
+
+````text
+Apply my feedback and execute Day 3 of docs/PLAN.md.
+
+Follow AGENTS.md. Read STATE.md, the relevant sections of docs/PLAN.md and docs/BRIEF.md, and the applicable evidence in SOURCES.md.
+
+Today's objective is to make Eagle flyable over the real Apollo 11 landing site, with historically grounded descent dynamics, a reproducible takeover state and deterministic simulation.
+
+Day 2 feedback:
+- I inspected the terrain in my browser. It looks good.
+- The corrected West Crater and Rim shadows are accepted.
+- Preserve the current terrain, lighting, imagery and historical audio.
+- No further visual polishing is needed today unless a regression appears.
+
+All planned reference PDFs are available locally. Check STATE.md, SOURCES.md and downloads.sha256 for locations and verification results. Avoid unnecessary downloads and repeated verification of large files.
+
+Day 3 priorities:
+
+1. Historical reconstruction
+- Derive the P66 manual takeover state at mission elapsed time 102:43:22.
+- Establish position, altitude, horizontal and vertical velocities, attitude, heading, spacecraft mass and remaining descent propellant.
+- Verify coordinate transformations against the existing lunar terrain.
+- Confirm that the reconstructed initial position and flight path fit the terrain coverage.
+- Use the mission report, NASA technical note, LM operations handbook and other downloaded references.
+- Treat earlier estimates as provisional.
+- Distinguish documented measurements, derived estimates, unresolved uncertainties and simulation choices.
+- Never invent historical precision.
+
+2. Flight dynamics
+- Implement deterministic fixed-step simulation independent of rendering frame rate.
+- Use SI units internally.
+- Implement lunar gravity, three-dimensional translation, thrust direction, engine limits, changing spacecraft mass and propellant consumption.
+- Implement rate-command attitude control with attitude hold on key release and fixed heading.
+- Implement P66-style vertical descent guidance, including compensation for tilt and changing mass.
+- Allow braking, hovering and climbing within physical limits.
+- Do not introduce hidden horizontal braking, automatic leveling or adaptive physics.
+- Distinguish remaining propellant, operational reserves and estimated usable flight time.
+
+3. Developer flight prototype
+- Make the simulation accessible through a documented developer URL parameter.
+- Preserve the existing inspection views.
+- Start directly at the reconstructed takeover state.
+- Make the prototype genuinely flyable over the existing terrain.
+- Implement W/S and A/D controls, including arrow-key equivalents, as specified in the brief.
+- Implement Q/E commanded descent-rate changes of 1 ft/s per pulse, with controlled key repeat.
+- Provide a simple restart mechanism that restores exactly the same initial conditions.
+- Provide a minimal developer readout sufficient to evaluate terrain clearance, velocity, attitude, commanded descent rate, thrust, fuel and elapsed simulation time.
+- Use feet and ft/s for flight readouts.
+- Keep the interface deliberately minimal. The finished cockpit belongs to Day 4.
+
+4. Deterministic replay and performance
+- Implement one minimal developer-only fixed-input replay.
+- Record inputs against simulation ticks.
+- Establish reproducible state checkpoints and final results.
+- Verify that different rendering cadences produce equivalent simulation outcomes within documented numerical tolerance.
+- Record per-phase frame timings, average FPS, slow frames and worst-performing phases where the environment permits.
+- Make performance measurements accessible to me for testing on my actual hardware.
+- Do not claim hardware performance that has not been measured.
+
+5. Automated validation
+- Verify thrust direction and coordinate signs.
+- Verify free fall and horizontal coasting.
+- Verify attitude hold after releasing controls.
+- Verify acceleration, opposite-tilt braking and leveling.
+- Verify hover, climb, descent and engine saturation.
+- Verify vertical-rate command increments.
+- Verify mass loss and propellant consumption.
+- Verify deterministic restart and replay across different display cadences.
+- Check physical plausibility against historical evidence where available.
+- Run all existing regression tests, including the terrain and shadow tests.
+
+Important:
+- Work within Day 3 scope.
+- Do not implement the finished cockpit, automatic approach sequence, landing scoring, detailed collision system, hazards, dust or other future features.
+- Keep unsupported historical scoring disabled.
+- Preserve the four essential project requirements in docs/BRIEF.md.
+- Keep the browser build self-contained, with no external runtime dependencies.
+- Resolve technical decisions independently within the agreed brief.
+- Use Sol for targeted online research only when a specific unanswered question blocks progress. Request primary sources, precise locators and concise findings.
+- Inspect only relevant PDF pages and small data windows. Avoid dumping large files into the conversation.
+- Prefer deterministic tests and numerical or geometric validation over repeated screenshot playthroughs.
+- Keep token consumption economical. We are working within a weekly Plus allowance.
+- If permissions, historical evidence or inputs are missing, complete all independent work before reporting the blocker.
+- Make meaningful local Git commits as soon as coherent changes work, where permitted.
+- Preserve existing Git history and owner changes.
+
+Continue until the Day 3 acceptance criteria are satisfied or genuinely blocked.
+
+Finish with a concise report covering:
+1. What works and what I can fly.
+2. The reconstructed takeover state, with units and confidence in each significant value.
+3. The physics model, important assumptions and historical uncertainties.
+4. Automated test results and replay determinism.
+5. Performance measurements, known risks and untested hardware.
+6. Exact commands and URL to run the flight prototype.
+7. My 10–15 minute flight-testing checklist, including what correct flight behavior should feel like.
+8. Anything I need to download or prepare before Day 4.
+9. Git commit and deployment status.
+
+Update STATE.md, SOURCES.md, docs/PROMPTS.md and other relevant documentation as required.
+
+Start now.
+````
