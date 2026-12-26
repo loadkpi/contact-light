@@ -23,3 +23,6 @@ dialog form { text-align:right; margin-bottom:12px }
 .pair { display:flex; gap:16px; margin:14px 0 24px }
 figure { margin:0; min-width:0 }
 figure canvas { max-width:100%; height:auto }
+.flight header,.flight section { display:none }
+.flight main { padding:2vh 2vw }
+.flight pre { margin:0; align-self:flex-start; background:#090909cf; padding:10px; line-height:1.4; color:#ffe0a6 }

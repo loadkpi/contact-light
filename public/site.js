@@ -242,6 +242,13 @@ export async function renderSite(canvas) {
   const scene=new THREE.Scene();
   scene.add(new THREE.Mesh(relief(site,bytes,new Uint8Array(light)),
     new THREE.ShaderMaterial({vertexShader,fragmentShader,uniforms})));
+  const mode = new URLSearchParams(location.search).get("flight");
+  if (mode==="1" || mode==="replay") {
+    const {fly} = await import("./pilot.js");
+    fly(canvas,renderer,scene,coreHeight(site,scene.children[0].geometry),mode==="replay");
+    canvas.dataset.ready="true";
+    return;
+  }
   function draw(){
     const {clientWidth:w,clientHeight:h}=canvas;
     renderer.setSize(w,h,false);
@@ -252,4 +259,21 @@ export async function renderSite(canvas) {
   window.addEventListener('resize',draw);
   window.addEventListener('hashchange',draw);
   canvas.dataset.ready='true';
+}
+
+// Same diagonal as relief(). Stay inside the innermost unstitched cells.
+export function coreHeight(site,geometry) {
+  const [left,top,right,bottom,step] = site.levels[0];
+  const cols = (right-left)/step, rows = (bottom-top)/step;
+  const p = geometry.attributes.position;
+  return (x,z) => {
+    const u = ((x-site.origin[0])/site.scale[0]-left)/step;
+    const v = ((z-site.origin[1])/site.scale[1]-top)/step;
+    const i = Math.floor(u), j = Math.floor(v);
+    if (i<1 || j<1 || i>=cols-1 || j>=rows-1) return NaN;
+    const a = j*(cols+1)+i, b = a+cols+1;
+    const du = u-i, dv = v-j;
+    if (du+dv<=1) return p.getY(a)*(1-du-dv)+p.getY(a+1)*du+p.getY(b)*dv;
+    return p.getY(b+1)*(du+dv-1)+p.getY(a+1)*(1-dv)+p.getY(b)*(1-du);
+  };
 }

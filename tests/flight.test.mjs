@@ -94,3 +94,31 @@ test('key aliases, opposing inputs, short pulses and tick repeat',()=>{
   step(s,keys.read(34));
   near(s.down,ft);
 });
+
+import {fly} from '../public/pilot.js';
+test('developer input preserves short taps between frames, blur and exact restart',t=>{
+  const handlers = {};
+  let frame;
+  const hud = {append() {}, prepend() {}};
+  const globals = {
+    window:{}, document:{body:{classList:{add(){}}},createElement:()=>hud,querySelector:()=>hud},
+    addEventListener:(type,fn)=>handlers[type]=fn,
+    requestAnimationFrame:fn=>{ frame=fn; },cancelAnimationFrame:()=>{}
+  };
+  Object.assign(globalThis,globals);
+  t.after(()=>{ for (const key of Object.keys(globals)) delete globalThis[key]; });
+  fly({clientWidth:960,clientHeight:533},{setSize(){},render(){}},{},()=>0,false);
+  const event = (type,timeStamp,code)=>handlers[type]({type,timeStamp,code,preventDefault(){}});
+  frame(100);
+  const initial = {...window.flight.state};
+  event('keydown',150,'ArrowUp');
+  event('keyup',155,'ArrowUp');
+  event('keydown',200,'KeyQ');
+  event('blur',210);
+  frame(1100);
+  near(window.flight.state.pitch,initial.pitch+.1*deg);
+  near(window.flight.state.down,initial.down-ft);
+  event('keydown',1120,'KeyR');
+  assert.deepEqual(window.flight.state,initial);
+  assert.deepEqual(window.flight.events,[]);
+});

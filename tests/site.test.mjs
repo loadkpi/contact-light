@@ -142,3 +142,54 @@ test('West flank lighting has continuous edges and spares the central wall',()=>
     }
   }
 });
+
+import {coreHeight} from '../public/site.js';
+import {run,replay,endTick,ft,mass,hz} from '../public/flight.js';
+const ground = coreHeight(site,grid);
+test('takeover and mapped flight track fit the native core, triangle heights match rays',()=>{
+  const r = run(ground,replay,endTick);
+  const s = r.state;
+  assert.equal(s.x,2700*ft);
+  assert.equal(s.z,400*ft);
+  assert.equal(s.y-ground(s.x,s.z),410*ft);
+  assert.ok(mass(s)>7800 && mass(s)<8000);
+  assert.ok(ground(550,104)<-20);
+  assert.ok(Number.isNaN(ground(1025,0)));
+  for (const ms of [0,19000,138000]) {
+    r.advance(ms);
+    const ray = new Raycaster(new Vector3(s.x,300,s.z),new Vector3(0,-1,0));
+    const hit = ray.intersectObject(mesh)[0];
+    assert.ok(Math.abs(hit.point.y-ground(s.x,s.z))<.0001);
+    if (ms===19000) assert.ok(Math.hypot(s.x-550,s.z-104)<30);
+  }
+  assert.equal(s.tick,endTick);
+  assert.ok(Math.abs(s.prop-770*.45359237)<10);
+  assert.ok(s.y-ground(s.x,s.z)>0);
+});
+test('restart and cadence-independent checkpoints over rendered terrain',()=>{
+  function play(pattern) {
+    const r = run(ground,replay,endTick);
+    let elapsed = 0, i = 0;
+    while (elapsed<138000) {
+      elapsed += pattern[i++%pattern.length];
+      r.advance(elapsed);
+    }
+    assert.equal(r.advance(140000),'Replay complete');
+    return r.checkpoints;
+  }
+  const expected = play([1000/60]);
+  for (const pattern of [[1000/60],[1000/30],[1000/144],[7,52,16,203,5]]) {
+    assert.deepEqual(play(pattern),expected);
+  }
+  const rows = [[30,418.927235,53.102253,103.454846,797.590588],
+    [60,127.837854,34.807884,84.988127,671.454584],
+    [90,45.562084,16.519884,66.521408,546.879107],
+    [120,25.234494,5.244826,48.054688,424.848809],
+    [138,13.037939,-.241576,36.974657,353.030836]];
+  assert.equal(expected.length,rows.length);
+  rows.forEach(([time,...values],i)=>{
+    const s = expected[i];
+    assert.equal(s.tick,time*hz);
+    values.forEach((v,j)=>assert.ok(Math.abs(v-[s.x,s.y,s.z,s.prop][j])<1e-6));
+  });
+});
