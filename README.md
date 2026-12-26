@@ -12,7 +12,7 @@ Open [localhost](http://localhost:8000/). Use [Approach](http://localhost:8000/#
 
 Playback starts on user action. The buttons play from approach, estimated P66, just before contact and just before the report. The terrain stays still. Recorded calls describe Apollo 11. The preview needs only public/ and makes no external requests. No video ships today. Desktop players will never fetch the planned mobile-only video.
 
-Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, orientation and camera coverage. GitHub Actions tests main and publishes only public/ to Pages. Current file sum is 9,857,886 bytes, or 8,210,342 bytes with each file individually gzip compressed (local estimate, not measured network traffic).
+Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, orientation and camera coverage. GitHub Actions tests main and publishes only public/ to Pages. Current file sum is 9,858,094 bytes, or 8,210,421 bytes with each file individually gzip compressed (local estimate, not measured network traffic).
 
 ## Developer flight
 
@@ -21,6 +21,10 @@ Open [manual takeover](http://localhost:8000/?flight=1) or [fixed replay](http:/
 - W/S or ↑/↓ lean forward/back. A/D or ←/→ lean left/right. Release holds the angle. At takeover Eagle already leans back about 6°, slowing its 50 ft/s forward drift. One second of W brings forward tilt near zero. Continue through zero to accelerate. To brake, hold S to negative tilt, release, then return to zero before reversing drift.
 - Q reduces commanded descent by 1 ft/s per press. E increases it. Hold to repeat after 0.4 s, then every 0.15 s. Ten Q pulses command vertical hover from takeover. Negative DOWN means climb. Expect a lag and changing clearance above slopes even at zero vertical speed.
 - PROP includes trapped mass and reserve. HOVER estimates seconds of level hover before reserve. Large tilt costs extra. Positive FWD and RIGHT point west and north. Tilt is in degrees, speeds in ft/s, clearance in ft.
+
+### Compare flight rendering costs
+
+Compare the regular replay with [75% replay](http://localhost:8000/?flight=replay&scale=0.75) in the same window and browser. The HUD shows running average FPS and actual drawing buffer size. [75% manual flight](http://localhost:8000/?flight=1&scale=0.75) uses the same setting. This optional mode draws 43.75% fewer pixels at 1920 × 1080 while keeping text at browser resolution. Geometry, camera, physics and inspection views stay unchanged. Look for softer detail near crater rims. Similar FPS at both settings would suggest investigating costs such as vertex processing next.
 
 ### Reproduce and profile
 

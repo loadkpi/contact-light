@@ -21,7 +21,7 @@ function timings() {
   }};
 }
 
-export function fly(canvas,renderer,scene,ground,automatic) {
+export function fly(canvas,renderer,scene,ground,automatic,scale=1) {
   document.body.classList.add('flight');
   const hud = document.createElement('pre');
   document.querySelector('main').prepend(hud);
@@ -69,8 +69,9 @@ export function fly(canvas,renderer,scene,ground,automatic) {
     last = now;
     const stop = flight.advance(now-start);
     const {clientWidth:w,clientHeight:h} = canvas;
-    if (canvas.width!==w || canvas.height!==h || camera.aspect!==w/h) {
-      renderer.setSize(w,h,false);
+    const width = Math.max(1,Math.round(w*scale)), height = Math.max(1,Math.round(h*scale));
+    if (canvas.width!==width || canvas.height!==height || camera.aspect!==w/h) {
+      renderer.setSize(width,height,false);
       camera.aspect = w/h;
       camera.updateProjectionMatrix();
     }
@@ -89,7 +90,7 @@ export function fly(canvas,renderer,scene,ground,automatic) {
       'DPS '+f(s.thrust/1000)+' kN   PROP '+f(s.prop)+' kg',
       'HOVER '+f(seconds(s))+' s before reserve ('+Math.round(reserve)+' kg + '+Math.round(trapped)+' trapped)',
       automatic?'Tick '+s.tick+'   R restart':'W/S pitch   A/D roll   Q/E less/more down',
-      p?f(p.fps)+' FPS   '+p.slow+' slow   worst '+stats.worst+' s':''
+      p?f(p.fps)+' FPS   '+width+'×'+height+'   '+p.slow+' slow   worst '+stats.worst+' s':''
     ].join('\n');
     if (!stop) raf = requestAnimationFrame(frame);
     else {

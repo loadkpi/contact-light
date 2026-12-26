@@ -242,10 +242,11 @@ export async function renderSite(canvas) {
   const scene=new THREE.Scene();
   scene.add(new THREE.Mesh(relief(site,bytes,new Uint8Array(light)),
     new THREE.ShaderMaterial({vertexShader,fragmentShader,uniforms})));
-  const mode = new URLSearchParams(location.search).get("flight");
+  const params = new URLSearchParams(location.search);
+  const mode = params.get("flight");
   if (mode==="1" || mode==="replay") {
     const {fly} = await import("./pilot.js");
-    fly(canvas,renderer,scene,coreHeight(site,scene.children[0].geometry),mode==="replay");
+    fly(canvas,renderer,scene,coreHeight(site,scene.children[0].geometry),mode==="replay",params.get("scale")==="0.75" ? 0.75 : 1);
     canvas.dataset.ready="true";
     return;
   }

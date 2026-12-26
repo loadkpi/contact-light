@@ -122,3 +122,35 @@ test('developer input preserves short taps between frames, blur and exact restar
   assert.deepEqual(window.flight.state,initial);
   assert.deepEqual(window.flight.events,[]);
 });
+
+test('75% drawing buffer preserves flight framing and simulation on resize',t=>{
+  const hud = {append(){},prepend(){}};
+  let frame;
+  const globals = {
+    window:{}, document:{body:{classList:{add(){}}},createElement:()=>hud,querySelector:()=>hud},
+    addEventListener(){},requestAnimationFrame:fn=>{ frame=fn; },cancelAnimationFrame(){}
+  };
+  Object.assign(globalThis,globals);
+  t.after(()=>{ for (const key of Object.keys(globals)) delete globalThis[key]; });
+  function sample(scale) {
+    const canvas = {clientWidth:1920,clientHeight:1080};
+    const sizes = [];
+    const renderer = {
+      setSize(width,height,css) {
+        Object.assign(canvas,{width,height});
+        sizes.push([width,height,css]);
+      },
+      render(scene,camera) { near(camera.aspect,canvas.clientWidth/canvas.clientHeight); }
+    };
+    fly(canvas,renderer,{},()=>0,true,scale);
+    frame(0);
+    frame(100);
+    canvas.clientWidth = 1366;
+    frame(200);
+    return {sizes,state:window.flight.state};
+  }
+  const full = sample(), scaled = sample(.75);
+  assert.deepEqual(full.sizes,[[1920,1080,false],[1366,1080,false]]);
+  assert.deepEqual(scaled.sizes,[[1440,810,false],[1025,810,false]]);
+  assert.deepEqual(scaled.state,full.state);
+});
