@@ -1,0 +1,100 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {REVISION, Vector3} from '../public/vendor/three/r180/three.module.js';
+import {relief, unpack} from '../public/site.js';
+
+const read = path => readFileSync(new URL('../'+path, import.meta.url));
+test('offline Three r180 and all published assets match manifests', () => {
+  assert.equal(REVISION, '180');
+  for (const file of ['inputs.sha256','assets.sha256']) {
+    for (const line of read(file).toString().trim().split('\n')) {
+      const [hash,path] = line.split('  ');
+      if (path.startsWith('public/')) {
+        assert.equal(createHash('sha256').update(read(path)).digest('hex'),hash);
+      }
+    }
+  }
+});
+
+import {siteCamera, views, soil, sunVector, fragmentShader} from '../public/site.js';
+import {Mesh, Raycaster, Vector2} from '../public/vendor/three/r180/three.module.js';
+
+const asset = name => read('public/assets/'+name);
+const site = JSON.parse(asset('site.json'));
+const decode = file => unpack(new Response(asset(file)));
+const grid = relief(site,await decode('height.pack'),new Uint8Array(await decode('light.pack')));
+const mesh = new Mesh(grid);
+const {position, normal, visibility} = grid.attributes;
+const point = (r,c) => new Vector3().fromBufferAttribute(position,r*1025+c);
+
+test('metres, north first, true relief and corrected stage', () => {
+  assert.equal(position.count,1518176);
+  assert.ok(point(0,0).x < -1023 && point(0,0).z < -768);
+  assert.ok(point(768,1024).x > 1024 && point(768,1024).z > 767);
+  assert.ok(Math.abs(point(384,512).y)<.2);
+  // Day 1 row 8374+205 and columns 1562+[180,243,280]
+  for(const col of [725,825]) assert.ok(point(437,col).y-point(437,788).y>20);
+  assert.ok(visibility.getX(437*1025+788)<.2);
+  assert.ok(visibility.getX(384*1025+512)>.9);
+});
+
+test('entire mesh faces up, no open internal edges or overlap at resolution changes', () => {
+  const edges=new Float64Array(grid.index.count);
+  const a=grid.index.array, n=position.count;
+  let area=0, boundary=0;
+  for(let i=0;i<a.length;i+=3) {
+    const p=a[i], q=a[i+1], r=a[i+2];
+    const x=position.getX(p), z=position.getZ(p);
+    const twice=(position.getZ(q)-z)*(position.getX(r)-x)-(position.getX(q)-x)*(position.getZ(r)-z);
+    if (!(twice>0 && normal.getY(p)>0 && Number.isFinite(position.getY(p)))) assert.fail(i.toString());
+    area+=twice/2;
+    edges[i]=Math.min(p,q)*n+Math.max(p,q);
+    edges[i+1]=Math.min(q,r)*n+Math.max(q,r);
+    edges[i+2]=Math.min(r,p)*n+Math.max(r,p);
+  }
+  edges.sort();
+  const [l,t,r,b,s]=site.levels.at(-1);
+  const x=v=>Math.fround(site.origin[0]+site.scale[0]*v);
+  const z=v=>Math.fround(site.origin[1]+site.scale[1]*v);
+  for(let i=0;i<edges.length;i++){
+    if(edges[i]===edges[i+1]) {i++; continue;}
+    const p=Math.floor(edges[i]/n), q=edges[i]%n;
+    assert.ok([x(l),x(r)].some(v=>position.getX(p)===v && position.getX(q)===v) ||
+              [z(t),z(b)].some(v=>position.getZ(p)===v && position.getZ(q)===v));
+    boundary++;
+  }
+  assert.equal(boundary,2*(r-l+b-t)/s);
+  assert.ok(Math.abs(area-(x(r)-x(l))*(z(b)-z(t)))<1);
+  assert.ok(x(l)<0 && x(r)>9144 && z(t)<-1000 && z(b)>1000);
+});
+
+test('inspection cameras hit ground across desktop framing', () => {
+  const ray = new Raycaster();
+  for (const name in views) {
+    const camera=siteCamera(1.85,name);
+    camera.updateMatrixWorld();
+    for(const [x,y] of [[0,0],[-1,-1],[1,-1],[-1,1],[1,1]]) {
+      ray.setFromCamera(new Vector2(x,y),camera);
+      const hit=ray.intersectObject(mesh)[0];
+      assert.ok(hit && hit.distance<camera.far, [name,x,y].join(','));
+      if (name==='west' && !x) assert.ok(hit.point.y< -15);
+    }
+  }
+});
+
+test('historical sun in east/up/south axes, bounded highlights and repeatable grain',()=>{
+  const v=sunVector(site.sun);
+  assert.ok(v.distanceTo(new Vector3(.982397,.185667,-.020578))<1e-6);
+  assert.match(fragmentShader,/min\(value,\.62\)\+\.26/);
+  assert.deepEqual(soil().image.data,soil().image.data);
+});
+
+test('lossless result map covers the stage and West, radio unchanged',()=>{
+  const png=asset('result.png');
+  assert.equal(png.readUInt32BE(16),2560);
+  assert.equal(png.readUInt32BE(20),1280);
+  assert.equal(createHash('sha256').update(asset('radio.mp3')).digest('hex'),
+    '2c75c9ec495cc3b5c4fbb53289eb50954bcbbaa796cd2fe68e996f8917403b70');
+});

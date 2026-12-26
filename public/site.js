@@ -1,0 +1,200 @@
+import * as THREE from './vendor/three/r180/three.module.js';
+
+// East, up, south. Vertex heights relative to a tangent plane at -1928 m.
+export function relief(site, bytes, light) {
+  const count = light.length;
+  const heights = new DataView(bytes);
+  const position = new Float32Array(count*3);
+  const indices = new Uint32Array(count*6);
+  let offset = 0, used = 0;
+  if (bytes.byteLength !== count*2) throw Error('Incomplete elevation grid');
+  function triangle(a,b,c) {
+    indices[used++] = a;
+    indices[used++] = b;
+    indices[used++] = c;
+  }
+  const grids = site.levels.map(([left,top,right,bottom,step]) => {
+    const stride = (right-left)/step+1, start = offset;
+    for (let z=top; z<=bottom; z+=step) {
+      let sum = 0;
+      for (let x=left; x<=right; x+=step) {
+        sum += heights.getInt16(offset*2,true);
+        const east = site.origin[0]+site.scale[0]*x;
+        const south = site.origin[1]+site.scale[1]*z;
+        const y = site.base+sum/(step<64 ? 100 : 10)+1928;
+        position[3*offset] = east;
+        position[3*offset+1] = y-(east*east+south*south)/(2*site.radius);
+        position[3*offset+2] = south;
+        offset++;
+      }
+    }
+    const at = (x,z) => start+(z-top)/step*stride+(x-left)/step;
+    return {left,top,right,bottom,step,at,stride};
+  });
+  if (offset!==count) throw Error('Unexpected terrain size');
+  grids.forEach(({left,top,right,bottom,step,at,stride},k) => {
+    const outer = grids[k+1], hole = grids[k-1];
+    const pad = outer ? step : 0;
+    for (let z=top+pad; z<bottom-pad; z+=step) {
+      for (let x=left+pad; x<right-pad; x+=step) {
+        if (hole && x>=hole.left && x<hole.right && z>=hole.top && z<hole.bottom) continue;
+        const i = at(x,z);
+        triangle(i,i+stride,i+1);
+        triangle(i+1,i+stride,i+stride+1);
+      }
+    }
+    if (!outer) return;
+    // Join the inset ring to the coarser perimeter with shared indices.
+    // Walk clockwise in map coordinates, advancing the nearer next sample.
+    function join(x,z,dx,dz,length) {
+      const coarse = t => outer.at(x+dx*t,z+dz*t);
+      const fine = t => at(x+dx*t-dz*step,z+dz*t+dx*step);
+      let i=step,j=0;
+      while (i<length-step || j<length) {
+        if (i<length-step && i+step/2<=j+outer.step/2) {
+          triangle(coarse(j),fine(i),fine(i+step));
+          i+=step;
+        } else {
+          triangle(coarse(j),fine(i),coarse(j+outer.step));
+          j+=outer.step;
+        }
+      }
+    }
+    join(left,top,1,0,right-left);
+    join(right,top,0,1,bottom-top);
+    join(right,bottom,-1,0,right-left);
+    join(left,bottom,0,-1,bottom-top);
+  });
+  const grid = new THREE.BufferGeometry();
+  grid.setIndex(new THREE.BufferAttribute(indices.subarray(0,used),1));
+  grid.setAttribute('position',new THREE.BufferAttribute(position,3));
+  grid.setAttribute('visibility',new THREE.BufferAttribute(light,1,true));
+  grid.computeVertexNormals();
+  return grid;
+}
+
+export function sunVector([elevation,azimuth]) {
+  const e=elevation*Math.PI/180, a=azimuth*Math.PI/180;
+  return new THREE.Vector3(Math.cos(e)*Math.sin(a),Math.sin(e),-Math.cos(e)*Math.cos(a));
+}
+
+export function soil() {
+  let seed=19690720;
+  const random = () => (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296;
+  const width=512, pixels=new Uint8Array(width*width);
+  for (let i=0;i<pixels.length;i++) pixels[i]=65+random()*126;
+  // Small chips with sunward highlights and attached lee shadows.
+  for (let i=0;i<850;i++) {
+    const x=Math.floor(random()*width), y=Math.floor(random()*width), r=1+3*random()**4;
+    for (let v=-4;v<=4;v++) for (let u=-9;u<=4;u++) {
+      const j=((y+v+width)%width)*width+(x+u+width)%width;
+      if (u*u+v*v<r*r) pixels[j]=u>0?245:100;
+      else if ((u+1.3*r)**2+v*v<r*r) pixels[j]=30;
+    }
+  }
+  const t=new THREE.DataTexture(pixels,width,width,THREE.RedFormat);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  t.generateMipmaps=true;
+  t.magFilter=THREE.LinearFilter;
+  t.minFilter=THREE.LinearMipmapLinearFilter;
+  t.needsUpdate=true;
+  return t;
+}
+
+export const vertexShader = `
+  attribute float visibility;
+  varying vec3 p, n;
+  varying float lit;
+  void main(){
+    p=position; n=normal; lit=visibility;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+  }`;
+export const fragmentShader = `
+  uniform sampler2D detail, region, grain;
+  uniform vec3 sun;
+  varying vec3 p, n;
+  varying float lit;
+  float edge(vec2 uv) {
+    vec2 d=min(uv,1.-uv);
+    return smoothstep(.0,.08,min(d.x,d.y));
+  }
+  float soilAt(vec3 q,vec3 w) {
+    return dot(w,vec3(texture2D(grain,q.zy).r,texture2D(grain,q.xz).r,texture2D(grain,q.xy).r))-.5;
+  }
+  void main(){
+    vec2 uv=(p.xz+vec2(512.,409.6))/vec2(1638.4,819.2);
+    vec2 wide=(p.xz+vec2(3072.,2048.))/vec2(6553.6,4096.);
+    float base=138./255.;
+    float albedo=mix(base,texture2D(region,vec2(wide.x,1.-wide.y)).r,edge(wide));
+    albedo=mix(albedo,texture2D(detail,vec2(uv.x,1.-uv.y)).r,edge(uv));
+    vec3 normalDir=normalize(n);
+    vec3 w=pow(abs(normalDir),vec3(4.));
+    w/=dot(w,vec3(1.));
+    // Reduce the orbital contrast at magnifications above source resolution.
+    float nearField=1.-smoothstep(15.,125.,distance(cameraPosition,p));
+    albedo=mix(albedo,base,.48*nearField);
+    vec3 q=vec3(.8*p.x+.6*p.z,p.y,.8*p.z-.6*p.x);
+    float grit=.38*soilAt(p/6.7,w)+.23*soilAt(p/1.53,w)
+              +.25*soilAt(q/23.1,w)+.14*soilAt(p/64.7,w);
+    float incidence=max(0.,dot(normalDir,sun));
+    float daylight=lit*incidence/(incidence+.18);
+    float value=(.48+.85*(albedo-base)+grit)*(.42+1.22*daylight);
+    // Display-referred grey, with a soft shoulder and a small warm bias.
+    value=min(value,.62)+.26*(1.-exp(-max(0.,value-.62)/.26));
+    gl_FragColor=vec4(vec3(1.,.981,.952)*value,1.);
+  }`;
+
+export const views = {
+  approach:[2100,550,100, 440,-20,90],
+  west:[795,275,104, 550,-23,104],
+  rim:[665,48,103, 540,-17,103],
+  close:[122,34,-5, 72,-3,-5],
+  soil:[14,6,0, 5,0,0]
+};
+
+export function siteCamera(aspect,name='west') {
+  const camera = new THREE.PerspectiveCamera(35,aspect,name==='soil' ? .1 : 1,85000);
+  const [x,y,z,...target]=views[name];
+  camera.position.set(x,y,z);
+  camera.lookAt(...target);
+  camera.zoom=Math.max(1,aspect/1.85);
+  camera.updateProjectionMatrix();
+  return camera;
+}
+
+export async function unpack(response) {
+  const stream=response.body.pipeThrough(new DecompressionStream('gzip'));
+  return new Response(stream).arrayBuffer();
+}
+
+export async function renderSite(canvas) {
+  const context=canvas.getContext('webgl2',{antialias:true});
+  if (!context) throw Error('Enable WebGL 2 to see the landing site.');
+  const renderer=new THREE.WebGLRenderer({canvas,context});
+  const load=async file=>{
+    const response=await fetch('./assets/'+file);
+    if (!response.ok) throw Error('Missing '+file);
+    return unpack(response);
+  };
+  const loader=new THREE.TextureLoader();
+  const [site,bytes,light,detail,region]=await Promise.all([
+    fetch('./assets/site.json').then(r=>r.json()),load('height.pack'),load('light.pack'),
+    loader.loadAsync('./assets/detail.webp'),loader.loadAsync('./assets/region.webp')
+  ]);
+  const grain=soil();
+  for (const map of [grain,detail,region]) map.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());
+  const uniforms={detail:{value:detail},region:{value:region},grain:{value:grain},sun:{value:sunVector(site.sun)}};
+  const scene=new THREE.Scene();
+  scene.add(new THREE.Mesh(relief(site,bytes,new Uint8Array(light)),
+    new THREE.ShaderMaterial({vertexShader,fragmentShader,uniforms})));
+  function draw(){
+    const {clientWidth:w,clientHeight:h}=canvas;
+    renderer.setSize(w,h,false);
+    const name=location.hash.slice(1);
+    renderer.render(scene,siteCamera(w/h,Object.hasOwn(views,name)?name:'west'));
+  }
+  draw();
+  window.addEventListener('resize',draw);
+  window.addEventListener('hashchange',draw);
+  canvas.dataset.ready='true';
+}

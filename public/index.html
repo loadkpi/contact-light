@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact Light • Apollo 11</title>
+<link rel="stylesheet" href="./style.css">
+<main>
+  <canvas aria-label="Oblique view of lunar relief east of the Apollo 11 landing site"></canvas>
+  <header>
+    <div class="line">Apollo 11 &nbsp; / &nbsp; The final descent</div>
+    <h1>Contact Light</h1>
+    <p>Sea of Tranquility &nbsp; · &nbsp; Looking west &nbsp; · &nbsp; North →</p>
+    <nav aria-label="Terrain views">
+      <a href="#approach">Approach</a><a href="#west">West Crater</a>
+      <a href="#rim">Rim</a><a href="#close">Little West</a><a href="#soil">Soil</a>
+      <a href="#compare">Compare crops</a>
+    </nav>
+  </header>
+  <dialog>
+    <form method="dialog"><button>Return to terrain</button></form>
+    <div class="line">Landing site · North up · 205 m across each crop</div>
+    <div class="pair">
+      <figure><canvas width="512" height="512"></canvas><figcaption>2011 HIB · Original pixels</figcaption></figure>
+      <figure><canvas width="512" height="512"></canvas><figcaption>Flight · Equipment and trails removed</figcaption></figure>
+    </div>
+    <a href="./assets/result.png">Open full original crop</a>
+  </dialog>
+  <div id="warning" role="alert"></div>
+  <section aria-label="Mission recording">
+    <div class="line">Air to ground &nbsp; / &nbsp; 20 July 1969</div>
+    <audio controls></audio>
+    <nav aria-label="Play from cue">
+      <button disabled value="0">00:00 Approach</button>
+      <button disabled value="47">00:47 P66</button>
+      <button disabled value="183">03:03 Contact</button>
+      <button disabled value="205">03:25 Report</button>
+    </nav>
+  </section>
+  <footer>
+    <span>LROC · NASA/GSFC/Arizona State University</span>
+    <span>LOLA · NASA/GSFC/MIT · PDS</span>
+    <span>Audio · NASA via DVIDS 32156</span>
+    <a href="./vendor/three/r180/LICENSE">Three.js r180</a>
+    <span>Not affiliated with NASA.</span>
+  </footer>
+</main>
+<script type="module">
+  import {renderSite} from './site.js';
+  const audio = document.querySelector('audio');
+  const warn = msg => document.querySelector('#warning').textContent = msg;
+  const buttons = document.querySelectorAll('section button');
+  // A local blob keeps seeking reliable on static servers without range support.
+  audio.onloadedmetadata = () => buttons.forEach(b => b.disabled = false);
+  audio.onerror = () => warn('Unable to decode the mission recording.');
+  fetch('./assets/radio.mp3').then(response => {
+    if (!response.ok) throw Error();
+    return response.blob();
+  }).then(blob => audio.src = URL.createObjectURL(blob))
+    .catch(() => warn('Unable to load the mission recording.'));
+  buttons.forEach(button => {
+    button.onclick = () => {
+      audio.currentTime = Number(button.value);
+      audio.play().catch(() => warn('Try the audio controls to start playback.'));
+    };
+  });
+  const dialog=document.querySelector('dialog');
+  async function compare(){
+    if (location.hash!=='#compare') return dialog.close();
+    dialog.showModal();
+    const images=['result.png','detail.webp'];
+    await Promise.all([...dialog.querySelectorAll('canvas')].map(async (canvas,i)=>{
+      const img=new Image();
+      img.src='./assets/'+images[i];
+      await img.decode();
+      canvas.getContext('2d').drawImage(img,i?1024:384,i?768:384,512,512,0,0,512,512);
+    }));
+  }
+  dialog.onclose=()=>{ if (location.hash==='#compare') location.hash='west'; };
+  const update=()=>compare().catch(()=>warn('Unable to decode site crops.'));
+  window.addEventListener('hashchange',update);
+  update();
+  renderSite(document.querySelector('main > canvas')).catch(e => warn(e.message));
+</script>
+</html>
