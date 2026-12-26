@@ -285,3 +285,9 @@ Shadows in West Crater and Rim views look broken. West: the crater shadow has ja
 ````text
 Rim is good, West still needs work: the straight cut-off at the top is gone, but jagged claws still stick out of the shadow on its left and right sides.
 ````
+
+## 025 · Received 2026-12-26T22:50:50+02:00
+
+````text
+I checked in browser, seems fine. What's next?
+````

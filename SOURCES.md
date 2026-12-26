@@ -90,3 +90,10 @@ Use [download hashes](downloads.sha256), [Day 1 hashes](inputs.sha256), [product
 Display choice based on the same core DTM and solar direction above. At mesh construction, combine visibility and incidence using the shader response d/(d+0.18) for positive normal–Sun dot product d. Apply grayscale closing (20 m disk) and Gaussian smoothing (σ 3.2 m, ±10 m support per axis) locally. This fills narrow projections of shade, potentially including genuine small relief shadows. Blend at nominal grid offsets from (550 m east, 104 m south), rising over absolute south offsets 26–48 m and fading at 82–108 m, with east taper from 58 to 98 m. Reduce orbital contrast there by up to 44%. Filtered light and weight occupy two normalized bytes per vertex (3,036,352 bytes per buffer). Camera independent. No elevation, source image or Sun edits.
 
 Regression sample on the 2 m grid, columns 774–808, stepping north and south from row 436 to direct response 0.22. Maximum adjacent boundary jump fell from 8 cells on each flank to 1 north and 2 south. At 960 × 540 in software EGL the centre 160 columns of Rim were identical with filtering on and off. Outer slopes in Rim also receive the correction.
+
+### Local reference inventory
+
+NASA reference PDFs, local research only. Page counts and titles checked, SHA-256 in downloads.sha256. No redistribution or assumption of rights to embedded third-party material.
+
+- [Apollo Operations Handbook LMA790-3-LM §2.1](https://www.nasa.gov/wp-content/uploads/static/history/alsj/LMA790-3-LM-2.1.pdf), 5049065 bytes, 81 pages. TODO check §2.1.3.5.1 for Day 3.
+- [NASA Historical Audio Archive metadata](https://www.nasa.gov/wp-content/uploads/static/history/alsj/NASA-Audio-Archive_Digital-Audio-File_Metadata.pdf), 3181265 bytes, 79 pages. TODO compare p. 13 with recording before attributing a tape ID.

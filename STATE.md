@@ -2,9 +2,9 @@
 
 Static landing site ready for Day 3. Run per README. Five views and crop comparison, four stitched LROC/LOLA levels, historical solar direction, corrected flight images, untouched result PNG and 13 slope candidates. Historical left-channel radio unchanged. 9.85 MB public/ including result. No dynamics, collision, replay or FPS test yet.
 
-Checks passed for downloads, deterministic rebuild, audio correlation, eight Node tests including edge topology, 25 camera rays and West shadow continuity on the far wall and both flanks. Software EGL rendered the five poses with the terrain shaders. West flank lighting filtered locally. Rim centre unchanged in software, sides softened. Check fine detail and added vertex buffer cost on hardware. Original result and heights unchanged. Host WebGL, visual review of rims, shadows, crop masks and seams, Iris Xe and Mac Safari pending. See SOURCES.md for label conflict, registration and uncertainties. No confirmed tape ID.
+Checks passed for downloads, deterministic rebuild, audio correlation, eight Node tests including edge topology, 25 camera rays and West shadow continuity on the far wall and both flanks. Software EGL rendered the five poses with the terrain shaders. West flank lighting filtered locally. Rim centre unchanged in software, sides softened. Check fine detail and added vertex buffer cost on hardware. Original result and heights unchanged. Owner accepted the shadow fix in browser. Crop masks, seams, Iris Xe performance and Mac Safari checks pending. See SOURCES.md for label conflict, registration and uncertainties. No confirmed tape ID.
 
-Next Day 3 per docs/PLAN.md. Derive and check trajectory, takeover, physics and fixed replay. Inspection poses are illustrative. Mission report in docs/, TN and Eppler in data/raw/. Download missing LM manual and audio catalog to data/raw/references/ per plan.
+Next Day 3 per docs/PLAN.md. Derive and check trajectory, takeover, physics and fixed replay. Inspection poses are illustrative. Mission report in docs/, TN and Eppler in data/raw/. LM manual and audio catalog verified present in data/raw/references/.
 
 ## Git handoff
 
