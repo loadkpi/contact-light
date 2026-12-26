@@ -117,3 +117,28 @@ test('West shadow crosses the far wall smoothly between grid samples', () => {
     }
   }
 });
+
+test('West flank lighting has continuous edges and spares the central wall',()=>{
+  const patch=grid.attributes.westLight;
+  const sun=sunVector(site.sun), n=new Vector3();
+  function daylight(k) {
+    const d=Math.max(0,n.fromBufferAttribute(normal,k).dot(sun));
+    const direct=visibility.getX(k)*d/(d+.18);
+    return direct+(patch.getX(k)-direct)*patch.getY(k);
+  }
+  for(const side of [-1,1]) {
+    const edge=[];
+    for(let col=774;col<=808;col++) {
+      const centre=436*1025+col;
+      assert.equal(patch.getY(centre),0);
+      // Walk outwards from the floor to the first half-lit sample.
+      let cells=0;
+      while(cells<55 && daylight(centre+side*cells*1025)<.22) cells++;
+      assert.ok(cells>=20 && cells<50);
+      edge.push(cells);
+    }
+    for(let i=1;i<edge.length;i++) {
+      assert.ok(Math.abs(edge[i]-edge[i-1])<=2);
+    }
+  }
+});

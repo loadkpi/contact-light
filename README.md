@@ -12,7 +12,7 @@ Open [localhost](http://localhost:8000/). Use [Approach](http://localhost:8000/#
 
 Playback starts on user action. The buttons play from approach, estimated P66, just before contact and just before the report. The terrain stays still. Recorded calls describe Apollo 11. The preview needs only public/ and makes no external requests. No video ships today. Desktop players will never fetch the planned mobile-only video.
 
-Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, orientation and camera coverage. GitHub Actions tests main and publishes only public/ to Pages. Current file sum is 9,846,433 bytes, or 8,202,323 bytes with each file individually gzip compressed (local estimate, not measured network traffic).
+Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, orientation and camera coverage. GitHub Actions tests main and publishes only public/ to Pages. Current file sum is 9,848,617 bytes, or 8,203,145 bytes with each file individually gzip compressed (local estimate, not measured network traffic).
 
 ## Offline rebuild
 

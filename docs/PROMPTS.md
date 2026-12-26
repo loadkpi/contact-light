@@ -279,3 +279,9 @@ Initialized empty Git repository. Do commits
 ````text
 Shadows in West Crater and Rim views look broken. West: the crater shadow has jagged spikes along its edges and a straight cut-off at the top. Rim: dark streaks smear across the sunlit wall
 ````
+
+## 024 · Received 2026-12-26T22:36:04+02:00
+
+````text
+Rim is good, West still needs work: the straight cut-off at the top is gone, but jagged claws still stick out of the shadow on its left and right sides.
+````

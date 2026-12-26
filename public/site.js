@@ -70,7 +70,57 @@ export function relief(site, bytes, light) {
   grid.setAttribute('position',new THREE.BufferAttribute(position,3));
   grid.setAttribute('visibility',new THREE.BufferAttribute(light,1,true));
   grid.computeVertexNormals();
+  westLighting(grid,grids[0],sunVector(site.sun));
   return grid;
+}
+
+// At West's flanks, grazing incidence and occlusion reinforce small ridges
+// into long dark fingers. Filter their combined light once on the 2 m grid.
+// Leave the far wall, actual surface normals and height samples intact.
+function westLighting(grid, core, sun) {
+  const {normal,visibility}=grid.attributes;
+  const patch=new Uint8Array(2*normal.count);
+  const size=161, centre=80, step=core.step;
+  const at=(i,j)=>core.at(550+(i-centre)*step,104+(j-centre)*step);
+  const light=new Float32Array(size*size);
+  const n=new THREE.Vector3();
+  for(let j=0;j<size;j++) for(let i=0;i<size;i++) {
+    const k=at(i,j);
+    const d=Math.max(0,n.fromBufferAttribute(normal,k).dot(sun));
+    light[j*size+i]=visibility.getX(k)*d/(d+.18);
+  }
+  // Grayscale closing with a 20 m disk fills narrow projections of shade.
+  const disk=[];
+  for(let y=-10;y<=10;y++) for(let x=-10;x<=10;x++) {
+    if(x*x+y*y<=100) disk.push(y*size+x);
+  }
+  function extrema(input,margin,op,initial) {
+    const out=new Float32Array(input.length);
+    for(let j=margin;j<size-margin;j++) for(let i=margin;i<size-margin;i++) {
+      const k=j*size+i;
+      let v=initial;
+      for(const delta of disk) v=op(v,input[k+delta]);
+      out[k]=v;
+    }
+    return out;
+  }
+  const closed=extrema(extrema(light,10,Math.max,0),20,Math.min,1);
+  const fade=THREE.MathUtils.smoothstep;
+  for(let j=25;j<size-25;j++) for(let i=25;i<size-25;i++) {
+    const x=Math.abs(i-centre)*step, z=Math.abs(j-centre)*step;
+    const weight=fade(z,26,48)*(1-fade(z,82,108))*(1-fade(x,58,98));
+    if(!weight) continue;
+    let total=0, sum=0;
+    for(let y=-5;y<=5;y++) for(let dx=-5;dx<=5;dx++) {
+      const w=Math.exp(-(dx*dx+y*y)/(2*1.6**2));
+      sum+=w*closed[(j+y)*size+i+dx];
+      total+=w;
+    }
+    const k=2*at(i,j);
+    patch[k]=Math.round(255*sum/total);
+    patch[k+1]=Math.round(255*weight);
+  }
+  grid.setAttribute('westLight',new THREE.BufferAttribute(patch,2,true));
 }
 
 export function sunVector([elevation,azimuth]) {
@@ -103,10 +153,12 @@ export function soil() {
 
 export const vertexShader = `
   attribute float visibility;
+  attribute vec2 westLight;
   varying vec3 p, n;
   varying float lit;
+  varying vec2 filtered;
   void main(){
-    p=position; n=normal; lit=visibility;
+    p=position; n=normal; lit=visibility; filtered=westLight;
     gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
   }`;
 export const fragmentShader = `
@@ -114,6 +166,7 @@ export const fragmentShader = `
   uniform vec3 sun;
   varying vec3 p, n;
   varying float lit;
+  varying vec2 filtered;
   float edge(vec2 uv) {
     vec2 d=min(uv,1.-uv);
     return smoothstep(.0,.08,min(d.x,d.y));
@@ -138,6 +191,8 @@ export const fragmentShader = `
               +.25*soilAt(q/23.1,w)+.14*soilAt(p/64.7,w);
     float incidence=max(0.,dot(normalDir,sun));
     float daylight=lit*incidence/(incidence+.18);
+    daylight=mix(daylight,filtered.x,filtered.y);
+    albedo=mix(albedo,base,.44*filtered.y);
     float value=(.48+.85*(albedo-base)+grit)*(.42+1.22*daylight);
     // Display-referred grey, with a soft shoulder and a small warm bias.
     value=min(value,.62)+.26*(1.-exp(-max(0.,value-.62)/.26));
