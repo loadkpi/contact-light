@@ -297,3 +297,9 @@ I checked in browser, seems fine. What's next?
 ````text
 Give me the full promt for Day 3. Should I still run it with medium effort ?
 ````
+
+## 027 · Received 2026-12-26T22:54:50+02:00
+
+````text
+Could you run chromium or should it be installed as mcp?
+````
