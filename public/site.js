@@ -1,3 +1,4 @@
+import {landerShadow} from './shadow.js';
 import {scatter} from './surface.js';
 import * as THREE from './vendor/three/r180/three.module.js';
 
@@ -180,6 +181,21 @@ export const fragmentShader = `
   #ifdef LOCAL_SCATTER
     uniform sampler2D stones;
   #endif
+  #ifdef LANDER_SHADOW
+    uniform mat4 lightMatrix;
+    uniform vec3 shadowOrigin;
+    uniform sampler2D landerMap;
+    float blocked(vec3 position) {
+      vec3 light=(lightMatrix*vec4(position-shadowOrigin,1.)).xyz*.5+.5;
+      if(any(greaterThan(abs(light.xy-.5),vec2(.5)))) return 0.;
+      // Red stores coverage, green stores coverage-weighted nearest depth.
+      // Widen the filter with separation along the sun ray.
+      float separation=max(0.,(light.z-.5)*24.);
+      float lod=clamp(log2(1.+.23*separation),0.,7.);
+      vec2 sampleRG=textureLod(landerMap,light.xy,lod).rg;
+      return light.z*sampleRG.r>sampleRG.g ? sampleRG.r : 0.;
+    }
+  #endif
   uniform vec3 sun;
   varying vec3 p, n;
   varying float lit;
@@ -213,6 +229,9 @@ export const fragmentShader = `
     float incidence=max(0.,dot(normalDir,sun));
     float daylight=lit*incidence/(incidence+.18);
     daylight=mix(daylight,filtered.x,filtered.y);
+    #ifdef LANDER_SHADOW
+      daylight*=1.-blocked(p);
+    #endif
     albedo=mix(albedo,base,.44*filtered.y);
     float value=(.48+.85*(albedo-base)+grit)*(.42+1.22*daylight);
     // Display-referred grey, with a soft shoulder and a small warm bias.
@@ -282,6 +301,13 @@ export async function renderSite(canvas,cockpit=false) {
   const scene=new THREE.Scene();
   const grid=relief(site,bytes,new Uint8Array(light));
   const material=new THREE.ShaderMaterial({vertexShader,fragmentShader,uniforms});
+  let shadow;
+  if(cockpit && params.get('shadow')!=='0') {
+    material.defines.LANDER_SHADOW=1;
+    shadow=landerShadow(renderer,uniforms);
+    // Aggregate the occasional light pass with the main flight draw.
+    renderer.info.autoReset=false;
+  }
   if(cockpit) {
     material.defines.LOCAL_SCATTER=1;
     uniforms.stones={value:scatter()};
@@ -293,7 +319,7 @@ export async function renderSite(canvas,cockpit=false) {
     scene.add(...blocks(grid,material));
     const {fly} = await import("./pilot.js");
     const scale=params.get("scale") ?? (cockpit?"0.75":"1");
-    fly(canvas,renderer,scene,coreHeight(site,grid),mode==="replay" || params.has("replay"),scale==="0.75" ? .75 : 1,cockpit);
+    fly(canvas,renderer,scene,coreHeight(site,grid),mode==="replay" || params.has("replay"),scale==="0.75" ? .75 : 1,cockpit,null,shadow);
     canvas.dataset.ready="true";
     return;
   }

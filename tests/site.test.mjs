@@ -252,3 +252,43 @@ test('surface references are repeatable and include highlights and shadows',()=>
   assert.deepEqual(scatter().image.data,first);
   assert.ok(first.some(x=>x>200) && first.some(x=>x<50));
 });
+
+import {eagle,lightCamera,landerShadow} from '../public/shadow.js';
+import {axis} from '../public/flight.js';
+test('four feet, two stages and aerial fit the light map for any body tilt',()=>{
+  const geometry=eagle();
+  geometry.computeBoundingBox();
+  const {min,max}=geometry.boundingBox;
+  assert.ok(Math.abs(min.y)<1e-6 && Math.abs(max.y-22.91667*ft)<.05);
+  for(const coord of ['x','z']) assert.ok(Math.abs(max[coord]-min[coord]-31*ft)<1e-5);
+  const position=geometry.attributes.position;
+  const p=new Vector3();
+  for(let i=0;i<position.count;i++) assert.ok(p.fromBufferAttribute(position,i).length()<8);
+});
+test('light rays run west across actual terrain and body rotation invalidates the cached pass',()=>{
+  const sun=sunVector(site.sun), camera=lightCamera(sun);
+  const s=run(ground,replay).state;
+  const v=new Vector3(0,3,0), projected=v.clone().project(camera);
+  const ray=new Raycaster(v.clone().add(new Vector3(s.x,s.y,s.z)),sun.clone().negate());
+  const hit=ray.intersectObject(new Mesh(grid))[0].point;
+  assert.ok(hit.x<s.x && hit.z>s.z);
+  const uv=hit.sub(new Vector3(s.x,s.y,s.z)).project(camera);
+  assert.ok(Math.hypot(projected.x-uv.x,projected.y-uv.y)<1e-7 && uv.z>projected.z);
+  const uniforms={sun:{value:sun}};
+  let draws=0,target;
+  const cast=landerShadow({setRenderTarget:t=>target=t,render:scene=>{
+    assert.equal(target.width,512);
+    const up=new Vector3(0,1,0).applyQuaternion(scene.children[0].quaternion);
+    assert.ok(up.distanceTo(new Vector3(...axis(s)))<1e-9);
+    draws++;
+  }},uniforms);
+  cast(s);
+  s.x-=20;
+  cast(s);
+  assert.equal(draws,1);
+  assert.equal(uniforms.shadowOrigin.value.x,s.x);
+  s.roll+=.3;
+  cast(s);
+  assert.equal(draws,2);
+  assert.equal(target,null);
+});

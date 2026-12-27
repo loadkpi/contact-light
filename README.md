@@ -14,13 +14,17 @@ Open [Contact Light](http://localhost:8000/). Start descent enters manual P66 at
 - Clearance reads feet directly below the simulation point. Vertical is actual speed and Command is selected speed in ft/s. The left dot shows motion relative to the centre, forward up, right to the right. Scale expands near zero. Read the two components underneath. The right ball shows tilt against a fixed amber index. FWD/AFT is pitch, L/R roll. The window ticks show body-relative look angles.
 - Est. to reserve gives level-hover seconds before the operating reserve, excluding trapped fuel. Tilt and throttle change consumption. Zero can still leave propellant. See [evidence and reconstruction](SOURCES.md).
 
+The CMD lamp compares actual vertical velocity with the Q/E command. Green MATCH means within 0.5 ft/s, yellow up to 2 ft/s off, red farther off. FAST and SLOW refer to the commanded direction. At zero command the label gives UP or DOWN. Green at takeover means the engine is tracking 10 ft/s down, twice the provisional touchdown limit. Judge touchdown with the actual speeds and tilt.
+
 ## Compare cockpits
 
-[Switch layouts at frozen takeover](http://localhost:8000/?compare=1), then start with the selected arrangement. The comparison skips the briefing. Direct links also work with replay=1 and scale=1.
+[Compare instruments at frozen takeover](http://localhost:8000/?compare=1), use Switch faces to change instruments while keeping the same layout, then start with the selected arrangement. The comparison skips the briefing. Direct links also work with replay=1 and scale=1.
 
-- [A · Original](http://localhost:8000/?cab=classic) retains the Day 4 instrument strip.
-- [B · Inboard](http://localhost:8000/?cab=inboard) is the trial default with the commander's instrument panel to the right of a taller window.
+- [A · Classic](http://localhost:8000/?cab=classic) is the default with new crosspointers, attitude ball and moving tapes. [Previous instrument faces](http://localhost:8000/?faces=original) retain the new lamp.
+- [B · Inboard](http://localhost:8000/?cab=inboard) places the commander's instrument panel to the right of a taller window.
 - [C · Split](http://localhost:8000/?cab=split) extends the window between the two instrument groups.
+
+The cockpit projects a moving Eagle shadow along the reconstructed Sun direction onto actual terrain. Watch the final 30 seconds of the [fixed replay](http://localhost:8000/?replay=1). Use the [same replay without the shadow](http://localhost:8000/?replay=1&shadow=0) for timing comparison. The silhouette is a visual approximation. No gear collisions are inferred from it.
 
 Cockpit views request multisample antialiasing. Compare [AA off](http://localhost:8000/?replay=1&aa=0) against [AA on](http://localhost:8000/?replay=1) at the same size and layout. Browser support varies. Check `document.querySelector('canvas').dataset.aa`. Surface flecks and small hollows are stationary visual cues. They cannot damage Eagle.
 
@@ -30,7 +34,7 @@ Use [Approach](http://localhost:8000/#approach), [West Crater](http://localhost:
 
 In inspection only, playback starts on user action. The buttons play from approach, estimated P66, just before contact and just before the report. The terrain stays still. Recorded calls describe Apollo 11. The preview needs only public/ and makes no external requests. No video ships today. Desktop players will never fetch the planned mobile-only video.
 
-Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, orientation and camera coverage. GitHub Actions tests main and publishes only public/ to Pages. Current file sum is 9,884,247 bytes, or 8,221,298 bytes with each file individually gzip compressed (local estimate, not measured network traffic). Cold cockpit files alone total 6,024,426 bytes or 4,386,093 individually gzip -9 compressed, excluding inspection HTML/CSS, license link, recording and result image.
+Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, orientation and camera coverage. GitHub Actions tests main and publishes only public/ to Pages. Current file sum is 9,893,766 bytes, or 8,225,166 bytes with each file individually gzip compressed (local estimate, not measured network traffic). Cold cockpit files alone total 6,033,945 bytes or 4,389,961 individually gzip -9 compressed, excluding inspection HTML/CSS, license link, recording and result image.
 
 ## Developer flight
 

@@ -165,3 +165,17 @@ test('manual crossing freezes results, Space retries only after contact',t=>{
   render(61100);
   assert.match(nodes['#status'].textContent,/^LANDED/);
 });
+
+test('command lamp compares live rates including climb, hover and inclusive bands',()=>{
+  const ground=()=>0;
+  const s=takeover(ground);
+  for(const [command,actual,colour,label] of [
+    [10,10,'green','MATCH'],[3,3.5,'green','MATCH'],[3,5,'yellow','FAST'],
+    [3,0,'red','SLOW'],[1,5,'red','FAST'],[-3,-4,'yellow','FAST'],
+    [-3,1,'red','SLOW'],[0,-1,'yellow','UP'],[0,3,'red','DOWN']
+  ]) {
+    const face=instruments({...s,down:command*ft,vy:-actual*ft},ground);
+    assert.deepEqual([face.colour,face.match],[colour,label]);
+    assert.ok(Math.abs(face.down-actual)<1e-9);
+  }
+});

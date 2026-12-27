@@ -13,19 +13,25 @@ if (location.hash || new URLSearchParams(location.search).has('flight'))
 <main>
 <script>
 const cabin=new URLSearchParams(location.search).get('cab');
-document.querySelector('main').className=['classic','split'].includes(cabin)?cabin:'inboard';
+document.querySelector('main').className=['inboard','split'].includes(cabin)?cabin:'classic';
+document.body.classList.toggle('original',new URLSearchParams(location.search).get('faces')==='original');
 </script>
   <canvas aria-label="View west from Eagle"></canvas>
   <div id="frame"></div>
   <aside class="dial left">
     <h2>Horizontal velocity <small>ft/s</small></h2>
     <svg viewBox="-100 -100 200 200" id="velocity">
-      <g fill="none" stroke="#958e7b">
+      <clipPath id="scope"><rect x="-75" y="-75" width="150" height="150"/></clipPath>
+      <g id="scales" class="lm"></g>
+      <g class="old" fill="none" stroke="#958e7b">
         <circle r="71"/><circle r="45" stroke-dasharray="3 5"/>
         <circle r="23"/><path d="M-74 0H74 M0 -74V74"/>
       </g>
       <path d="M-8 0H8 M0 -8V8" stroke="white" stroke-width="2"/>
       <text y="-80">FWD</text><text x="-86" y="5">L</text><text x="86" y="5">R</text><text y="90">AFT</text>
+      <g class="lm" clip-path="url(#scope)">
+        <path id="fore" d="M-78 0H78"/><path id="side" d="M0 -78V78"/>
+      </g>
       <circle id="dot" r="6" fill="#ffb356" stroke="#372216" stroke-width="1.5"/>
     </svg>
     <output id="drift"></output>
@@ -36,11 +42,12 @@ document.querySelector('main').className=['classic','split'].includes(cabin)?cab
       <clipPath id="ball"><circle r="78"/></clipPath>
       <g clip-path="url(#ball)">
         <g id="horizon">
-          <path fill="#57616a" d="M-130 -155H130V0H-130Z"/>
-          <path fill="#49382a" d="M-130 0H130V155H-130Z"/>
+          <path id="upper" fill="#57616a" d="M-130 -155H130V0H-130Z"/>
+          <path id="lower" fill="#49382a" d="M-130 0H130V155H-130Z"/>
           <path d="M-125 0H125" stroke="#fffcdf" stroke-width="2"/>
         </g>
       </g>
+      <g id="bezel" class="lm"></g>
       <circle r="78" fill="none" stroke="#97988b"/>
       <path d="M-46 0H-16L-9 7H9L16 0H46 M-5 0H5" fill="none" stroke="#ffb354" stroke-width="4"/>
       <path d="M-6 -94H6L0 -82Z" fill="#ffb354"/>
@@ -49,16 +56,17 @@ document.querySelector('main').className=['classic','split'].includes(cabin)?cab
   </aside>
   <div id="lamp"><i></i>Lunar<br>contact</div>
   <div id="bank">
-    <article><h2>Clearance <small>ft</small></h2><output id="agl"></output></article>
-    <article><h2>Vertical <small>ft/s</small></h2><output id="actual"></output></article>
-    <article><h2>Command <small>ft/s</small></h2><output id="cmd"></output></article>
+    <article><h2>Clearance <small>ft</small></h2><output id="agl"></output><svg class="tape lm" id="feetTape" viewBox="0 -30 62 60"></svg></article>
+    <article><h2>Vertical <small>ft/s</small></h2><output id="actual"></output><svg class="tape lm" id="rateTape" viewBox="0 -30 62 60"></svg></article>
+    <article><h2>Cmd <small>ft/s</small> <span id="match"></span></h2><output id="cmd"></output></article>
     <article><h2>Est. to reserve <small>sec</small></h2><output id="fuel"></output></article>
   </div>
   <div id="keys">W S &nbsp;↑↓ Pitch　 A D &nbsp;←→ Roll　 Q E &nbsp;Less / more descent　 Esc &nbsp;Pause　 R &nbsp;Restart</div>
   <nav id="compare" hidden aria-label="Compare frozen cockpit layouts">
-    <button value="classic">A · Original</button>
+    <button value="classic">A · Classic</button>
     <button value="inboard">B · Inboard</button>
     <button value="split">C · Split</button>
+    <button id="faces">Switch faces</button>
     <button id="fly" disabled>Start descent</button>
   </nav>
   <div id="status" hidden></div>
@@ -74,7 +82,7 @@ document.querySelector('main').className=['classic','split'].includes(cabin)?cab
       <dt>Esc　 R</dt><dd>Pause / resume　 Restart</dd>
     </dl>
     <p>Tilt to accelerate. Release to hold the angle. Tilt against motion to brake. Level out to stop accelerating.</p>
-    <p class="note">Time to reserve estimates level hover, excluding protected and trapped fuel. Radio calls describe Apollo 11. Your flight can differ. Silent preview. Touch down at or below 5 ft/s vertical, 4 ft/s drift and 8° tilt.</p>
+    <p class="note">Time to reserve estimates level hover, excluding protected and trapped fuel. Radio calls describe Apollo 11. Your flight can differ. Green means matching command. Silent preview. Touch down at or below 5 ft/s vertical, 4 ft/s drift and 8° tilt.</p>
     <div class="credits">LROC · NASA / GSFC / Arizona State University<br>LOLA · NASA / GSFC / MIT · PDS　 Radio · NASA / DVIDS 32156<br>Flight &amp; cockpit references · NASA / Grumman<br><a href="./vendor/three/r180/LICENSE">Three.js r180</a>　 Not affiliated with NASA.</div>
   </div>
   <div id="warning" role="alert"></div>
@@ -95,6 +103,7 @@ if (!location.hash && !params.has('flight')) {
       window.dispatchEvent(new Event('resize'));
     }
     for(const button of choices) button.onclick=()=>select(button.value);
+    document.querySelector('#faces').onclick=()=>document.body.classList.toggle('original');
     select(main.className);
   }
   renderSite(document.querySelector('canvas'),true).then(()=>{

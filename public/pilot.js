@@ -7,7 +7,7 @@ import {timings} from "./timing.js";
 import {panel,pose,instruments,fov,baffle,windowCull} from './cockpit.js';
 
 // Day 6 supplies a radio transport. Never start the uncut inspection recording.
-export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false,radio=null) {
+export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false,radio=null,shadow=null) {
   const camera = new PerspectiveCamera(cockpit?fov:55,1,.25,85000);
   const update=cockpit && panel();
   const cull=cockpit && windowCull(camera,scene);
@@ -147,6 +147,10 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     stats.size=width+"×"+height;
     pose(camera,s,cockpit);
     if(cockpit) cull();
+    if(shadow) {
+      renderer.info.reset();
+      shadow(s);
+    }
     renderer.render(scene,camera);
     if(cockpit) return update(instruments(s,ground));
     const f = n=>n.toFixed(1), feet = n=>f(n/ft);

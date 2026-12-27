@@ -1,3 +1,4 @@
+import {faces} from './faces.js';
 import {deg,ft,seconds} from './flight.js';
 import {BufferGeometry,Float32BufferAttribute,Mesh,MeshBasicMaterial,DoubleSide,Plane} from './vendor/three/r180/three.module.js';
 
@@ -72,7 +73,16 @@ export function instruments(s,ground) {
   // Radial compression retains direction and a readable near-zero scale.
   const k=71/(speed+3);
   const pitch=s.pitch/deg,roll=s.roll/deg;
-  return {agl:Number.isFinite(agl)?fixed(Math.max(0,agl)):'—',actual:rate(-s.vy/ft),cmd:rate(s.down/ft),
+  const down=-s.vy/ft;
+  const error=down-s.down/ft;
+  const gap=Math.abs(error);
+  const colour=gap<=.5+1e-9?'green':gap<=2+1e-9?'yellow':'red';
+  let match='MATCH';
+  if(colour!=='green') {
+    if(Math.abs(s.down/ft)<.05) match=down>0?'DOWN':'UP';
+    else match=error*Math.sign(s.down)>0?'FAST':'SLOW';
+  }
+  return {down,clearance:Math.max(0,agl),colour,match,agl:Number.isFinite(agl)?fixed(Math.max(0,agl)):'—',actual:rate(-s.vy/ft),cmd:rate(s.down/ft),
     drift:signed(f,'FWD','AFT')+'  '+signed(r,'R','L'),x:r*k,y:-f*k,
     tilt:(Math.abs(pitch)<.05 && Math.abs(roll)<.05?'LEVEL':signed(pitch,'FWD','AFT')+'  '+signed(roll,'R','L')),
     pitch,roll,fuel:Math.floor(seconds(s)).toString()};
@@ -80,6 +90,7 @@ export function instruments(s,ground) {
 
 export function panel(doc=document) {
   const el=id=>doc.getElementById(id);
+  const updateFaces=faces(el);
   const outline='M70 45 H930 Q975 45 944 116 L573 921 Q555 960 528 960 H472 Q445 960 427 921 L56 116 Q25 45 70 45Z';
   let marks='',ladder='';
   for(let a=0;a<=60;a+=2) {
@@ -91,8 +102,8 @@ export function panel(doc=document) {
   }
   for(let a=-40;a<=40;a+=10) if(a) {
     const y=1.5*a;
-    ladder+='<path stroke="#eee9dc" d="M-18 '+y+'h36"/>';
-    if(a%20===0) ladder+='<text x="34" y="'+(y+4)+'">'+Math.abs(a)+'</text>';
+    ladder+='<path class="'+(a>0?'dark':'light')+'" stroke="#eee9dc" d="M-18 '+y+'h36"/>';
+    if(a%20===0) ladder+='<text class="'+(a>0?'dark':'light')+'" x="34" y="'+(y+4)+'">'+Math.abs(a)+'</text>';
   }
   el('horizon').insertAdjacentHTML('beforeend',ladder);
   const strokes=['#080a0b','#55595a','#262a2c','#161819','#696964','#222426','#080a0a'];
@@ -126,6 +137,7 @@ export function panel(doc=document) {
       <path d="M500 ${1000*sightY(-2)}V${1000*sightY(61)}"/>${marks}
     </g></svg>`;
   return s=>{
+    updateFaces(s);
     for(const id of ['agl','actual','cmd','drift','tilt','fuel'])
       if(el(id).textContent!==s[id]) el(id).textContent=s[id];
     el('dot').setAttribute('transform',`translate(${s.x} ${s.y})`);
