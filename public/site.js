@@ -32,15 +32,25 @@ export function relief(site, bytes, light) {
     return {left,top,right,bottom,step,at,stride};
   });
   if (offset!==count) throw Error('Unexpected terrain size');
+  const ranges = [];
   grids.forEach(({left,top,right,bottom,step,at,stride},k) => {
     const outer = grids[k+1], hole = grids[k-1];
     const pad = outer ? step : 0;
-    for (let z=top+pad; z<bottom-pad; z+=step) {
-      for (let x=left+pad; x<right-pad; x+=step) {
-        if (hole && x>=hole.left && x<hole.right && z>=hole.top && z<hole.bottom) continue;
-        const i = at(x,z);
-        triangle(i,i+stride,i+1);
-        triangle(i+1,i+stride,i+stride+1);
+    // Keep contiguous blocks in one index buffer. Shared normals and joins
+    // are still computed across the entire mesh before any view culling.
+    const span = 96*step;
+    for (let row=top+pad; row<bottom-pad; row+=span) {
+      for (let col=left+pad; col<right-pad; col+=span) {
+        const first=used;
+        for (let z=row; z<Math.min(row+span,bottom-pad); z+=step) {
+          for (let x=col; x<Math.min(col+span,right-pad); x+=step) {
+            if (hole && x>=hole.left && x<hole.right && z>=hole.top && z<hole.bottom) continue;
+            const i = at(x,z);
+            triangle(i,i+stride,i+1);
+            triangle(i+1,i+stride,i+stride+1);
+          }
+        }
+        if (used>first) ranges.push([first,used-first]);
       }
     }
     if (!outer) return;
@@ -60,10 +70,12 @@ export function relief(site, bytes, light) {
         }
       }
     }
+    const seam=used;
     join(left,top,1,0,right-left);
     join(right,top,0,1,bottom-top);
     join(right,bottom,-1,0,right-left);
     join(left,bottom,0,-1,bottom-top);
+    ranges.push([seam,used-seam]);
   });
   const grid = new THREE.BufferGeometry();
   grid.setIndex(new THREE.BufferAttribute(indices.subarray(0,used),1));
@@ -71,6 +83,7 @@ export function relief(site, bytes, light) {
   grid.setAttribute('visibility',new THREE.BufferAttribute(light,1,true));
   grid.computeVertexNormals();
   westLighting(grid,grids[0],sunVector(site.sun));
+  grid.userData.ranges=ranges;
   return grid;
 }
 
@@ -222,8 +235,26 @@ export async function unpack(response) {
   return new Response(stream).arrayBuffer();
 }
 
-export async function renderSite(canvas) {
-  const context=canvas.getContext('webgl2',{antialias:true});
+export function blocks(grid,material) {
+  const point=new THREE.Vector3();
+  return grid.userData.ranges.map(([start,count])=>{
+    const part=new THREE.BufferGeometry();
+    part.attributes=grid.attributes;
+    part.setIndex(grid.index);
+    part.setDrawRange(start,count);
+    const box=new THREE.Box3();
+    for(let i=start;i<start+count;i++)
+      box.expandByPoint(point.fromBufferAttribute(grid.attributes.position,grid.index.array[i]));
+    part.boundingSphere=box.getBoundingSphere(new THREE.Sphere());
+    return new THREE.Mesh(part,material);
+  });
+}
+
+export async function renderSite(canvas,cockpit=false) {
+  const params = new URLSearchParams(location.search);
+  const mode = params.get("flight");
+  const flying=cockpit || mode==="1" || mode==="replay";
+  const context=canvas.getContext('webgl2',{antialias:!flying});
   if (!context) throw Error('Enable WebGL 2 to see the landing site.');
   const renderer=new THREE.WebGLRenderer({canvas,context});
   const load=async file=>{
@@ -240,16 +271,19 @@ export async function renderSite(canvas) {
   for (const map of [grain,detail,region]) map.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());
   const uniforms={detail:{value:detail},region:{value:region},grain:{value:grain},sun:{value:sunVector(site.sun)}};
   const scene=new THREE.Scene();
-  scene.add(new THREE.Mesh(relief(site,bytes,new Uint8Array(light)),
-    new THREE.ShaderMaterial({vertexShader,fragmentShader,uniforms})));
-  const params = new URLSearchParams(location.search);
-  const mode = params.get("flight");
-  if (mode==="1" || mode==="replay") {
+  const grid=relief(site,bytes,new Uint8Array(light));
+  const material=new THREE.ShaderMaterial({vertexShader,fragmentShader,uniforms});
+  if (flying) {
+    // Limit expensive grazing-angle taps on procedural noise only.
+    grain.anisotropy=Math.min(4,grain.anisotropy);
+    scene.add(...blocks(grid,material));
     const {fly} = await import("./pilot.js");
-    fly(canvas,renderer,scene,coreHeight(site,scene.children[0].geometry),mode==="replay",params.get("scale")==="0.75" ? 0.75 : 1);
+    const scale=params.get("scale") ?? (cockpit?"0.75":"1");
+    fly(canvas,renderer,scene,coreHeight(site,grid),mode==="replay" || params.has("replay"),scale==="0.75"?.75:1,cockpit);
     canvas.dataset.ready="true";
     return;
   }
+  scene.add(new THREE.Mesh(grid,material));
   function draw(){
     const {clientWidth:w,clientHeight:h}=canvas;
     renderer.setSize(w,h,false);

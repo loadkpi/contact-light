@@ -1,25 +1,7 @@
 import {PerspectiveCamera} from './vendor/three/r180/three.module.js';
 import {run,replay,endTick,hz,ft,deg,seconds,reserve,trapped} from './flight.js';
 
-function timings() {
-  const phases = {};
-  function sample(name,ms) {
-    const p = phases[name] ??= {frames:0,ms:0,slow:0,max:0};
-    p.frames++;
-    p.ms += ms;
-    p.max = Math.max(p.max,ms);
-    if (ms>1000/30) p.slow++;
-    p.fps = p.frames*1000/p.ms;
-    p.mean = p.ms/p.frames;
-  }
-  return {phases,frame(tick,ms) {
-    if (ms<=0) return;
-    sample('total',ms);
-    sample(tick<30*hz?'0–30':tick<90*hz?'30–90':'90+',ms);
-  },get worst() {
-    return Object.keys(phases).filter(k=>k!=='total').sort((a,b)=>phases[b].mean-phases[a].mean)[0];
-  }};
-}
+import {timings} from "./timing.js";
 
 export function fly(canvas,renderer,scene,ground,automatic,scale=1) {
   document.body.classList.add('flight');
@@ -65,7 +47,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1) {
   function frame(now) {
     const s = flight.state;
     start ??= now;
-    if (last!==undefined) stats.frame(s.tick,now-last);
+    if (last!==undefined) stats.frame(s.tick,now-last,renderer.info?.render ?? {calls:0,triangles:0});
     last = now;
     const stop = flight.advance(now-start);
     const {clientWidth:w,clientHeight:h} = canvas;
@@ -94,7 +76,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1) {
     ].join('\n');
     if (!stop) raf = requestAnimationFrame(frame);
     else {
-      console.table(stats.phases);
+      console.table(stats.report());
       console.table(flight.checkpoints);
     }
   }
