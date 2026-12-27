@@ -427,3 +427,9 @@ It's ok but I see 20 FPS
 ````text
 These two were separate completed replays
 ````
+
+## 032 · Received 2026-12-27T18:51:25+02:00
+
+````text
+What's next ?
+````
