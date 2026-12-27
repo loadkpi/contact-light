@@ -88,7 +88,7 @@ export const replay = [
   [5700,'KeyQ',true],[5701,'KeyQ',false]
 ];
 
-export function run(ground,events=[],limit=Infinity) {
+export function run(ground,events=[],limit=Infinity,assess=null) {
   const state = takeover(ground), keys = controls(), checkpoints = [];
   let cursor = 0, stopped = '';
   return {state,events,checkpoints,
@@ -96,9 +96,16 @@ export function run(ground,events=[],limit=Infinity) {
       const target = Math.min(limit,Math.floor(ms*hz/1000+1e-9));
       while (!stopped && state.tick<target) {
         while (cursor<events.length && events[cursor][0]===state.tick) keys.change(...events[cursor++]);
+        const before=assess && {...state};
         step(state,keys.read(state.tick));
         const floor = ground(state.x,state.z);
-        if (!Number.isFinite(floor)) stopped = 'Outside detailed terrain';
+        if(assess) {
+          const result=assess(before,state,ground);
+          if(result) {
+            state.result=result;
+            stopped=result.grade;
+          }
+        } else if (!Number.isFinite(floor)) stopped = 'Outside detailed terrain';
         else if (state.y<=floor) stopped = 'Surface';
         else if (state.tick===limit) stopped = 'Replay complete';
         if (stopped || state.tick%(30*hz)===0) checkpoints.push({...state});
@@ -107,3 +114,7 @@ export function run(ground,events=[],limit=Infinity) {
     }
   };
 }
+
+// One additional left bank and recovery arrests part of the northward drift.
+export const landingReplay=[...replay,[6000,'KeyA',true],[6060,'KeyA',false],
+  [6060,'KeyD',true],[6120,'KeyD',false]];

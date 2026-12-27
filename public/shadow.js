@@ -1,3 +1,4 @@
+import {radius as gearRadius,padRadius} from './touchdown.js';
 import {BoxGeometry,BufferGeometry,CylinderGeometry,Float32BufferAttribute,
   LinearMipmapLinearFilter,Matrix4,Mesh,OrthographicCamera,Scene,ShaderMaterial,
   Vector3,WebGLRenderTarget} from './vendor/three/r180/three.module.js';
@@ -7,7 +8,7 @@ import {ft} from './flight.js';
 // for measured envelopes versus the reconstructed interior of the outline.
 export function eagle() {
   const vertices=[];
-  const h=(10+7/12)*ft, span=31*ft, pad=.45;
+  const h=(10+7/12)*ft, pad=padRadius;
   function add(shape,x,y,z) {
     const points=shape.translate(x,y,z).toNonIndexed().attributes.position;
     for(const n of points.array) vertices.push(n);
@@ -23,7 +24,7 @@ export function eagle() {
   }
   const radius=(13+10/12)*ft/2;
   add(new CylinderGeometry(radius,radius,1.8,8).rotateY(Math.PI/8),0,h-.9,0);
-  add(new CylinderGeometry(.33,.75,1,12),0,h-2.25,0);
+  add(new CylinderGeometry(.33,.65,1,12),0,19*ft/12+.5,0);
   // Transverse pressure cabin, aft equipment bay, tanks and roof aerials.
   add(new CylinderGeometry(1.13,1.13,2.4,12).rotateX(Math.PI/2),0,h+1.32,-.65);
   add(new BoxGeometry(2.62,2.12,1.55),0,h+1.08,1.05);
@@ -37,7 +38,7 @@ export function eagle() {
     add(new BoxGeometry(.44,.34,.47),sign*1.72,h+1.96,-1.34);
   }
   for(const [x,z] of [[1,0],[-1,0],[0,1],[0,-1]]) {
-    const r=span/2-pad;
+    const r=gearRadius;
     add(new CylinderGeometry(.24,pad,.16,12),r*x,.08,r*z);
     rod([1.62*x,h-.18,1.62*z],[r*x,.12,r*z],.098);
     for(const sign of [-1,1]) {

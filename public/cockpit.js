@@ -1,3 +1,4 @@
+import {warning} from './touchdown.js';
 import {faces} from './faces.js';
 import {deg,ft,seconds} from './flight.js';
 import {BufferGeometry,Float32BufferAttribute,Mesh,MeshBasicMaterial,DoubleSide,Plane} from './vendor/three/r180/three.module.js';
@@ -82,7 +83,8 @@ export function instruments(s,ground) {
     if(Math.abs(s.down/ft)<.05) match=down>0?'DOWN':'UP';
     else match=error*Math.sign(s.down)>0?'FAST':'SLOW';
   }
-  return {down,clearance:Math.max(0,agl),colour,match,agl:Number.isFinite(agl)?fixed(Math.max(0,agl)):'—',actual:rate(-s.vy/ft),cmd:rate(s.down/ft),
+  const safety=agl<=100?(Math.abs(down)<=4+1e-9?'OK':Math.abs(down)<=10+1e-9?'HARD':'FAST'):'';
+  return {safety,contact:!!s.contact,edge:warning(s,ground),down,clearance:Math.max(0,agl),colour,match,agl:Number.isFinite(agl)?fixed(Math.max(0,agl)):'—',actual:rate(-s.vy/ft),cmd:rate(s.down/ft),
     drift:signed(f,'FWD','AFT')+'  '+signed(r,'R','L'),x:r*k,y:-f*k,
     tilt:(Math.abs(pitch)<.05 && Math.abs(roll)<.05?'LEVEL':signed(pitch,'FWD','AFT')+'  '+signed(roll,'R','L')),
     pitch,roll,fuel:Math.floor(seconds(s)).toString()};
@@ -138,6 +140,15 @@ export function panel(doc=document) {
     </g></svg>`;
   return s=>{
     updateFaces(s);
+    el('lamp').setAttribute('data-on',s.contact);
+    el('safety').textContent=s.safety;
+    el('actual').parentElement?.setAttribute('data-band',s.safety);
+    const reminder=s.edge?'APPROACHING '+s.edge+' LIMIT　 BRAKE AGAINST DRIFT':
+      'W S Pitch　 A D Roll　 Release holds tilt　 Brake against drift · Level before zero　 Q E Less / more down　 Esc Pause　 R Retry';
+    if(el('keys').textContent!==reminder) {
+      el('keys').textContent=reminder;
+      el('keys').setAttribute('data-alert',!!s.edge);
+    }
     for(const id of ['agl','actual','cmd','drift','tilt','fuel'])
       if(el(id).textContent!==s[id]) el(id).textContent=s[id];
     el('dot').setAttribute('transform',`translate(${s.x} ${s.y})`);

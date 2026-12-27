@@ -57,7 +57,7 @@ document.body.classList.toggle('original',new URLSearchParams(location.search).g
   <div id="lamp"><i></i>Lunar<br>contact</div>
   <div id="bank">
     <article><h2>Clearance <small>ft</small></h2><output id="agl"></output><svg class="tape lm" id="feetTape" viewBox="0 -30 62 60"></svg></article>
-    <article><h2>Vertical <small>ft/s</small></h2><output id="actual"></output><svg class="tape lm" id="rateTape" viewBox="0 -30 62 60"></svg></article>
+    <article><h2>Vertical <small>ft/s</small> <span id="safety"></span></h2><output id="actual"></output><svg class="tape lm" id="rateTape" viewBox="0 -30 62 60"></svg></article>
     <article><h2>Cmd <small>ft/s</small> <span id="match"></span></h2><output id="cmd"></output></article>
     <article><h2>Est. to reserve <small>sec</small></h2><output id="fuel"></output></article>
   </div>
@@ -81,10 +81,12 @@ document.body.classList.toggle('original',new URLSearchParams(location.search).g
       <dt>Q E</dt><dd>Less / more descent · 1 ft/s</dd>
       <dt>Esc　 R</dt><dd>Pause / resume　 Restart</dd>
     </dl>
-    <p>Tilt to accelerate. Release to hold the angle. Tilt against motion to brake. Level out to stop accelerating.</p>
-    <p class="note">Time to reserve estimates level hover, excluding protected and trapped fuel. Radio calls describe Apollo 11. Your flight can differ. Green means matching command. Silent preview. Touch down at or below 5 ft/s vertical, 4 ft/s drift and 8° tilt.</p>
+    <p>Tilt to accelerate. Release to hold that angle. To brake forward drift, tilt AFT with S. Start levelling with W <b>before</b> FWD reaches zero. Level flight preserves drift.</p>
+    <p class="note">Pass the boulders beyond West. Aim for level ground, ≤4 ft/s vertical, ≤3 ft/s drift and ≤6° tilt. Green checks vertical speed only. Blue means pad contact and auto cutoff.</p>
+    <p class="note">Hover time excludes reserve and trapped fuel. Silent preview. Recorded calls describe Apollo 11 and may differ from your flight.</p>
     <div class="credits">LROC · NASA / GSFC / Arizona State University<br>LOLA · NASA / GSFC / MIT · PDS　 Radio · NASA / DVIDS 32156<br>Flight &amp; cockpit references · NASA / Grumman<br><a href="./vendor/three/r180/LICENSE">Three.js r180</a>　 Not affiliated with NASA.</div>
   </div>
+  <section id="report" hidden></section>
   <div id="warning" role="alert"></div>
 </main>
 <script type="module">

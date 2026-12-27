@@ -1,0 +1,168 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Vector3} from '../public/vendor/three/r180/three.module.js';
+import {ft,deg,hz,takeover,step,run,landingReplay,trapped,reserve,replay} from '../public/flight.js';
+import {assess,grade,points,crossing,radius,padRadius,warning,measures} from '../public/touchdown.js';
+import {pixel,report} from '../public/report.js';
+import {instruments} from '../public/cockpit.js';
+import {boulders,obstacleGround,scenery} from '../public/rocks.js';
+import {ground,site} from '../scripts/ground.mjs';
+import {survey,inside} from '../scripts/visibility.mjs';
+const flat=()=>0;
+const rocks=boulders(ground);
+ground.obstacles=obstacleGround(ground,rocks);
+const near=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' vs '+b);
+const level={...takeover(flat),x:0,z:0,pitch:0,roll:0,vx:0,vz:0,vy:-ft,down:ft};
+const safe={...measures(level),slope:0,gap:0};
+
+test('symmetric deployed feet around datum, rim and skirt clearance, pitch and roll signs',()=>{
+  const p=points({...level,y:0});
+  near(radius,4.256278);
+  near(p[0].x,-radius);
+  near(p[9].z,-radius);
+  near(p[18].x,radius);
+  near(p[27].z,radius);
+  near(p[36].y,.4826);
+  near(p[1].distanceTo(p[0]),padRadius);
+  const a=points({...level,y:0,pitch:6*deg,roll:4*deg});
+  near(a[0].y,-radius*Math.sin(6*deg));
+  near(a[9].y,-radius*Math.cos(6*deg)*Math.sin(4*deg));
+  near(a[0].distanceTo(a[9]),Math.SQRT2*radius);
+  near(measures({...level,pitch:6*deg,roll:4*deg}).tilt,7.207, .01);
+});
+
+test('swept diagonal catches a ridge with both endpoints clear',()=>{
+  const p=new Vector3(site.origin[0],1,site.origin[1]),q=p.clone();
+  q.x+=site.scale[0]*2;q.z+=site.scale[1]*2;
+  const g=(x,z)=>2-Math.abs((x-p.x)/site.scale[0]+(z-p.z)/site.scale[1]-2);
+  g.cuts=ground.cuts;
+  near(crossing(p,q,g),.25);
+  near(ground.cuts(p,q)[0],.5);
+});
+
+test('fractional first contact cuts flow and records four pads before settling',()=>{
+  const s={...level,y:ft/hz*.25,vx:.3,vz:-.4};
+  const before={...s};
+  step(s);
+  const prop=s.prop;
+  const m=assess(before,s,flat);
+  near(s.elapsed,.25/hz);
+  near(s.prop,.75*before.prop+.25*prop);
+  near(m.vertical,1);
+  near(m.horizontal,.5/ft);
+  assert.equal(s.thrust,0);
+  assert.equal(s.contact,true);
+  assert.equal(m.pads.length,4);
+  for(const p of m.pads) near(p.clearance,0);
+  assert.equal(m.grade,'SAFE LANDING');
+});
+
+test('terrain slope, unsupported pad and early structural strike',()=>{
+  const contact=g=>assess({...level,y:3},{...level,y:-1},g);
+  assert.equal(contact(x=>x*Math.tan(8*deg)).cause,'slope');
+  assert.equal(contact(x=>x*Math.tan(14*deg)).grade,'CRASH');
+  assert.equal(contact((x,z)=>Math.hypot(x,z)>3?-1.1:0).cause,'structure');
+  const uneven=contact(x=>Math.abs(x)>3?-1:0);
+  assert.equal(uneven.cause,'footing');
+  near(uneven.pads[0].clearance,1);
+});
+
+test('rendered facets and edge crossings are solid, decorative clusters never enter collision',()=>{
+  const rock=rocks[0],{x,z,centre}=rock;
+  near(ground.obstacles(x,z),centre.y);
+  const p=centre.clone(),q=centre.clone();
+  p.x-=6;q.x+=6;p.y-=1;q.y-=1;
+  assert.ok(crossing(p,q,ground)<.5);
+  const fall=y=>({...level,x:x+radius,z,y});
+  assert.equal(assess(fall(centre.y+1),fall(centre.y-1),ground).cause,'rock');
+  const tiles=new Set();
+  const g=()=>0;
+  const decorate=scenery({add:m=>tiles.add(m),remove:m=>tiles.delete(m)},g,new Vector3(.982,.186,-.021));
+  decorate({...level,y:1});
+  assert.equal(tiles.size,26);
+  assert.equal(g.obstacles(0,0),0);
+  decorate(level);
+  assert.equal(tiles.size,1);
+  assert.deepEqual(boulders(ground)[0].faces,rock.faces);
+});
+
+test('inclusive damage and crash limits, coupled envelope and corrective advice',()=>{
+  for(const [key,low,high] of [['vertical',4,10],['horizontal',3,4],['tilt',6,12],['slope',6,12],['gap',.95,1.8]]) {
+    for(const [x,want] of [[low-.0001,'SAFE LANDING'],[low,'SAFE LANDING'],[low+.0001,'DAMAGED LANDING'],
+      [high-.0001,'DAMAGED LANDING'],[high,'DAMAGED LANDING'],[high+.0001,'CRASH']]) {
+      const m=grade({...safe,[key]:x});
+      assert.equal(m.grade,want,key+' '+x);
+      if(want!=='SAFE LANDING') assert.ok(m.hint && m.title);
+    }
+  }
+  assert.equal(grade({...safe,vertical:8.5,horizontal:2}).grade,'DAMAGED LANDING');
+  assert.equal(grade({...safe,vertical:8.5,horizontal:2.001}).grade,'CRASH');
+});
+
+test('reserve is flyable, depletion ends with trapped mass, boundary is separate',()=>{
+  const s={...level,prop:trapped+reserve/2};
+  step(s);
+  assert.equal(assess(level,s,flat),undefined);
+  s.prop=trapped+.001;
+  step(s);
+  assert.equal(assess(level,s,flat).cause,'fuel');
+  near(s.prop,trapped);
+  assert.equal(warning({...level,x:900,vx:10},ground),'EAST');
+  assert.equal(warning({...level,x:900,vx:-10},ground),'');
+  assert.equal(assess(level,{...level,x:1019},ground).grade,'OUTSIDE LANDING AREA');
+});
+
+test('achievement needs verified common reference, both speeds, zone, safe grade and strictly more usable kg',()=>{
+  const r={verified:true,vertical:.9,dv:.1,horizontal:1,dh:.1,usable:safe.usable-1};
+  const win='BETTER THAN ARMSTRONG';
+  assert.equal(grade(safe,r).grade,win);
+  assert.equal(grade({...safe,x:-40,z:30},r).grade,win);
+  for(const change of [{vertical:1.01},{horizontal:1.11},{x:41},{z:-33},{gap:1},{usable:r.usable}])
+    assert.notEqual(grade({...safe,...change},r).grade,win);
+  assert.notEqual(grade(safe).grade,win);
+  assert.notEqual(grade(safe,{...r,verified:false}).grade,win);
+});
+
+test('registered original crop, off-map positions and dual units',()=>{
+  near(pixel(0,0).u,639.899);
+  near(pixel(550,104).u,2014.919,.01);
+  near(pixel(550,104).v,900.025);
+  assert.equal(pixel(-257,0).inside,false);
+  assert.equal(pixel(0,257).inside,false);
+  const html=report({...level,result:grade({...safe,x:822})});
+  assert.match(html,/outside crop/);
+  assert.doesNotMatch(html,/L34 0L/);
+  assert.match(html,/1.00 ft\/s \/ 0.30 m\/s/);
+});
+
+test('within 100 ft only actual vertical magnitude sets band independent of tracking',()=>{
+  for(const [v,band] of [[4,'OK'],[4.001,'HARD'],[10,'HARD'],[10.001,'FAST']]) {
+    const s={...level,vy:-v*ft,down:v*ft,y:100*ft};
+    assert.equal(instruments(s,flat).safety,band);
+    assert.equal(instruments({...s,y:101*ft},flat).safety,'');
+  }
+});
+
+test('all solid rocks clear conservative aperture, size and diversion time at reduced resolution',()=>{
+  assert.equal(inside(.1,.6),false);
+  const samples=survey();
+  assert.equal(samples.length,3*rocks.length);
+  for(const r of samples) {
+    assert.ok(r.width*.75>=6 && r.height*.75>=3);
+    assert.ok(r.warning>r.divert && r.last-r.t>=1.9);
+  }
+});
+
+test('landing replay through solid field, full step and irregular clocks agree, benchmark still airborne',()=>{
+  const a=run(ground,landingReplay,Infinity,assess),b=run(ground,landingReplay,Infinity,assess);
+  assert.equal(a.advance(150000),'SAFE LANDING');
+  for(let t=0;t<150000;t+=119) b.advance(t);
+  assert.deepEqual(a.state,b.state);
+  assert.equal(a.state.tick,8346);
+  near(a.state.prop,348.702609);
+  const f=run(ground,replay,Infinity,assess);
+  assert.equal(f.advance(138000),'');
+  near(f.state.prop,353.030836);
+  f.advance(150000);
+  assert.equal(f.state.tick,8357);
+});

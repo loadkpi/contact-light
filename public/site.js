@@ -319,7 +319,13 @@ export async function renderSite(canvas,cockpit=false) {
     scene.add(...blocks(grid,material));
     const {fly} = await import("./pilot.js");
     const scale=params.get("scale") ?? (cockpit?"0.75":"1");
-    fly(canvas,renderer,scene,coreHeight(site,grid),mode==="replay" || params.has("replay"),scale==="0.75" ? .75 : 1,cockpit,null,shadow);
+    const ground=coreHeight(site,grid);
+    if(cockpit) {
+      const {scenery}=await import('./rocks.js');
+      ground.decorate=scenery(scene,ground,uniforms.sun.value);
+    }
+    const automatic=cockpit && params.get('replay')==='landing'?'landing':mode==="replay" || params.has("replay");
+    fly(canvas,renderer,scene,ground,automatic,scale==="0.75" ? .75 : 1,cockpit,null,shadow);
     canvas.dataset.ready="true";
     return;
   }
@@ -341,7 +347,7 @@ export function coreHeight(site,geometry) {
   const [left,top,right,bottom,step] = site.levels[0];
   const cols = (right-left)/step, rows = (bottom-top)/step;
   const p = geometry.attributes.position;
-  return (x,z) => {
+  const ground = (x,z) => {
     const u = ((x-site.origin[0])/site.scale[0]-left)/step;
     const v = ((z-site.origin[1])/site.scale[1]-top)/step;
     const i = Math.floor(u), j = Math.floor(v);
@@ -351,4 +357,16 @@ export function coreHeight(site,geometry) {
     if (du+dv<=1) return p.getY(a)*(1-du-dv)+p.getY(a+1)*du+p.getY(b)*dv;
     return p.getY(b+1)*(du+dv-1)+p.getY(a+1)*(1-dv)+p.getY(b)*(1-du);
   };
+  // Every triangle edge lies on an integer grid line in u, v or u+v.
+  ground.cuts=(p,q)=>{
+    const u=a=>(a.x-site.origin[0])/site.scale[0]/step;
+    const v=a=>(a.z-site.origin[1])/site.scale[1]/step;
+    const cuts=[];
+    for(const coord of [u,v,a=>u(a)+v(a)]) {
+      const a=coord(p), b=coord(q);
+      for(let i=Math.floor(Math.min(a,b))+1;i<Math.max(a,b);i++) cuts.push((i-a)/(b-a));
+    }
+    return cuts.sort((a,b)=>a-b);
+  };
+  return ground;
 }

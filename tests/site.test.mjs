@@ -234,7 +234,7 @@ test('shared contiguous blocks, visible West and continuous cockpit replay sight
   }
 });
 
-import {touchdown} from '../public/touchdown.js';
+import {measures,grade} from '../public/touchdown.js';
 import {scatter} from '../public/surface.js';
 test('unlimited run coasts from unchanged replay to a playable point landing',()=>{
   const flight=run(ground,replay);
@@ -242,10 +242,10 @@ test('unlimited run coasts from unchanged replay to a playable point landing',()
   assert.equal(flight.state.tick,endTick);
   assert.equal(flight.advance(150000),'Surface');
   assert.equal(flight.state.tick,8371);
-  assert.match(touchdown(flight.state),/^LANDED/);
+  assert.equal(grade(measures(flight.state)).grade,'DAMAGED LANDING');
   const handsOff=run(ground);
   assert.equal(handsOff.advance(50000),'Surface');
-  assert.match(touchdown(handsOff.state),/^CRASHED/);
+  assert.equal(grade(measures(handsOff.state)).grade,'CRASH');
 });
 test('surface references are repeatable and include highlights and shadows',()=>{
   const first=scatter().image.data;
@@ -260,7 +260,7 @@ test('four feet, two stages and aerial fit the light map for any body tilt',()=>
   geometry.computeBoundingBox();
   const {min,max}=geometry.boundingBox;
   assert.ok(Math.abs(min.y)<1e-6 && Math.abs(max.y-22.91667*ft)<.05);
-  for(const coord of ['x','z']) assert.ok(Math.abs(max[coord]-min[coord]-31*ft)<1e-5);
+  for(const coord of ['x','z']) assert.ok(Math.abs(max[coord]-min[coord]-2*(167.57/12+1.5)*ft)<1e-5);
   const position=geometry.attributes.position;
   const p=new Vector3();
   for(let i=0;i<position.count;i++) assert.ok(p.fromBufferAttribute(position,i).length()<8);

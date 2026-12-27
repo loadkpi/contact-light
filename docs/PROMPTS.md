@@ -880,3 +880,818 @@ What’s next?
 ````text
 We’ll invite friends closer to the final stage. Provide a complete prompt for the next run in a new session. Should I execute it with the same level of effort?
 ````
+
+## 040 · Received 2026-12-27T22:59:17+02:00
+
+````text
+## Complete Day 5 prompt
+
+Apply my feedback and execute Day 5 of docs/PLAN.md.
+
+Follow AGENTS.md. Read STATE.md, the relevant sections of docs/PLAN.md and docs/BRIEF.md, README.md, and the applicable evidence in SOURCES.md.
+
+Today's objective is to transform the existing playable descent prototype into a complete, challenging, understandable and historically grounded lunar landing game.
+
+The player should be able to attempt a landing, understand the outcome, compare their performance with Apollo 11 where supported by historical evidence, learn from mistakes and immediately try again.
+
+Execute Day 5 only, including the feedback and refinements specified below.
+
+CURRENT PROJECT STATUS
+
+Day 4 is complete, including several subsequent feedback revisions.
+
+The current build includes:
+
+- Real Apollo 11 landing-site terrain and orbital imagery.
+- Corrected lunar lighting and terrain shadows.
+- Deterministic P66-style flight dynamics.
+- Reconstructed historical takeover state at 102:43:22.
+- Three selectable cockpit layouts.
+- Historically inspired instrument faces supplemented with readable numerical values.
+- Six working flight instruments.
+- A commanded vertical-rate tracking indicator.
+- A moving, attitude-dependent lander shadow projected onto actual terrain.
+- Deterministic surface detail.
+- Multisample antialiasing.
+- Manual controls, pause and restart.
+- A provisional point-contact LANDED/CRASHED result.
+- A deterministic 138-second developer replay.
+- 31 passing automated tests.
+
+Inspect the actual checkout and current implementation before making changes.
+
+Preserve existing functionality unless a verified defect requires correction.
+
+OWNER FEEDBACK AND ACCEPTED FEATURES
+
+1. The historical instrument styling and readable numerical supplements are accepted.
+
+2. The moving lander shadow looks realistic and is accepted.
+
+3. The horizon now looks significantly better at both 75% and full rendering resolution. Preserve the accepted antialiasing.
+
+4. The current terrain, imagery, lighting, corrected crater shadows and geographical scale remain accepted.
+
+5. Keep all three cockpit layouts available.
+
+I am currently leaning toward Option C, but no final choice has been made. Preserve the current default until we complete further testing. Do not remove any layout.
+
+6. Option B has a narrower horizontal field of view. This has been confirmed geometrically. Account for the different fields of view when calculating hazard visibility.
+
+7. The lunar surface still looks somewhat photographic, especially during the final descent. Improve the sense of physical terrain and surface depth without replacing the authentic orbital imagery or compromising the accepted appearance.
+
+8. Horizontal braking remains difficult for me to understand intuitively. Improve how the game teaches the underlying flight principle while preserving realistic flight behavior.
+
+9. I initially overlooked the commanded-rate indicator because my attention was drawn to the Lunar Contact light. Improve the distinction between vertical-rate tracking and actual landing safety.
+
+10. We will invite friends to test the game closer to the final stage. Do not organize external testing, contact anyone, publish anything or make decisions based on imagined user-testing results.
+
+11. Protect the current visual identity. Avoid excessive complexity, decorative controls, modern dashboard styling and unnecessary overlays.
+
+DAY 5 PRIORITIES
+
+1. Historical evidence and landing geometry
+
+Before implementing final collision rules, inspect the existing historical evidence and downloaded documents.
+
+Establish the best supported values for:
+
+- Extended landing gear geometry.
+- Footpad locations and dimensions.
+- Relevant spacecraft reference points.
+- Footpad clearance relative to the simulation reference point.
+- Landing gear deployment configuration.
+- Touchdown geometry.
+- Maximum supported vertical and horizontal impact conditions where reliable evidence exists.
+- Spacecraft tilt and terrain slope considerations.
+- Landing gear energy absorption and stability where applicable.
+- Apollo 11 touchdown velocities.
+- Apollo 11 touchdown attitude.
+- Apollo 11 remaining propellant and usable flight time.
+- Relevant event definitions for historical comparisons.
+
+The existing shadow model is a visual reconstruction. Do not automatically treat its approximate geometry as measured collision geometry.
+
+Distinguish between:
+
+- Documented spacecraft engineering limits.
+- Measured Apollo 11 landing conditions.
+- Reconstruction assumptions.
+- Gameplay thresholds and difficulty decisions.
+
+Do not present engineering design limits as guaranteed safe landing conditions.
+
+Do not invent historical values.
+
+Use existing owner downloads wherever possible.
+
+Use Sol for targeted online research only when a specific unanswered question blocks progress. Consolidate related questions to conserve the weekly Plus allowance.
+
+Request primary NASA or verified mission-partner sources, exact document and page locators, applicable units, definitions and concise findings.
+
+Follow AGENTS.md regarding browsing and delegation.
+
+If a particular historical value cannot be verified, complete all independent work and keep unsupported historical scoring disabled.
+
+Record all relevant evidence, assumptions, calculations, uncertainty and reconstruction decisions in SOURCES.md.
+
+2. Landing gear and terrain collision
+
+Replace the provisional single-point landing assessment with a physically meaningful deterministic landing assessment.
+
+Use the actual terrain geometry and the spacecraft's position and attitude.
+
+Implement:
+
+- Four landing footpads.
+- Correct transformation of pad positions with pitch and roll.
+- Terrain height beneath each relevant contact point.
+- Detection of first meaningful ground contact.
+- Individual pad support and terrain height differences.
+- Spacecraft clearance and relevant structural contact checks.
+- Vertical impact velocity.
+- Horizontal impact velocity and direction.
+- Spacecraft tilt.
+- Local terrain slope.
+- Uneven or unsupported footing.
+- Relevant rock contacts.
+- Landing stability assessment.
+- Fuel exhaustion.
+- Supported geography and boundary exits.
+
+Ensure that collision calculations agree with the visible terrain, including the actual triangulation and coordinate conventions.
+
+Prevent tunneling through the terrain between simulation ticks.
+
+Preserve deterministic fixed-step physics.
+
+Keep the implementation appropriately simple for a browser game. Use a defensible simplified landing model where full mechanical simulation would add disproportionate complexity.
+
+Do not introduce a general-purpose physics dependency.
+
+Do not implement speculative landing gear suspension mechanics unless supported by evidence and necessary for the gameplay.
+
+Document the exact event at which velocities, attitude, fuel and position are captured for results.
+
+Ensure changes to the spacecraft reference point or gear offset do not silently invalidate the existing takeover reconstruction, camera position, shadow projection or instrument values.
+
+Reconcile these systems explicitly.
+
+3. Visible landing hazards
+
+Introduce physically convincing hazards that make the final landing-site selection meaningful.
+
+Use the existing terrain evidence, docs/candidates.json and applicable historical sources.
+
+Prioritize:
+
+- The West Crater region.
+- The historically documented hazardous area beyond West Crater.
+- Relevant slopes, depressions and rough terrain.
+- Evidenced boulder fields.
+- A defensible clear landing area beyond the hazardous region.
+
+Keep the real Apollo 11 landing-site geography intact.
+
+Do not place arbitrary damaging rocks throughout the entire landscape.
+
+Do not create a mandatory invisible target or a single predetermined landing point.
+
+Players should be able to make reasonable alternative landing decisions.
+
+Reconstruct individual hazards only where documentation and terrain evidence justify the reconstruction. Clearly distinguish reconstructed rocks from measured individual objects.
+
+Build hazards using original procedural geometry.
+
+Use realistic irregular shapes, restrained colour variation and the existing solar direction.
+
+Ensure rocks:
+
+- Sit correctly on the terrain.
+- Do not float or intersect the terrain implausibly.
+- Have credible scale.
+- Cast appropriately oriented shadows.
+- Have collision behavior consistent with their visible shapes.
+- Remain deterministic across restarts.
+
+Use instancing, batching or other efficient techniques where appropriate.
+
+Avoid obvious repetition and excessive geometry.
+
+Do not alter the accepted appearance of major craters to accommodate artificial hazards.
+
+4. Hazard visibility and fairness
+
+This is an important acceptance criterion.
+
+There must be no invisible or practically unavoidable damaging hazards.
+
+Calculate hazard visibility offline using the existing camera geometry, actual cockpit opening, terrain and reconstructed approach.
+
+For each relevant damaging hazard or hazard class, investigate:
+
+- Physical dimensions.
+- Distance from the spacecraft.
+- Projected pixel dimensions.
+- Terrain occlusion.
+- Window frame occlusion.
+- Instrument and panel obstruction.
+- Differences between cockpit layouts A, B and C.
+- Appearance at 75% and full internal rendering resolution.
+- Time between becoming recognizable and reaching the hazard.
+- Expected horizontal velocity.
+- Available braking acceleration.
+- Time required to change attitude.
+- Plausible avoidance distance.
+- Expected future dust onset.
+
+Use geometric calculations and deterministic tests wherever practical.
+
+Do not rely only on screenshots.
+
+Account for the fact that visibility does not necessarily mean recognizability.
+
+Consider whether a reasonable player can identify and avoid a hazard before becoming committed to landing.
+
+If a hazard cannot be seen with adequate warning, remove its damaging behavior, alter its placement within the historically defensible reconstruction, or classify it as decorative.
+
+Do not add floating hazard icons, modern targeting reticles, navigation arrows, external cameras or artificial warning overlays across the landscape.
+
+Preserve the fixed cockpit experience.
+
+Document the visibility model, thresholds, limitations and relevant measurements.
+
+5. Improve near-surface realism
+
+The existing surface detail and moving lander shadow have improved depth perception considerably.
+
+However, the surface still sometimes looks like a photograph applied to a mesh.
+
+Improve physical depth perception during the final descent.
+
+Investigate the most cost-effective improvements, including:
+
+- Small three-dimensional rocks.
+- Local relief variation where appropriate.
+- Better visual integration of reconstructed detail with orbital imagery.
+- Realistic light-facing and shadow-facing surfaces.
+- Fine regolith variation.
+- Stationary references for horizontal drift.
+- Near-surface parallax.
+- Subtle contact shadows where justified.
+
+Preserve:
+
+- Real orbital imagery.
+- True geographical scale.
+- The current major terrain geometry.
+- The accepted crater lighting and corrected shadows.
+- The black sky.
+- The existing lander shadow.
+- The deterministic nature of the terrain.
+
+Distinguish decorative surface details from damaging hazards.
+
+Do not introduce unsupported large changes to measured terrain.
+
+Avoid excessive contrast, noise, artificial colour, uniformly scattered rocks or an obviously procedural appearance.
+
+The objective is to make the final metres feel three-dimensional and physically convincing.
+
+Do not implement engine dust today. That remains Day 6 work.
+
+6. Landing outcomes and difficulty
+
+Implement the landing outcomes required by docs/BRIEF.md.
+
+The intended grades are:
+
+- CRASH
+- DAMAGED LANDING
+- SAFE LANDING
+- BETTER THAN ARMSTRONG
+
+Distinguish at least the following failure mechanisms:
+
+- Excessive vertical impact.
+- Excessive horizontal velocity or tipping.
+- Unsafe terrain, slope or rock support.
+- Fuel exhaustion.
+
+Treat leaving the supported landing area as a separate outcome.
+
+Implement appropriate warnings before leaving the supported geography.
+
+Establish clear and defensible rules for distinguishing a crash from a damaged landing and a safe landing.
+
+Do not automatically classify every marginal threshold violation as a catastrophic crash if a physically and historically defensible damaged outcome is possible.
+
+Document all thresholds, their units and their evidence status.
+
+The existing provisional thresholds of 5 ft/s vertical, 4 ft/s horizontal and 8 degrees tilt are gameplay placeholders. Reassess them using the available evidence.
+
+Do not silently treat those values as historical facts.
+
+Keep a single difficulty level.
+
+The game should be challenging but understandable. A player should be able to learn from mistakes and reasonably improve through repeated attempts.
+
+Do not introduce hidden assistance, automatic leveling, artificial horizontal braking, adaptive physics or trajectory manipulation.
+
+Preserve the deterministic Day 3 flight dynamics unless a verified defect requires correction.
+
+7. Better Than Armstrong achievement
+
+Implement the achievement logic described in docs/BRIEF.md.
+
+It must remain a game achievement, not a claim that the player is a better astronaut than Neil Armstrong.
+
+Require:
+
+- An undamaged landing.
+- A landing in the appropriate historically defensible clear area beyond West Crater.
+- Touchdown conditions at least as good as the supported historical comparison within documented uncertainty.
+- More usable fuel on a comparable basis.
+
+Do not award the achievement solely because the player lands closer to the historical coordinates.
+
+Do not simplify this into an arbitrary points calculation.
+
+Ensure historical and player measurements refer to comparable events, units, reference frames and fuel definitions.
+
+If mandatory historical comparison evidence remains unavailable, implement and test the conditional logic but keep the achievement disabled.
+
+Explain exactly what remains missing and whether it is a release blocker.
+
+8. Contact and engine cutoff
+
+Implement the basic Day 5 contact and cutoff behavior specified in the brief.
+
+The existing Lunar Contact lens is inactive.
+
+Integrate it into the landing sequence using the best supported contact definition appropriate for today's scope.
+
+Implement:
+
+- A meaningful contact event.
+- Appropriate blue contact-light behavior.
+- Automatic engine cutoff as the documented gameplay simplification.
+- A clear transition from active flight to the landing result.
+- Correct cessation of manual control.
+- Correct fuel consumption through cutoff.
+- A deterministic final landing state.
+
+Keep the distinction between probe contact, pad contact, engine cutoff and final settling clear in the code and evidence.
+
+Do not claim historical precision where the current model uses simplified timing.
+
+Do not play any landing transmission or success audio.
+
+Historical audio synchronization and the detailed landing audio exception remain Day 6 tasks.
+
+9. Fuel and remaining flight time
+
+Preserve the existing thrust, mass, consumption, reserve and usable flight-time model unless historical verification identifies a genuine defect.
+
+Ensure:
+
+- Fuel consumption remains simulation driven.
+- The player can enter the operational reserve.
+- Trapped propellant remains unavailable.
+- Fuel exhaustion behaves appropriately.
+- Changing tilt and thrust affect consumption.
+- Remaining usable flight time is clearly distinguished from total propellant.
+- Landing results display the relevant fuel information.
+- Historical fuel comparisons use a genuinely comparable basis.
+
+Do not synchronize player fuel artificially to the Apollo 11 recording.
+
+10. Descent-rate indication and landing safety
+
+The current green/yellow/red indicator measures the difference between commanded and actual vertical rate.
+
+This is useful, but a green indication can occur during a descent that would be unsafe at touchdown.
+
+I also initially overlooked the indicator because my attention was attracted by the Lunar Contact light.
+
+Review the presentation and improve its usefulness.
+
+My preferred direction is:
+
+- Preserve understandable commanded-versus-actual rate information.
+- Make the actual vertical speed and landing safety more apparent during the final descent.
+- Consider a more prominent green/yellow/red landing-safety indication beside actual vertical speed during the final stage.
+- Keep the historical Lunar Contact light separate and blue.
+
+An activation altitude of approximately 100 feet is a suggestion, not a historical requirement.
+
+Choose an appropriate activation altitude and thresholds based on the implemented flight behavior, landing criteria and available reaction time.
+
+Avoid contradictory green indications.
+
+Ensure that green vertical-speed feedback does not imply the complete landing is safe when horizontal velocity, tilt or terrain remains dangerous.
+
+Include clear labels or other non-colour cues.
+
+Avoid unnecessary indicator lights, modern dashboard graphics or excessive warning effects.
+
+Keep the instruments historically inspired and immediately readable.
+
+Document all gameplay accommodations.
+
+11. Horizontal braking and player understanding
+
+This is one of my main concerns after personally flying the prototype.
+
+I still find horizontal braking difficult to understand intuitively.
+
+The existing flight behavior must remain realistic and deterministic.
+
+Do not change the physics to solve an instructional problem.
+
+Make the essential principle understandable:
+
+Tilt to accelerate.
+Tilt against motion to brake.
+Release to hold the current angle.
+Level out before the velocity reaches zero.
+Level flight preserves existing horizontal movement.
+
+Preserve the historical instrument faces and their readable numerical supplements.
+
+Review whether the player can easily distinguish:
+
+- Current horizontal velocity.
+- Current spacecraft tilt.
+- The direction in which velocity is changing.
+- The need to level before reversing drift.
+
+Improve the opening instructions, compact control reminder and contextual failure feedback where appropriate.
+
+Use the verified horizontal braking exercise in README.md as a reference.
+
+If feasible within Day 5, implement the brief's short, original, noninteractive braking explanation after the first drift- or tilt-related crash.
+
+The preferred explanation is a small schematic showing acceleration, opposite tilt for braking and leveling near zero velocity.
+
+It may use original code-built diagrams and arrows.
+
+Keep retry immediately available. Never force the player to wait through an instructional sequence.
+
+Do not add a separate training game, automatic pilot, permanent intrusive trajectory arrows or an external view of the actual flight.
+
+Reserve teaching during the automatic historical approach for Day 6.
+
+12. Results screen
+
+Create a polished, player-facing results experience.
+
+This is important for both gameplay and the eventual contest presentation.
+
+Replace the provisional text-only landing message with a restrained, visually coherent result screen.
+
+It should clearly communicate:
+
+- Landing outcome.
+- Primary cause of failure or damage.
+- One concise and actionable improvement hint where appropriate.
+- Vertical impact speed.
+- Horizontal impact speed.
+- Pitch, roll and relevant combined tilt.
+- Remaining propellant.
+- Estimated usable fuel or flight time where appropriate.
+- Elapsed flight time.
+- Landing location.
+- Historical Apollo 11 comparison where supported.
+- How to retry.
+
+Use feet and ft/s as the primary familiar flight units and include SI equivalents in the results as required by the brief.
+
+Clearly distinguish player values, historical observations, estimates and unavailable data.
+
+Do not overload the screen with technical diagnostics.
+
+Maintain the established Apollo-era engineering aesthetic, readable typography, restrained colours, clear hierarchy and mechanical visual language.
+
+Avoid generic modern scoreboards, arbitrary points, stars, badges and arcade-style celebrations.
+
+The player should understand the outcome and the most important reason within a few seconds.
+
+13. Historical orbital comparison map
+
+Use the existing unmodified 2011 orbital image containing the actual Apollo 11 descent stage.
+
+Preserve the original source pixels.
+
+Show:
+
+- The real historical landing site.
+- The player's landing position.
+- Appropriate scale and orientation.
+- Relevant geographical context.
+- A clear distinction between original imagery and overlay graphics.
+
+Implement markers and annotations as separate overlays.
+
+Do not modify, repaint, remove or artificially enhance historical hardware in the original comparison image.
+
+Do not reveal the exact historical landing marker during active flight.
+
+Do not award points for proximity to the historical coordinates.
+
+Handle player positions outside the original result crop honestly and clearly.
+
+Do not place a misleading marker inside the image for an out-of-bounds location.
+
+Ensure that map coordinate conversion agrees with the existing terrain reference frame and documented orbital image registration.
+
+Test marker positions with known geographical reference points.
+
+Preserve the existing original-versus-flight imagery comparison in developer mode.
+
+14. Restart and game flow
+
+Preserve the existing opening screen and direct P66 takeover.
+
+Implement a smooth loop:
+
+Opening screen.
+Manual descent.
+Landing or failure.
+Clear result.
+Immediate retry.
+
+Requirements:
+
+- Space retries from the result screen.
+- R provides instant development restart.
+- Esc pauses and resumes active flight.
+- Pause freezes simulation, timing, fuel and any applicable audio.
+- Restart restores exactly the same initial conditions.
+- Restart clears previous input, landing flags, contact state, fuel state, warnings, results and transient rendering state.
+- Prevent stuck keys, accidental scrolling and repeated events.
+- Preserve safe behavior on tab hiding and focus loss.
+- Keep gameplay keyboard-only after activation.
+- Ensure repeated attempts do not accumulate event handlers, objects or GPU resources.
+
+Do not implement the automatic historical approach today.
+
+15. Performance and rendering
+
+Performance remains an important risk.
+
+The previous real-hardware observations before the recent cockpit and rendering revisions showed approximately 20 FPS initially and completed 75% resolution replays averaging 33.9 and 43.8 FPS.
+
+Sustained 30 FPS remains unverified.
+
+Preserve the existing performance measurement infrastructure.
+
+Target 60 FPS with a sustained minimum of 30 FPS on Iris Xe at 1920 × 1080 in Chrome.
+
+Keep:
+
+- 75% internal rendering resolution.
+- Full resolution option.
+- Sharp cockpit instruments independently of terrain resolution.
+- Existing antialiasing.
+- Terrain subdivision and culling.
+- Existing lander shadow.
+- Existing developer comparison options.
+- Phase timing statistics.
+- Slow-frame statistics.
+- Frame-time percentiles.
+- Renderer draw-call and triangle statistics.
+
+Keep all three cockpit layouts available.
+
+Avoid expensive rendering work on invisible hazards and distant decorative features.
+
+Use deterministic batching, instancing, culling and appropriate distance-based rendering where justified.
+
+Avoid visible popping, cracks, disappearing hazards and inconsistent collision geometry.
+
+Do not introduce adaptive physics or variable simulation time steps.
+
+Inspect the performance implications of additional geometry and shadow rendering.
+
+Do not claim actual GPU improvements without hardware measurements.
+
+Distinguish geometric estimates and software-rendering observations from real GPU performance.
+
+Keep the build self-contained, with the existing local Three.js version and no new external runtime dependencies.
+
+Keep the cold compressed transfer budget at or below 10 MB where possible.
+
+Report updated sizes accurately.
+
+16. Deterministic replay and developer functionality
+
+Protect the existing 138-second Day 3 fixed-input replay as a regression benchmark.
+
+The previous expected endpoint is tick 8280 with approximately 353.030836 kg of propellant under the existing flight model.
+
+Preserve the original scripted input sequence and reproducibility.
+
+If the new physically meaningful landing geometry causes an earlier contact, investigate and document the reason. Preserve a means of running the original dynamics-only benchmark independently of landing assessment where needed.
+
+Do not falsify benchmark results or silently change the original reference trajectory.
+
+Create or preserve a separate deterministic successful landing replay that exercises the complete Day 5 landing loop.
+
+Verify that the successful replay lands through genuine simulation behavior.
+
+Do not hardcode a successful outcome, override collision detection or teleport the lander.
+
+Preserve:
+
+- Existing terrain inspection views.
+- Original orbital image comparison.
+- Cockpit layout comparison.
+- Historical versus previous instrument-face comparison.
+- Existing developer flight prototype.
+- Shadow comparison.
+- Antialiasing comparison.
+- Performance statistics.
+- Fixed replay.
+
+Document any new developer URLs and parameters.
+
+Keep developer diagnostics out of the normal player-facing game.
+
+17. Automated testing and validation
+
+Run all existing automated tests, including the 31 current tests.
+
+Update tests for intentionally superseded provisional behavior while preserving the original regression coverage.
+
+Add appropriate automated tests for:
+
+- Landing gear geometry and transformations.
+- Individual footpad positions and clearances.
+- Correct terrain triangle sampling.
+- First contact detection.
+- Contact and cutoff behavior.
+- Vertical and horizontal impact velocities.
+- Combined tilt.
+- Landing on slopes.
+- Uneven or unsupported terrain.
+- Rock collision geometry.
+- Decorative rocks remaining harmless.
+- Excessive vertical speed.
+- Excessive horizontal speed.
+- Excessive tilt.
+- Fuel exhaustion.
+- Operational reserves.
+- Supported terrain boundaries.
+- Boundary warnings and outside-area outcomes.
+- Damaged landing.
+- Safe landing.
+- Historical achievement eligibility and disabled states.
+- Landing visibility and avoidance calculations.
+- Descent safety indication.
+- Correct failure causes and hints.
+- Map registration and player-marker coordinates.
+- Original orbital image preservation.
+- Unit conversions.
+- Pause and resume.
+- Repeated restart from every terminal state.
+- Focus loss and tab hiding.
+- Deterministic landing replay.
+- Original replay regression.
+- Independence of rendering configuration and physics.
+
+Test threshold boundaries immediately above and below relevant limits.
+
+Use the existing system Google Chrome headless setup where appropriate.
+
+Prefer deterministic tests, geometry calculations and focused visual checks.
+
+Perform targeted visual validation of:
+
+- A representative descent over the hazardous area.
+- Near-surface terrain detail.
+- Visible rocks and their shadows.
+- Final approach in cockpit layouts A, B and C.
+- Actual descent-rate and landing-safety feedback.
+- Contact indication.
+- A crash result.
+- A safe landing result.
+- The orbital comparison map.
+- Retry behavior.
+
+Check browser console errors, missing assets, clipping, obscured instruments, text alignment and layout overflow.
+
+Avoid repeated full screenshot playthroughs and expensive unnecessary software rendering.
+
+Do not claim Safari compatibility or hardware performance without real testing.
+
+18. Documentation and Git
+
+Update:
+
+- STATE.md.
+- SOURCES.md.
+- README.md.
+- docs/PROMPTS.md.
+- Relevant tests and other necessary documentation.
+
+Keep STATE.md concise and current.
+
+Document:
+
+- All added physical dimensions and constants.
+- Historical sources and uncertainty.
+- Collision geometry.
+- Landing thresholds.
+- Assessment rules.
+- Hazard placement evidence.
+- Hazard visibility calculations.
+- Landing-zone definition.
+- Fuel comparison methodology.
+- Coordinates and image registration.
+- New controls and result behavior.
+- Replay commands.
+- Known limitations and outstanding release blockers.
+
+Follow AGENTS.md for Git operations.
+
+Make meaningful local commits as soon as coherent changes work.
+
+Preserve existing history and owner changes.
+
+Check staged files for secrets, unrelated edits and raw assets.
+
+Push completed tested work to main only when a verified remote and access are available.
+
+Do not create a new public repository, publish anything externally or contact anyone without my explicit authorization.
+
+19. Scope restrictions
+
+Execute Day 5 only.
+
+Do not implement:
+
+- Automatic historical approach.
+- Full synchronized historical radio.
+- Engine dust.
+- New historical audio edits.
+- Music or artificial sound effects.
+- External playable camera modes.
+- Ghost trajectories.
+- Guidance computer simulation.
+- Multiplayer.
+- Additional difficulty levels.
+- Hidden player assistance.
+- Unrequested external services.
+
+Preserve all four essential project requirements in docs/BRIEF.md.
+
+Preserve the existing verified historical audio and its evidence for Day 6.
+
+Keep unverified historical achievements disabled.
+
+Do not remove accepted functionality to simplify the task.
+
+Do not spend excessive time on speculative graphical optimizations or minor decorative features.
+
+20. Working approach
+
+Resolve routine technical and design decisions independently within the agreed brief.
+
+Work offline from the existing downloads whenever possible.
+
+Use Sol only for targeted research when genuinely required.
+
+Respect the weekly Plus allowance.
+
+Avoid unnecessary downloads, repeated verification of large files, large PDF dumps and redundant browser playthroughs.
+
+Prioritize correct gameplay, meaningful historical grounding, fairness, readability, maintainability and performance.
+
+If permissions, evidence or inputs are missing, complete all independent work before reporting the blocker.
+
+Continue until the Day 5 acceptance criteria are satisfied or genuinely blocked.
+
+FINAL REPORT
+
+Finish with a concise, structured report covering:
+
+1. What is complete and what I can play.
+2. Landing gear geometry, physics and historical evidence.
+3. Landing outcomes, exact thresholds and remaining uncertainties.
+4. Hazard placement, visibility and avoidance-time calculations.
+5. Improvements to terrain realism.
+6. Horizontal braking instructions and landing-safety indications.
+7. Contact, engine cutoff and fuel behavior.
+8. The results screen and historical comparison map.
+9. Better Than Armstrong eligibility and any missing evidence.
+10. Automated test results, including the original replay and successful landing replay.
+11. Visual validation and any remaining visual issues.
+12. Performance implications and updated build sizes.
+13. Exact commands and URLs to run the game, developer views, comparison modes and landing replay.
+14. My 10–15 minute owner testing checklist, including what correct landing behavior should feel like.
+15. Anything I need to download or prepare before Day 6.
+16. Outstanding risks, mandatory release blockers, Git commit and deployment status.
+
+Start now.
+````

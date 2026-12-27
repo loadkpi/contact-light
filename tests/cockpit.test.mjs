@@ -134,14 +134,14 @@ test('cockpit renders identical replay checkpoints at either resolution',t=>{
   }
 });
 
-import {touchdown} from '../public/touchdown.js';
-test('point-contact preview checks speed magnitudes and net tilt independently',()=>{
-  const s={vx:0,vz:4*ft,vy:-5*ft,pitch:8*deg,roll:0};
-  assert.match(touchdown(s),/^LANDED/);
-  for(const [field,change] of [['Vertical',{vy:5.01*ft}],['Drift',{vx:-ft}],['Tilt',{pitch:6*deg,roll:-6*deg}]]) {
-    const result=touchdown({...s,...change});
-    assert.match(result,/^CRASHED/);
-    assert.match(result,new RegExp(field+'.+OVER'));
+import {grade} from '../public/touchdown.js';
+test('speed magnitudes and net tilt checked independently',()=>{
+  const m={vertical:4,horizontal:3,tilt:6,slope:0,gap:0};
+  assert.equal(grade(m).grade,'SAFE LANDING');
+  for(const field of ['vertical','horizontal','tilt']) {
+    const result=grade({...m,[field]:m[field]+.01});
+    assert.equal(result.grade,'DAMAGED LANDING');
+    assert.ok(result.hint);
   }
 });
 
@@ -151,9 +151,9 @@ test('manual crossing freezes results, Space retries only after contact',t=>{
   render(0);
   key('Space',10);
   render(50000);
-  assert.match(nodes['#status'].textContent,/^CRASHED/);
-  assert.equal(nodes.agl.textContent,'0.0');
-  assert.match(nodes['#status'].textContent,/Drift.+OVER/);
+  assert.match(nodes['#report'].innerHTML,/CRASH/);
+  assert.ok(Number(nodes.agl.textContent)>0);
+  assert.match(nodes['#report'].innerHTML,/Excessive horizontal drift/);
   const end={...window.flight.state};
   render(60000);
   assert.deepEqual(window.flight.state,end);
@@ -163,7 +163,7 @@ test('manual crossing freezes results, Space retries only after contact',t=>{
   render(61000);
   Object.assign(window.flight.state,{y:.01,vy:-ft,down:ft,vx:0,vz:0,pitch:0,roll:0});
   render(61100);
-  assert.match(nodes['#status'].textContent,/^LANDED/);
+  assert.match(nodes['#report'].innerHTML,/SAFE LANDING/);
 });
 
 test('command lamp compares live rates including climb, hover and inclusive bands',()=>{
@@ -177,5 +177,29 @@ test('command lamp compares live rates including climb, hover and inclusive band
     const face=instruments({...s,down:command*ft,vy:-actual*ft},ground);
     assert.deepEqual([face.colour,face.match],[colour,label]);
     assert.ok(Math.abs(face.down-actual)<1e-9);
+  }
+});
+
+test('repeat terminal resets clear controls, light and result, drift lesson only once',t=>{
+  const ground=(x,z)=>Math.abs(x)<1000 && Math.abs(z)<700?0:NaN;
+  const {render,key,nodes}=harness(t,ground);
+  nodes.button.onclick();
+  const original=takeover(ground);
+  let lesson=true;
+  for(const [cause,config] of [['drift',{vx:6}],['drift',{vx:6}],['vertical',{vy:-8}],
+    ['tilt',{roll:20*deg}],['fuel',{prop:trapped}],['outside',{x:995}],
+    ['vertical',{vy:-5*ft,down:5*ft}],['',{}]]) {
+    render(0);
+    Object.assign(window.flight.state,{y:.001,pitch:0,roll:0,vy:-ft,down:ft,vx:0,vz:0},config);
+    render(100);
+    const s=window.flight.state;
+    assert.equal(s.result.cause,cause);
+    assert.equal(nodes['#report'].innerHTML.includes('class="lesson"'),lesson);
+    lesson=false;
+    key('KeyS',101);
+    key('Space',102);
+    assert.deepEqual(window.flight.state,original);
+    assert.deepEqual(window.flight.events,[]);
+    assert.equal(nodes['#report'].hidden,true);
   }
 });

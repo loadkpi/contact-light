@@ -1,20 +1,123 @@
-import {axis,deg,ft} from './flight.js';
+import {Vector3} from './vendor/three/r180/three.module.js';
+import {axis,deg,ft,hz,seconds,trapped} from './flight.js';
 
-// Preview rules only. Called once at the existing point crossing.
-export function touchdown(s) {
-  const up=axis(s)[1];
-  const tilt=Math.acos(Math.min(1,up))/deg;
-  const measures=[
-    ['Vertical',Math.abs(s.vy),5*ft,'ft/s',ft],
-    ['Drift',Math.hypot(s.vx,s.vz),4*ft,'ft/s',ft],
-    ['Tilt',tilt,8,'°',1]
-  ];
-  const passed=measures.every(([,value,limit])=>value<=limit+1e-10);
-  const rows=measures.map(([label,value,limit,unit,scale])=>{
-    const over=value>limit+1e-10;
-    const displayed=(value/scale).toFixed(2);
-    const mark=over && Number(displayed)<=limit/scale ? '>' : '';
-    return label.padEnd(9)+ (mark+displayed).padStart(7)+' / '+(limit/scale)+' '+unit.padEnd(4)+(over?' OVER':'     ');
+export const radius=167.57*ft/12, padRadius=1.5*ft;
+const leg=[[1,0],[0,1],[-1,0],[0,-1]]; // forward, right, aft, left
+function ring(r,y=0) {
+  return Array.from({length:8},(_,i)=>[r*Math.cos(i*Math.PI/4),r*Math.sin(i*Math.PI/4),y]);
+}
+const samples=[[0,0,0],...ring(padRadius)];
+const gear=leg.flatMap(([f,r])=>samples.map(([a,b])=>[f*radius+a,r*radius+b,0]));
+const structure=[[0,0,19*ft/12],...ring(.65,19*ft/12),...ring(1.95,1.35)];
+export function points(s) {
+  const forward=new Vector3(-Math.cos(s.pitch),-Math.sin(s.pitch),0);
+  const up=new Vector3(...axis(s));
+  const right=new Vector3().crossVectors(forward,up);
+  return [...gear,...structure].map(([f,r,h])=>new Vector3(s.x,s.y,s.z)
+    .addScaledVector(forward,f).addScaledVector(right,r).addScaledVector(up,h));
+}
+
+export function warning(s,ground) {
+  for(const k of ['x','z']) {
+    const v=s['v'+k];
+    const d=Math.sign(v)*(40+Math.abs(v)*15);
+    if(d && !Number.isFinite(ground(s.x+(k==='x'?d:0),s.z+(k==='z'?d:0))))
+      return k==='x'?(v>0?'EAST':'WEST'):(v>0?'SOUTH':'NORTH');
+  }
+  return '';
+}
+
+// Linear swept path for each sample. Ground is affine between triangle
+// boundaries. Test the rock mesh independently, including side crossings.
+export function crossing(p,q,ground) {
+  const rock=ground.obstacles?.hit(p,q)??Infinity;
+  let gap=p.y-(ground.obstacles??ground)(p.x,p.z),last=0;
+  if(gap<=0) return 0;
+  const point=new Vector3();
+  for(const t of [...(ground.cuts?.(p,q)??[]),1]) {
+    point.lerpVectors(p,q,t);
+    const d=point.y-ground(point.x,point.z);
+    if(d<=0) return Math.min(rock,last+(t-last)*gap/(gap-d));
+    gap=d;
+    last=t;
+  }
+  return rock;
+}
+
+export const zone={west:-45,east:40,north:-32,south:48};
+export function eligible(m,reference) {
+  return !!reference?.verified && m.grade==='SAFE LANDING' &&
+    m.x>=zone.west && m.x<=zone.east && m.z>=zone.north && m.z<=zone.south &&
+    m.vertical<=reference.vertical+reference.dv &&
+    m.horizontal<=reference.horizontal+reference.dh && m.usable>reference.usable;
+}
+export function measures(s) {
+  return {x:s.x,z:s.z,vertical:Math.abs(s.vy)/ft,horizontal:Math.hypot(s.vx,s.vz)/ft,
+    tilt:Math.acos(Math.min(1,axis(s)[1]))/deg,usable:s.prop-trapped,hover:seconds(s)};
+}
+const advice={
+  vertical:['Hard vertical impact','Tap Q earlier. Allow several seconds for DOWN to fall to 4 ft/s or less.'],
+  drift:['Excessive horizontal drift','Tilt against the velocity dot. Start levelling before it reaches centre.'],
+  tilt:['Excessive tilt','Return both attitude readings toward zero before contact.'],
+  slope:['Steep ground','Carry past the crater rim and descend over a broad, level patch.'],
+  footing:['Uneven pad support','Avoid broken ground. Level the pad plane before touchdown.'],
+  rock:['Boulder strike','Stay high until clear of the long rock shadows beyond West Crater.'],
+  structure:['Underbody strike','Clear ridges and boulders before lowering the engine skirt.'],
+  fuel:['Usable propellant exhausted','Begin the final descent sooner. Zero on the clock means reserve.'],
+  outside:['Left the mapped terrain','Brake opposite your drift when the boundary warning appears.']
+};
+export function grade(m,reference=null) {
+  const {vertical:v,horizontal:h,tilt,slope,gap}=m;
+  const over=(a,b)=>a>b+1e-9;
+  const envelope=Math.max(0,Math.min(4,4*(10-v)/3));
+  const crash=m.outside?'outside':m.fuel?'fuel':m.rock?'rock':m.structure?'structure':
+    over(v,10)?'vertical':over(h,envelope)?'drift':over(tilt,12)?'tilt':
+    over(slope,12)?'slope':over(gap,1.8)?'footing':'';
+  const cause=crash || (over(v,4)?'vertical':over(h,3)?'drift':over(tilt,6)?'tilt':
+    over(slope,6)?'slope':over(gap,.95)?'footing':'');
+  const [title,hint]=advice[cause]??['All four pads within support limits',''];
+  const result={...m,cause,title,hint,grade:m.outside?'OUTSIDE LANDING AREA':crash?'CRASH':
+    cause?'DAMAGED LANDING':'SAFE LANDING'};
+  if(eligible(result,reference)) result.grade='BETTER THAN ARMSTRONG';
+  return result;
+}
+
+function support(s,ground) {
+  const world=points(s),floor=ground.obstacles??ground;
+  const pads=leg.map((_,i)=>{
+    const pad=world.slice(i*9,i*9+9),p=pad[0];
+    return {height:ground(p.x,p.z),clearance:Math.min(...pad.map(a=>a.y-floor(a.x,a.z)))};
   });
-  return [passed?'LANDED':'CRASHED','Touchdown / preview limits',...rows,'SPACE OR R TO RETRY'].join('\n');
+  const gap=Math.max(...pads.map(p=>p.clearance))-Math.min(...pads.map(p=>p.clearance));
+  const height=i=>pads[i].height;
+  const slope=Math.atan(Math.hypot(height(0)-height(2),height(1)-height(3))/(2*radius))/deg;
+  const rock=world.some(p=>floor(p.x,p.z)>ground(p.x,p.z)+.0001 && p.y-floor(p.x,p.z)<.001);
+  return {pads,slope,gap,rock};
+}
+
+export function assess(before,s,ground) {
+  // Margin covers the whole rotating footprint and the DTM seam.
+  if(![[-6,-6],[6,6]].every(([x,z])=>Number.isFinite(ground(s.x+x,s.z+z))))
+    return grade({...measures(s),outside:true});
+  // Broad phase for the shipped relief. No airborne scoring in the prototype.
+  let t=Infinity,structure=false;
+  if(Math.min(before.y-ground(before.x,before.z),s.y-ground(s.x,s.z))<20) {
+    const from=points(before),to=points(s);
+    for(let i=0;i<from.length;i++) {
+      const hit=crossing(from[i],to[i],ground);
+      if(hit<t) {t=hit;structure=i>=gear.length;}
+    }
+  }
+  if(t<=1) {
+    for(const k of ['x','y','z','vx','vy','vz','pitch','roll','prop'])
+      s[k]=before[k]+t*(s[k]-before[k]);
+    s.elapsed=(before.tick+t)/hz;
+    s.contact=!structure;
+    s.thrust=0;
+    return grade({...measures(s),...support(s,ground),structure,fuel:s.prop<=trapped});
+  }
+  if(s.prop<=trapped) {
+    s.thrust=0;
+    return grade({...measures(s),fuel:true});
+  }
 }

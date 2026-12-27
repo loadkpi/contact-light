@@ -1,7 +1,8 @@
 import {PerspectiveCamera} from './vendor/three/r180/three.module.js';
-import {run,replay,endTick,hz,ft,deg,seconds,reserve,trapped} from './flight.js';
+import {run,replay,landingReplay,endTick,hz,ft,deg,seconds,reserve,trapped} from './flight.js';
 
-import {touchdown} from './touchdown.js';
+import {report} from './report.js';
+import {assess} from './touchdown.js';
 import {timings} from "./timing.js";
 
 import {panel,pose,instruments,fov,baffle,windowCull} from './cockpit.js';
@@ -15,7 +16,8 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
   const intro=cockpit && document.querySelector('#intro');
   const status=cockpit && document.querySelector('#status');
   let ready=!cockpit || automatic, paused=false,stop='';
-  let hud;
+  const sheet=cockpit && document.querySelector('#report');
+  let hud,taught=false;
   if (!cockpit) {
     document.body.classList.add('flight');
     hud = document.createElement('pre');
@@ -32,9 +34,13 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     if (cockpit) {
       if(ready) intro.hidden=true;
       status.hidden=true;
+      sheet.hidden=true;
+      sheet.innerHTML='';
       if (ready) radio?.restart();
     }
-    flight = run(ground,automatic?replay:[],automatic?endTick:Infinity);
+    const benchmark=automatic===true;
+    flight = run(ground,benchmark?replay:automatic?landingReplay:[],benchmark?endTick:Infinity,
+      cockpit && !benchmark?assess:null);
     stats = timings();
     window.flight = {...flight,stats};
     start = last = undefined;
@@ -85,7 +91,10 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     e.preventDefault();
     if (e.repeat) return;
     if (e.code==='Space') {
-      if (cockpit && stop==='Surface' && e.type==='keydown') reset();
+      if (cockpit && flight.state.result && e.type==='keydown') {
+        automatic=false;
+        reset();
+      }
       return;
     }
     if (e.code==='Escape') {
@@ -121,10 +130,15 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     if (!stop) raf = requestAnimationFrame(frame);
     else {
       radio?.stop();
-      if(cockpit) {
+      if(cockpit && s.result) {
+        const teach=!taught && s.result.grade==='CRASH' && ['drift','tilt'].includes(s.result.cause);
+        taught ||= teach;
+        sheet.innerHTML=report(s,teach);
+        sheet.hidden=false;
+      } else if(cockpit) {
         status.hidden=false;
         const p=stats.phases.total;
-        status.textContent=stop==='Surface' ? touchdown(s) : stop.toUpperCase()+' · FLIGHT ENDED\nR TO RESTART'+
+        status.textContent=stop.toUpperCase()+' · FLIGHT ENDED\nR TO RESTART'+
           (automatic && p?'\n'+p.fps.toFixed(1)+' FPS · '+p.frames+' frames · '+p.slow+' slow ('+
           p.slowPct.toFixed(1)+'%)\n'+stats.size+' · worst '+stats.worst+' s':'');
       }
@@ -146,6 +160,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     }
     stats.size=width+"×"+height;
     pose(camera,s,cockpit);
+    ground.decorate?.(s);
     if(cockpit) cull();
     if(shadow) {
       renderer.info.reset();
