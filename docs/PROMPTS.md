@@ -421,3 +421,9 @@ It's ok but I see 20 FPS
 1) 33.9 FPS   1440×781   368 slow   worst 0–30 s
 2) 43.8 FPS   1440×781   753 slow   worst 0–30 s
 ````
+
+## 031 · Received 2026-12-27T18:49:15+02:00
+
+````text
+These two were separate completed replays
+````
