@@ -868,3 +868,9 @@ Start now.
 ````text
 1. With the period-accurate instrument style and the shadows, everything looks much more realistic. I like that the instruments are supplemented with clear, readable numbers—it makes things much more manageable for the player. 2. I’m leaning toward Option C now. Perhaps we should keep all three and have some friends take a look. Is it just me, or does Option B have a narrower field of view? Is that realistic? 3. Should the descent rate indicator be lit throughout the entire descent, or only during the final stage (starting from a certain altitude)? I didn’t even notice it at first—I was focused on the "Lunar Contact" light. 4. The replay looks good and realistic. My only observation is that the lunar surface itself looks more like a photograph than a true texture—though I’m not entirely sure how it looked in reality. 5. On a personal note, while playing, I’m still not quite sure how to handle horizontal braking.
 ````
+
+## 038 · Received 2026-12-27T22:20:33+02:00
+
+````text
+What’s next?
+````
