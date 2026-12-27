@@ -414,3 +414,10 @@ Start now.
 ````text
 It's ok but I see 20 FPS
 ````
+
+## 030 · Received 2026-12-27T18:43:05+02:00
+
+````text
+1) 33.9 FPS   1440×781   368 slow   worst 0–30 s
+2) 43.8 FPS   1440×781   753 slow   worst 0–30 s
+````
