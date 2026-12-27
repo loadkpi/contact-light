@@ -1,0 +1,135 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Scene,PerspectiveCamera,Vector3} from '../public/vendor/three/r180/three.module.js';
+import {instruments,pose,fov,sightY} from '../public/cockpit.js';
+import {takeover,deg,ft,seconds,trapped,reserve} from '../public/flight.js';
+import {timings} from '../public/timing.js';
+import {fly} from '../public/pilot.js';
+
+test('point feet, actual and selected ft/s, time to reserve',()=>{
+  const ground=()=>-8, s=takeover(ground);
+  const a=instruments(s,ground);
+  assert.equal(a.agl,'410.0');
+  assert.equal(a.actual,'DOWN 10.0');
+  assert.equal(a.fuel,String(Math.floor(seconds(s))));
+  s.prop=trapped+reserve-1;
+  s.down=-ft;
+  const b=instruments(s,()=>-8+ft);
+  assert.equal(b.agl,'409.0');
+  assert.equal(b.actual,a.actual);
+  assert.equal(b.cmd,'UP 1.0');
+  assert.equal(b.fuel,'0');
+});
+
+test('motion and tilt independent in all quadrants, small drift and overscale',()=>{
+  for(const sign of [-1,1]) {
+    const s={...takeover(()=>0),vx:0,vz:0,pitch:sign*deg,roll:-sign*deg};
+    const stationary=instruments(s,()=>0);
+    assert.ok(stationary.x===0 && stationary.y===0);
+    assert.equal(stationary.pitch,sign);
+    assert.equal(stationary.roll,-sign);
+    for(const v of [.1,1,1000]) {
+      Object.assign(s,{pitch:0,roll:0,vx:-sign*v*ft,vz:sign*v*ft});
+      const a=instruments(s,()=>0);
+      assert.equal(a.tilt,'LEVEL');
+      assert.ok(-sign*a.x>1 && -sign*a.y>1 && Math.hypot(a.x,a.y)<71);
+    }
+  }
+});
+
+test('LPD degrees project from fixed eye at level',()=>{
+  const c=new PerspectiveCamera(fov,2,.25,85000);
+  pose(c,{pitch:0,roll:0,x:0,y:0,z:0});
+  c.updateMatrixWorld();
+  assert.equal(c.position.y,4);
+  for(const angle of [0,20,40,60]) {
+    const v=new Vector3(-100,4-100*Math.tan(angle*deg),0).project(c);
+    assert.ok(Math.abs(v.x)<1e-9 && Math.abs((1-v.y)/2-sightY(angle))<1e-9);
+    assert.ok(sightY(angle)>.05 && sightY(angle)<.95);
+  }
+});
+
+test('replay phase statistics include stalls and submitted workload',()=>{
+  const t=timings();
+  for(const [tick,ms] of [[0,60],[1,40],[1800,10],[5400,10]]) t.frame(tick,ms,{calls:30,triangles:400});
+  const p=t.report().total;
+  assert.equal(t.worst,'0–30');
+  assert.deepEqual([p.frames,p.slow,p.slowPct,p.p50,p.p95,p.triangles],[4,2,50,10,60,400]);
+});
+
+export function harness(t,ground,automatic=false,scale=.75) {
+  const handlers={},nodes={},audio=[];
+  let frame;
+  const node=id=>nodes[id]??={querySelector:node,insertAdjacentHTML(){},setAttribute(){}};
+  const globals={window:{},document:{getElementById:node,querySelector:node},
+    addEventListener:(type,fn)=>handlers[type]=fn,
+    requestAnimationFrame:fn=>{frame=fn;},cancelAnimationFrame:()=>{frame=null;}};
+  Object.assign(globalThis,globals);
+  t.after(()=>{for(const key of Object.keys(globals)) delete globalThis[key];});
+  const radio=Object.fromEntries(['activate','restart','pause','resume','stop'].map(k=>[k,()=>audio.push(k)]));
+  const canvas={clientWidth:1366,clientHeight:630};
+  fly(canvas,{setSize:(width,height)=>Object.assign(canvas,{width,height}),render(){}},
+    new Scene(),ground,automatic,scale,true,radio);
+  return {handlers,nodes,audio,render:ms=>frame?.(ms),key(code,timeStamp,repeat=false,type='keydown'){
+    let blocked=false;
+    handlers[type]({type,code,timeStamp,repeat,preventDefault(){blocked=true;}});
+    assert.ok(blocked);
+  }};
+}
+
+test('frozen intro, controlled pulses, pause, focus safety and fresh takeover',t=>{
+  const {handlers,nodes,audio,render,key}=harness(t,()=>0);
+  const initial={...window.flight.state};
+  render(4000);
+  assert.deepEqual(window.flight.state,initial);
+  nodes.button.onclick();
+  render(100);
+  key('KeyQ',102);
+  key('KeyQ',103,true);
+  key('KeyQ',105,false,'keyup');
+  key('KeyA',110);
+  render(200);
+  assert.equal(nodes.cmd.textContent,'DOWN 9.0');
+  const held={...window.flight.state};
+  key('Escape',202);
+  render(20000);
+  assert.deepEqual(window.flight.state,held);
+  key('Escape',21000);
+  render(21000);
+  render(21100);
+  assert.equal(window.flight.state.tick,held.tick+6);
+  assert.equal(window.flight.state.roll,held.roll);
+  handlers.blur();
+  key('Escape',22000);
+  render(22000);
+  document.hidden=true;
+  handlers.visibilitychange();
+  render(44000);
+  assert.equal(window.flight.state.tick,held.tick+6);
+  document.hidden=false;
+  key('KeyR',45000);
+  assert.deepEqual(window.flight.state,initial);
+  assert.deepEqual(window.flight.events,[]);
+  assert.deepEqual(audio,['activate','restart','pause','resume','pause','resume','pause','restart']);
+});
+
+import {readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+import {coreHeight,relief} from '../public/site.js';
+import {run,replay,endTick} from '../public/flight.js';
+test('cockpit renders identical replay checkpoints at either resolution',t=>{
+  const read=name=>readFileSync(new URL('../public/assets/'+name,import.meta.url));
+  const site=JSON.parse(read('site.json'));
+  const unpack=name=>new Uint8Array(gunzipSync(read(name)));
+  const ground=coreHeight(site,relief(site,unpack('height.pack').buffer,unpack('light.pack')));
+  const baseline=run(ground,replay,endTick);
+  baseline.advance(138000);
+  t.mock.method(console,'table',()=>{});
+  for(const scale of [.75,1]) {
+    const {render,audio}=harness(t,ground,true,scale);
+    for(const ms of [0,100,9000,30000,112000,138000]) render(ms);
+    assert.deepEqual(window.flight.checkpoints,baseline.checkpoints);
+    assert.equal(window.flight.stats.size,scale===1?'1366×630':'1025×473');
+    assert.equal(audio.at(-1),'stop');
+  }
+});

@@ -1,0 +1,121 @@
+import {deg,ft,seconds} from './flight.js';
+import {BufferGeometry,Float32BufferAttribute,Mesh,MeshBasicMaterial,DoubleSide,Plane} from './vendor/three/r180/three.module.js';
+
+export const fov=74, depression=30;
+export const sightY=angle=>.5+.5*Math.tan((angle-depression)*deg)/Math.tan(fov*deg/2);
+export function pose(camera,s,cockpit=true) {
+  camera.rotation.set(-s.pitch,Math.PI/2,-s.roll,'YXZ');
+  camera.position.set(s.x,s.y,s.z);
+  if(cockpit) camera.translateY(4);
+  else camera.position.y+=4;
+  camera.rotateX(-(cockpit?depression:26)*deg);
+}
+
+// Conservative envelope around the curved opening in normalized canvas coordinates.
+export function aperture(y) {
+  return Math.min(.49,.50-.402*y);
+}
+
+// Frustum side planes narrowed to the diagonal window edges. Cull only
+// boxes wholly outside. Keep joins and partially covered blocks intact.
+export function windowCull(camera,scene) {
+  const tiles=scene.children.filter(m=>m.geometry?.boundingBox);
+  const planes=[new Plane(),new Plane()];
+  const slope=Math.tan(fov*deg/2);
+  return ()=>{
+    camera.updateMatrixWorld();
+    for(let i=0;i<2;i++) {
+      const plane=planes[i];
+      plane.setComponents((i?1:-1)/camera.aspect,.402,-.598*slope,0)
+        .normalize().applyMatrix4(camera.matrixWorld);
+    }
+    for(const tile of tiles) {
+      const box=tile.geometry.boundingBox;
+      tile.visible=true;
+      for(const plane of planes) {
+        const {x,y,z}=plane.normal;
+        if(x*(x>0?box.max.x:box.min.x)+y*(y>0?box.max.y:box.min.y)+
+           z*(z>0?box.max.z:box.min.z)+plane.constant < -.01) tile.visible=false;
+      }
+    }
+  };
+}
+
+// Depth only, in camera coordinates. Reject shading behind the two wide jambs.
+export function baffle(camera,scene) {
+  const geo=new BufferGeometry();
+  const position=new Float32BufferAttribute(new Float32Array(36),3);
+  geo.setAttribute('position',position);
+  const mesh=new Mesh(geo,new MeshBasicMaterial({colorWrite:false,side:DoubleSide}));
+  mesh.renderOrder=-1;
+  camera.add(mesh);
+  scene.add(camera);
+  return ()=>{
+    const h=Math.tan(fov*deg/2)*.5,w=h*camera.aspect;
+    const vertices=[];
+    for(const x of [-w,w]) {
+      const a=2*x*aperture(0),b=2*x*aperture(1);
+      vertices.push(x,h,-.5,a,h,-.5,b,-h,-.5,x,h,-.5,b,-h,-.5,x,-h,-.5);
+    }
+    position.array.set(vertices);
+    position.needsUpdate=true;
+    geo.computeBoundingSphere();
+  };
+}
+
+const fixed=n=>Math.abs(n).toFixed(1);
+const rate=n=>Math.abs(n)<.05?'LEVEL 0.0':(n>0?'DOWN ':'UP ')+fixed(n);
+const signed=(n,pos,neg)=> (Math.abs(n)<.05?'–':n>0?pos:neg)+' '+fixed(n);
+export function instruments(s,ground) {
+  const agl=(s.y-ground(s.x,s.z))/ft;
+  const f=-s.vx/ft,r=-s.vz/ft,speed=Math.hypot(f,r);
+  // Radial compression retains direction and a readable near-zero scale.
+  const k=71/(speed+3);
+  const pitch=s.pitch/deg,roll=s.roll/deg;
+  return {agl:Number.isFinite(agl)?fixed(agl):'—',actual:rate(-s.vy/ft),cmd:rate(s.down/ft),
+    drift:signed(f,'FWD','AFT')+'  '+signed(r,'R','L'),x:r*k,y:-f*k,
+    tilt:(Math.abs(pitch)<.05 && Math.abs(roll)<.05?'LEVEL':signed(pitch,'FWD','AFT')+'  '+signed(roll,'R','L')),
+    pitch,roll,fuel:Math.floor(seconds(s)).toString()};
+}
+
+export function panel(doc=document) {
+  const el=id=>doc.getElementById(id);
+  const outline='M70 45 H930 Q975 45 944 116 L573 921 Q555 960 528 960 H472 Q445 960 427 921 L56 116 Q25 45 70 45Z';
+  let marks='',ladder='';
+  for(let a=0;a<=60;a+=2) {
+    const y=sightY(a)*1000,len=a%10?5:12;
+    marks+='<path d="M'+(500-len)+' '+y+'h'+2*len+'"/>';
+    if(a%10===0) marks+='<text style="font-size:16px;fill:#18150e;stroke:none" x="524" y="'+(y+5)+'">'+a+'</text>';
+    if(a===0||a===40) for(const sign of [-1,1])
+      marks+='<path fill="none" d="M'+(500+sign*36)+' '+(y-6)+'v12h'+sign*18+'v-12"/>';
+  }
+  for(let a=-40;a<=40;a+=10) if(a) {
+    const y=1.5*a;
+    ladder+='<path stroke="#eee9dc" d="M-18 '+y+'h36"/>';
+    if(a%20===0) ladder+='<text x="34" y="'+(y+4)+'">'+Math.abs(a)+'</text>';
+  }
+  el('horizon').insertAdjacentHTML('beforeend',ladder);
+  const strokes=['#080a0b','#55595a','#262a2c','#161819','#696964','#222426','#080a0a'];
+  el('frame').innerHTML=`<svg viewBox="0 0 1000 1000" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="metal" x2=".28" y2="1">
+        <stop stop-color="#181a1b"/><stop offset=".5" stop-color="#454a4c"/><stop offset="1" stop-color="#202427"/>
+      </linearGradient>
+      <pattern id="rib" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+        <path stroke="#000" opacity=".14" stroke-width="2" d="M0 0V12"/>
+      </pattern>
+    </defs>
+    <path d="M0 0H1000V1000H0Z ${outline}" fill="url(#metal)" fill-rule="evenodd"/>
+    <path d="M0 0H1000V1000H0Z ${outline}" fill="url(#rib)" fill-rule="evenodd"/>
+    ${strokes.map((color,i)=>`<path d="${outline}" fill="none" stroke="${color}" stroke-width="${[69,65,58,43,32,28,12][i]}"/>`).join('')}
+    <path d="${outline}" fill="none" stroke="#82837a" stroke-dasharray="2 53" stroke-width="4" stroke-linecap="round"/>
+    <g stroke="#191913" stroke-width="1.25" fill="none" opacity=".83" style="filter:drop-shadow(0 1px 1px #fffa)">
+      <path d="M500 ${1000*sightY(-2)}V${1000*sightY(61)}"/>${marks}
+    </g></svg>`;
+  return s=>{
+    for(const id of ['agl','actual','cmd','drift','tilt','fuel'])
+      if(el(id).textContent!==s[id]) el(id).textContent=s[id];
+    el('dot').setAttribute('transform',`translate(${s.x} ${s.y})`);
+    el('horizon').setAttribute('transform',`rotate(${-s.roll}) translate(0 ${-1.5*s.pitch})`);
+  };
+}

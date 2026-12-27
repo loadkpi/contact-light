@@ -245,6 +245,7 @@ export function blocks(grid,material) {
     const box=new THREE.Box3();
     for(let i=start;i<start+count;i++)
       box.expandByPoint(point.fromBufferAttribute(grid.attributes.position,grid.index.array[i]));
+    part.boundingBox=box;
     part.boundingSphere=box.getBoundingSphere(new THREE.Sphere());
     return new THREE.Mesh(part,material);
   });
@@ -279,7 +280,7 @@ export async function renderSite(canvas,cockpit=false) {
     scene.add(...blocks(grid,material));
     const {fly} = await import("./pilot.js");
     const scale=params.get("scale") ?? (cockpit?"0.75":"1");
-    fly(canvas,renderer,scene,coreHeight(site,grid),mode==="replay" || params.has("replay"),scale==="0.75"?.75:1,cockpit);
+    fly(canvas,renderer,scene,coreHeight(site,grid),mode==="replay" || params.has("replay"),scale==="0.75" ? .75 : 1,cockpit);
     canvas.dataset.ready="true";
     return;
   }

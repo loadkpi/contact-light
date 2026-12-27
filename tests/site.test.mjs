@@ -193,3 +193,43 @@ test('restart and cadence-independent checkpoints over rendered terrain',()=>{
     values.forEach((v,j)=>assert.ok(Math.abs(v-[s.x,s.y,s.z,s.prop][j])<1e-6));
   });
 });
+
+import {blocks} from '../public/site.js';
+import {pose,fov,windowCull} from '../public/cockpit.js';
+import {PerspectiveCamera,Scene,Frustum,Matrix4} from '../public/vendor/three/r180/three.module.js';
+
+test('shared contiguous blocks, visible West and continuous cockpit replay sight lines',()=>{
+  const scene=new Scene(),tiles=blocks(grid);
+  scene.add(...tiles);
+  let count=0;
+  for(const {geometry:g} of tiles) {
+    assert.equal(g.index,grid.index);
+    assert.equal(g.attributes.normal,grid.attributes.normal);
+    assert.equal(g.drawRange.start,count);
+    count+=g.drawRange.count;
+  }
+  assert.equal(count,grid.index.count);
+  const c=new PerspectiveCamera(fov,1920/886,.25,85000);
+  const cull=windowCull(c,scene);
+  const r=run(ground,replay,endTick);
+  for(const time of [0,9,30,90,112,138]) {
+    r.advance(time*1000);
+    pose(c,r.state);
+    cull();
+    const fr=new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));
+    const visible=tiles.filter(m=>m.visible && fr.intersectsObject(m));
+    const submitted=visible.reduce((sum,m)=>sum+m.geometry.drawRange.count/3,0);
+    assert.ok(submitted<count/3);
+    console.log(time,'s',visible.length,'terrain draws',submitted,'triangles');
+    if(time<10) {
+      const west=new Vector3(550,ground(550,104),104).project(c);
+      assert.ok(Math.abs(west.x)<.2 && Math.abs(west.y)<.8 && west.z<1);
+    }
+    for(const [x,y] of [[0,0],[.2,-.4],[-.2,-.4],[0,-.8]]) {
+      const ray=new Raycaster();
+      ray.setFromCamera(new Vector2(x,y),c);
+      const candidates=visible.filter(m=>ray.ray.intersectsBox(m.geometry.boundingBox));
+      assert.ok(ray.intersectObjects(candidates,false).length>0);
+    }
+  }
+});
