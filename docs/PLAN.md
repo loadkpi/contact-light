@@ -120,7 +120,7 @@ Each day inherits all previous working behavior and uses existing outputs unless
 
 **Pass** — automated cases cover the four physical failures, boundary warning, damaged and safe results and achievement logic. Verify a successful reproducible replay. No invisible harmful detail. Show unavailable values honestly and flag any missing mandatory comparison as a release blocker.
 
-**Owner test** — attempt a fast descent and a sideways landing, then run the safe replay. Check causes, useful hints, immediate retry, result units and historical marker. Invite 3–5 newcomers to try the upcoming complete build.
+**Owner test** — attempt a fast descent and a sideways landing, then run the safe replay. Check causes, useful hints, immediate retry, result units and historical marker. Defer friend invitations until closer to the final stage per owner feedback 039.
 
 ### Day 6 · Thursday, December 31 — Integrate the historical flight
 
