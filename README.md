@@ -1,6 +1,6 @@
 # Contact Light
 
-Apollo 11 — The Final Descent. Day 4 opens in a reconstructed commander’s cockpit. Five inspection views and the independent radio player remain available. Not affiliated with NASA.
+Apollo 11 — The Final Descent. Day 5 opens in a reconstructed commander’s cockpit. Five inspection views and the independent radio player remain available. Not affiliated with NASA.
 
 ## Run locally
 
@@ -8,13 +8,20 @@ From the repository root, use a current desktop browser with WebGL 2 and Decompr
 
     python3 -m http.server 8000 --directory public
 
-Open [Contact Light](http://localhost:8000/). Start descent enters manual P66 at 102:43:22. The initial scene is frozen. Flight is silent until the radio integration. At the first point crossing, the cockpit shows LANDED or CRASHED, vertical speed magnitude, horizontal speed and combined tilt. Stay at or below 5 ft/s vertical, 4 ft/s drift and 8° tilt. These are provisional playtest rules. Leaving detailed terrain ends flight separately. Gear, slope, boulder and historical assessments remain pending. The blue lamp stays dark.
+Open [Contact Light](http://localhost:8000/). Start descent enters manual P66 at 102:43:22. The initial scene is frozen. Flight is silent until the radio integration. Fly past West Crater and the large rocks with long shadows. Pick level ground. Brake both axes early. At first pad contact the blue lens lights, control ends and the engine cuts off automatically. A crash can also light the lamp. The report shows the main cause, one correction, incoming speeds, attitude, propellant and the original orbital map. Space immediately starts another manual attempt. R restarts even during flight.
 
 - W/S or ↑/↓ pitch, A/D or ←/→ roll. Release to hold. Tilt against motion to brake and level to coast. Q reduces descent and E increases it, each by 1 ft/s. Esc pauses or resumes. Losing focus pauses the cockpit. Resume explicitly. R restarts immediately. Space retries after touchdown.
 - Clearance reads feet directly below the simulation point. Vertical is actual speed and Command is selected speed in ft/s. The left dot shows motion relative to the centre, forward up, right to the right. Scale expands near zero. Read the two components underneath. The right ball shows tilt against a fixed amber index. FWD/AFT is pitch, L/R roll. The window ticks show body-relative look angles.
 - Est. to reserve gives level-hover seconds before the operating reserve, excluding trapped fuel. Tilt and throttle change consumption. Zero can still leave propellant. See [evidence and reconstruction](SOURCES.md).
 
-The CMD lamp compares actual vertical velocity with the Q/E command. Green MATCH means within 0.5 ft/s, yellow up to 2 ft/s off, red farther off. FAST and SLOW refer to the commanded direction. At zero command the label gives UP or DOWN. Green at takeover means the engine is tracking 10 ft/s down, twice the provisional touchdown limit. Judge touchdown with the actual speeds and tilt.
+CMD compares actual with requested vertical speed. MATCH is within 0.5 ft/s. FAST and SLOW refer to the commanded direction. At zero command the label gives UP or DOWN. At 100 ft or below, **Vertical** checks actual speed alone. OK (green) through 4 ft/s, HARD (yellow) through 10 and FAST (red) above. A matching command can still be dangerous.
+
+## Landing rules
+
+- For SAFE LANDING keep vertical speed ≤4 ft/s, horizontal magnitude ≤3 ft/s and combined tilt ≤6°. Look for ground slope ≤6° and a difference between pad clearances ≤0.95 m. Small scattered stones are scenery. The large reconstructed boulders beyond West are solid.
+- Exceeding a safe bound means DAMAGED LANDING unless a crash rule applies. CRASH above 10 ft/s vertical, above 4 ft/s drift (limit falls linearly from 4 to zero as vertical rises from 7 to 10), above 12° tilt or slope, above 1.8 m pad gap, on boulder or underbody strike, or when burnable fuel runs out. These are simulation rules. See [evidence](SOURCES.md#day-5--first-contact-and-comparison).
+- A directional boundary warning replaces the key reminder. Brake away from that edge. OUTSIDE LANDING AREA ends the attempt separately.
+- The unmodified 2011 image shows Eagle in the white circle and magnified inset. Your position is the amber diamond unless outside the crop. North is up. The dashed clearing only concerns the disabled BETTER THAN ARMSTRONG game achievement. No precision target. NASA landing speeds and cutoff inventory are estimates. Comparable burnable mass and measured speed uncertainties remain unresolved.
 
 ## Practice horizontal braking
 
@@ -30,7 +37,7 @@ This isolates one axis. R resets the exercise. For an actual landing also manage
 
 [Compare instruments at frozen takeover](http://localhost:8000/?compare=1), use Switch faces to change instruments while keeping the same layout, then start with the selected arrangement. The comparison skips the briefing. Direct links also work with replay=1 and scale=1.
 
-- [A · Classic](http://localhost:8000/?cab=classic) is the default with new crosspointers, attitude ball and moving tapes. [Previous instrument faces](http://localhost:8000/?faces=original) retain the new lamp.
+- [A · Classic](http://localhost:8000/?cab=classic) is the default with new crosspointers, attitude ball and moving tapes. [Previous instrument faces](http://localhost:8000/?faces=original) retain the updated rate feedback.
 - [B · Inboard](http://localhost:8000/?cab=inboard) places the commander's instrument panel to the right of a taller window.
 - [C · Split](http://localhost:8000/?cab=split) extends the window between the two instrument groups.
 
@@ -44,7 +51,17 @@ Use [Approach](http://localhost:8000/#approach), [West Crater](http://localhost:
 
 In inspection only, playback starts on user action. The buttons play from approach, estimated P66, just before contact and just before the report. The terrain stays still. Recorded calls describe Apollo 11. The preview needs only public/ and makes no external requests. No video ships today. Desktop players will never fetch the planned mobile-only video.
 
-Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, orientation and camera coverage. GitHub Actions tests main and publishes only public/ to Pages. Current file sum is 9,893,766 bytes, or 8,225,166 bytes with each file individually gzip compressed (local estimate, not measured network traffic). Cold cockpit files alone total 6,033,945 bytes or 4,389,961 individually gzip -9 compressed, excluding inspection HTML/CSS, license link, recording and result image.
+Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, orientation and camera coverage. GitHub Actions tests main and publishes only public/ to Pages. Day 5 totals in bytes using Python gzip.compress at level 9 on each file, mtime=0. Estimates exclude network headers.
+
+| Files | Raw | Gzip |
+|---|---:|---:|
+| Initial cockpit | 6,054,837 | 4,398,885 |
+| Through result including HIB | 8,497,104 | 6,841,915 |
+| Entire public/ including radio and inspection | 9,914,658 | 8,234,090 |
+
+## Landing replay
+
+[Fly the safe replay](http://localhost:8000/?replay=landing) or [watch C full size](http://localhost:8000/?cab=split&replay=landing&scale=1). Same inputs as the benchmark plus left roll from ticks 6000–6060 and recovery to 6120. First pad at tick 8346 (139.087 s), 1.00 ft/s down, 2.66 ft/s drift, 348.702609 kg. Space switches to manual takeover. R repeats the current mode. Run `node scripts/visibility.mjs` for the offline visibility tables.
 
 ## Developer flight
 
@@ -62,7 +79,7 @@ For the Day 3 camera use [full prototype replay](http://localhost:8000/?flight=r
 
 ### Reproduce and profile
 
-Replay uses scripted key edges at 60 ticks/s in public/flight.js. It exercises braking, cross-track input and changes of descent rate. It ends in flight after 138 s. Keep the tab visible, then use the developer console.
+The original 138 s benchmark remains independent of gear assessment. With the new assessment and no extra inputs the same sequence continues to first pad at tick 8357, ahead of the old point crossing at 8371. The 3.0034 ft/s drift is just over the new safe threshold. Replay uses scripted key edges at 60 ticks/s in public/flight.js. It exercises braking, cross-track input and changes of descent rate. It ends in flight after 138 s. Keep the tab visible, then use the developer console.
 
     console.table(flight.events)
     console.table(flight.checkpoints)

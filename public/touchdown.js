@@ -1,5 +1,5 @@
 import {Vector3} from './vendor/three/r180/three.module.js';
-import {axis,deg,ft,hz,seconds,trapped} from './flight.js';
+import {axis,deg,ft,hz,seconds,trapped,gravity} from './flight.js';
 
 export const radius=167.57*ft/12, padRadius=1.5*ft;
 const leg=[[1,0],[0,1],[-1,0],[0,-1]]; // forward, right, aft, left
@@ -20,7 +20,9 @@ export function points(s) {
 export function warning(s,ground) {
   for(const k of ['x','z']) {
     const v=s['v'+k];
-    const d=Math.sign(v)*(40+Math.abs(v)*15);
+    // Give fast outward motion a braking-distance margin too.
+    const d=Math.sign(v)*(40+Math.max(Math.abs(v)*15,
+      Math.abs(v)*4.5+v*v/(2*gravity*Math.tan(15*deg))));
     if(d && !Number.isFinite(ground(s.x+(k==='x'?d:0),s.z+(k==='z'?d:0))))
       return k==='x'?(v>0?'EAST':'WEST'):(v>0?'SOUTH':'NORTH');
   }
@@ -86,11 +88,14 @@ function support(s,ground) {
   const world=points(s),floor=ground.obstacles??ground;
   const pads=leg.map((_,i)=>{
     const pad=world.slice(i*9,i*9+9),p=pad[0];
-    return {height:ground(p.x,p.z),clearance:Math.min(...pad.map(a=>a.y-floor(a.x,a.z)))};
+    return {x:p.x,z:p.z,height:ground(p.x,p.z),clearance:Math.min(...pad.map(a=>a.y-floor(a.x,a.z)))};
   });
   const gap=Math.max(...pads.map(p=>p.clearance))-Math.min(...pads.map(p=>p.clearance));
-  const height=i=>pads[i].height;
-  const slope=Math.atan(Math.hypot(height(0)-height(2),height(1)-height(3))/(2*radius))/deg;
+  // Use projected baselines. Pitch and roll shorten them and can skew
+  // their horizontal projections away from a right angle.
+  const baseline=(a,b)=>new Vector3(a.x-b.x,a.height-b.height,a.z-b.z);
+  const normal=baseline(pads[0],pads[2]).cross(baseline(pads[1],pads[3]));
+  const slope=Math.atan2(Math.hypot(normal.x,normal.z),Math.abs(normal.y))/deg;
   const rock=world.some(p=>floor(p.x,p.z)>ground(p.x,p.z)+.0001 && p.y-floor(p.x,p.z)<.001);
   return {pads,slope,gap,rock};
 }

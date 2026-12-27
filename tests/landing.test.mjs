@@ -7,7 +7,7 @@ import {pixel,report} from '../public/report.js';
 import {instruments} from '../public/cockpit.js';
 import {boulders,obstacleGround,scenery} from '../public/rocks.js';
 import {ground,site} from '../scripts/ground.mjs';
-import {survey,inside} from '../scripts/visibility.mjs';
+import {survey,inside,bowls} from '../scripts/visibility.mjs';
 const flat=()=>0;
 const rocks=boulders(ground);
 ground.obstacles=obstacleGround(ground,rocks);
@@ -151,6 +151,19 @@ test('all solid rocks clear conservative aperture, size and diversion time at re
     assert.ok(r.width*.75>=6 && r.height*.75>=3);
     assert.ok(r.warning>r.divert && r.last-r.t>=1.9);
   }
+});
+
+test('major terrain hazards resolve in the window before the dust screen',()=>{
+  for(const sample of bowls()) {
+    assert.ok(sample.width*.75>=12 && sample.height*.75>=5);
+    assert.ok(sample.warning>sample.divert);
+  }
+});
+
+test('projected pad baselines recover local grade even under compound tilt',()=>{
+  const pose={...level,pitch:-5*deg,roll:6*deg};
+  const m=assess({...pose,y:3},{...pose,y:-2},(x,z)=>x*.08-z*.06);
+  near(m.slope,Math.atan(.1)/deg);
 });
 
 test('landing replay through solid field, full step and irregular clocks agree, benchmark still airborne',()=>{
