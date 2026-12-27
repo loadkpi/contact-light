@@ -16,6 +16,16 @@ Open [Contact Light](http://localhost:8000/). Start descent enters manual P66 at
 
 The CMD lamp compares actual vertical velocity with the Q/E command. Green MATCH means within 0.5 ft/s, yellow up to 2 ft/s off, red farther off. FAST and SLOW refer to the commanded direction. At zero command the label gives UP or DOWN. Green at takeover means the engine is tracking 10 ft/s down, twice the provisional touchdown limit. Judge touchdown with the actual speeds and tilt.
 
+## Practice horizontal braking
+
+Watch the FWD number on the velocity gauge. The dot compresses high speeds so it can look almost stationary while you brake. The attitude gauge tells you which way thrust is accelerating you. Releasing a key holds the tilt. Level flight preserves your current drift.
+
+1. From takeover, hold S for about two seconds until the attitude reads AFT 18°. Release S. Leave Q/E alone for this exercise.
+2. Watch FWD fall. When it reaches about 2.5 ft/s, hold W to unwind the tilt. Release as pitch reaches zero, about three seconds later. The remaining tilt continues to brake while you level.
+3. Look at FWD again. It should stay near zero. If the motion changes to AFT, a small forward tilt with W will slow it. Level with S. For rightward drift, tilt left with A and level with D. Reverse for leftward drift.
+
+This isolates one axis. R resets the exercise. For an actual landing also manage side drift and reduce descent with Q. The drill can stop you over West Crater, so don't use it as a landing-site recommendation.
+
 ## Compare cockpits
 
 [Compare instruments at frozen takeover](http://localhost:8000/?compare=1), use Switch faces to change instruments while keeping the same layout, then start with the selected arrangement. The comparison skips the briefing. Direct links also work with replay=1 and scale=1.

@@ -862,3 +862,9 @@ Start now.
 ````text
 1) For me A is better. But I was talking about the historical style of the instruments themselves, not their placement (though one could play around with that, too). 2) Perhaps we should add an indicator light (green, yellow, red) that shows the current rate of decline relative to the target. 3) The sense of the terrain has improved, but would it be possible to add a realistic shadow for the lander? 4) The horizon looks better in both versions.
 ````
+
+## 037 · Received 2026-12-27T22:14:53+02:00
+
+````text
+1. With the period-accurate instrument style and the shadows, everything looks much more realistic. I like that the instruments are supplemented with clear, readable numbers—it makes things much more manageable for the player. 2. I’m leaning toward Option C now. Perhaps we should keep all three and have some friends take a look. Is it just me, or does Option B have a narrower field of view? Is that realistic? 3. Should the descent rate indicator be lit throughout the entire descent, or only during the final stage (starting from a certain altitude)? I didn’t even notice it at first—I was focused on the "Lunar Contact" light. 4. The replay looks good and realistic. My only observation is that the lunar surface itself looks more like a photograph than a true texture—though I’m not entirely sure how it looked in reality. 5. On a personal note, while playing, I’m still not quite sure how to handle horizontal braking.
+````
