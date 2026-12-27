@@ -72,7 +72,7 @@ export function instruments(s,ground) {
   // Radial compression retains direction and a readable near-zero scale.
   const k=71/(speed+3);
   const pitch=s.pitch/deg,roll=s.roll/deg;
-  return {agl:Number.isFinite(agl)?fixed(agl):'—',actual:rate(-s.vy/ft),cmd:rate(s.down/ft),
+  return {agl:Number.isFinite(agl)?fixed(Math.max(0,agl)):'—',actual:rate(-s.vy/ft),cmd:rate(s.down/ft),
     drift:signed(f,'FWD','AFT')+'  '+signed(r,'R','L'),x:r*k,y:-f*k,
     tilt:(Math.abs(pitch)<.05 && Math.abs(roll)<.05?'LEVEL':signed(pitch,'FWD','AFT')+'  '+signed(roll,'R','L')),
     pitch,roll,fuel:Math.floor(seconds(s)).toString()};
@@ -101,12 +101,25 @@ export function panel(doc=document) {
       <linearGradient id="metal" x2=".28" y2="1">
         <stop stop-color="#181a1b"/><stop offset=".5" stop-color="#454a4c"/><stop offset="1" stop-color="#202427"/>
       </linearGradient>
+      <linearGradient id="flange" x2="1" y2=".2">
+        <stop stop-color="#181a19"/><stop offset=".45" stop-color="#5a5c56"/><stop offset="1" stop-color="#242623"/>
+      </linearGradient>
+      <g id="web">
+        <path d="M0 113L400 1000H0Z" fill="#222523"/>
+        <path d="M0 189L375 1000H0Z" fill="url(#flange)" stroke="#101110" stroke-width="6"/>
+        <path d="M0 248L350 1000H0Z" fill="#313433" stroke="#181a19" stroke-width="3"/>
+        <path d="M0 292L313 969H0" fill="#242626" stroke="#141414" stroke-width="6"/>
+        <path d="M28 369V955H304M51 410V937H289" fill="none" stroke="#4d504b" stroke-width="3"/>
+        <path d="M23 367V951H302M46 409V933H287" fill="none" stroke="#111312" stroke-width="6"/>
+        <path d="M8 167L383 992" stroke="#0d0e0d" stroke-width="8" stroke-linecap="round" stroke-dasharray="1 100"/>
+      </g>
       <pattern id="rib" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
         <path stroke="#000" opacity=".14" stroke-width="2" d="M0 0V12"/>
       </pattern>
     </defs>
     <path d="M0 0H1000V1000H0Z ${outline}" fill="url(#metal)" fill-rule="evenodd"/>
     <path d="M0 0H1000V1000H0Z ${outline}" fill="url(#rib)" fill-rule="evenodd"/>
+    <g class="bracing"><use href="#web"/><use href="#web" transform="translate(1000 0) scale(-1 1)"/></g>
     ${strokes.map((color,i)=>`<path d="${outline}" fill="none" stroke="${color}" stroke-width="${[69,65,58,43,32,28,12][i]}"/>`).join('')}
     <path d="${outline}" fill="none" stroke="#82837a" stroke-dasharray="2 53" stroke-width="4" stroke-linecap="round"/>
     <g stroke="#191913" stroke-width="1.25" fill="none" opacity=".83" style="filter:drop-shadow(0 1px 1px #fffa)">

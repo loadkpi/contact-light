@@ -11,6 +11,10 @@ if (location.hash || new URLSearchParams(location.search).has('flight'))
   location.replace('./inspect.html'+location.search+location.hash);
 </script>
 <main>
+<script>
+const cabin=new URLSearchParams(location.search).get('cab');
+document.querySelector('main').className=['classic','split'].includes(cabin)?cabin:'inboard';
+</script>
   <canvas aria-label="View west from Eagle"></canvas>
   <div id="frame"></div>
   <aside class="dial left">
@@ -51,6 +55,12 @@ if (location.hash || new URLSearchParams(location.search).has('flight'))
     <article><h2>Est. to reserve <small>sec</small></h2><output id="fuel"></output></article>
   </div>
   <div id="keys">W S &nbsp;↑↓ Pitch　 A D &nbsp;←→ Roll　 Q E &nbsp;Less / more descent　 Esc &nbsp;Pause　 R &nbsp;Restart</div>
+  <nav id="compare" hidden aria-label="Compare frozen cockpit layouts">
+    <button value="classic">A · Original</button>
+    <button value="inboard">B · Inboard</button>
+    <button value="split">C · Split</button>
+    <button id="fly" disabled>Start descent</button>
+  </nav>
   <div id="status" hidden></div>
   <div id="intro">
     <div class="kicker">Apollo 11 — The Final Descent</div>
@@ -64,14 +74,37 @@ if (location.hash || new URLSearchParams(location.search).has('flight'))
       <dt>Esc　 R</dt><dd>Pause / resume　 Restart</dd>
     </dl>
     <p>Tilt to accelerate. Release to hold the angle. Tilt against motion to brake. Level out to stop accelerating.</p>
-    <p class="note">Time to reserve estimates level hover, excluding protected and trapped fuel. Radio calls describe Apollo 11. Your flight can differ. This preview is silent and ends without scoring.</p>
+    <p class="note">Time to reserve estimates level hover, excluding protected and trapped fuel. Radio calls describe Apollo 11. Your flight can differ. Silent preview. Touch down at or below 5 ft/s vertical, 4 ft/s drift and 8° tilt.</p>
     <div class="credits">LROC · NASA / GSFC / Arizona State University<br>LOLA · NASA / GSFC / MIT · PDS　 Radio · NASA / DVIDS 32156<br>Flight &amp; cockpit references · NASA / Grumman<br><a href="./vendor/three/r180/LICENSE">Three.js r180</a>　 Not affiliated with NASA.</div>
   </div>
   <div id="warning" role="alert"></div>
 </main>
 <script type="module">
 import {renderSite} from './site.js';
-if (!location.hash && !new URLSearchParams(location.search).has('flight'))
-  renderSite(document.querySelector('canvas'),true).catch(e=>document.querySelector('#warning').textContent=e.message);
+const params=new URLSearchParams(location.search);
+if (!location.hash && !params.has('flight')) {
+  const compare=document.querySelector('#compare');
+  const main=document.querySelector('main');
+  if (params.has('compare') && !params.has('replay')) {
+    document.querySelector('#intro').hidden=true;
+    compare.hidden=false;
+    const choices=compare.querySelectorAll('button[value]');
+    function select(name) {
+      main.className=name;
+      for(const button of choices) button.setAttribute('aria-pressed',button.value===name);
+      window.dispatchEvent(new Event('resize'));
+    }
+    for(const button of choices) button.onclick=()=>select(button.value);
+    select(main.className);
+  }
+  renderSite(document.querySelector('canvas'),true).then(()=>{
+    const fly=document.querySelector('#fly');
+    fly.disabled=false;
+    fly.onclick=()=>{
+      compare.hidden=true;
+      document.querySelector('#intro button').click();
+    };
+  }).catch(e=>document.querySelector('#warning').textContent=e.message);
+}
 </script>
 </html>

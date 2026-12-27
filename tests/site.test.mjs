@@ -233,3 +233,22 @@ test('shared contiguous blocks, visible West and continuous cockpit replay sight
     }
   }
 });
+
+import {touchdown} from '../public/touchdown.js';
+import {scatter} from '../public/surface.js';
+test('unlimited run coasts from unchanged replay to a playable point landing',()=>{
+  const flight=run(ground,replay);
+  assert.equal(flight.advance(138000),'');
+  assert.equal(flight.state.tick,endTick);
+  assert.equal(flight.advance(150000),'Surface');
+  assert.equal(flight.state.tick,8371);
+  assert.match(touchdown(flight.state),/^LANDED/);
+  const handsOff=run(ground);
+  assert.equal(handsOff.advance(50000),'Surface');
+  assert.match(touchdown(handsOff.state),/^CRASHED/);
+});
+test('surface references are repeatable and include highlights and shadows',()=>{
+  const first=scatter().image.data;
+  assert.deepEqual(scatter().image.data,first);
+  assert.ok(first.some(x=>x>200) && first.some(x=>x<50));
+});

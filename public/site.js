@@ -1,3 +1,4 @@
+import {scatter} from './surface.js';
 import * as THREE from './vendor/three/r180/three.module.js';
 
 // East, up, south. Vertex heights relative to a tangent plane at -1928 m.
@@ -176,6 +177,9 @@ export const vertexShader = `
   }`;
 export const fragmentShader = `
   uniform sampler2D detail, region, grain;
+  #ifdef LOCAL_SCATTER
+    uniform sampler2D stones;
+  #endif
   uniform vec3 sun;
   varying vec3 p, n;
   varying float lit;
@@ -202,6 +206,10 @@ export const fragmentShader = `
     vec3 q=vec3(.8*p.x+.6*p.z,p.y,.8*p.z-.6*p.x);
     float grit=.38*soilAt(p/6.7,w)+.23*soilAt(p/1.53,w)
               +.25*soilAt(q/23.1,w)+.14*soilAt(p/64.7,w);
+    #ifdef LOCAL_SCATTER
+      float relief=texture2D(stones,p.xz/32.).r-128./255.;
+      grit+=.82*relief*(1.-smoothstep(20.,75.,distance(cameraPosition,p)));
+    #endif
     float incidence=max(0.,dot(normalDir,sun));
     float daylight=lit*incidence/(incidence+.18);
     daylight=mix(daylight,filtered.x,filtered.y);
@@ -255,7 +263,7 @@ export async function renderSite(canvas,cockpit=false) {
   const params = new URLSearchParams(location.search);
   const mode = params.get("flight");
   const flying=cockpit || mode==="1" || mode==="replay";
-  const context=canvas.getContext('webgl2',{antialias:!flying});
+  const context=canvas.getContext('webgl2',{antialias:!flying || (cockpit && params.get("aa")!=="0")});
   if (!context) throw Error('Enable WebGL 2 to see the landing site.');
   const renderer=new THREE.WebGLRenderer({canvas,context});
   const load=async file=>{
@@ -274,6 +282,11 @@ export async function renderSite(canvas,cockpit=false) {
   const scene=new THREE.Scene();
   const grid=relief(site,bytes,new Uint8Array(light));
   const material=new THREE.ShaderMaterial({vertexShader,fragmentShader,uniforms});
+  if(cockpit) {
+    material.defines.LOCAL_SCATTER=1;
+    uniforms.stones={value:scatter()};
+    canvas.dataset.aa=String(context.getContextAttributes().antialias);
+  }
   if (flying) {
     // Limit expensive grazing-angle taps on procedural noise only.
     grain.anisotropy=Math.min(4,grain.anisotropy);

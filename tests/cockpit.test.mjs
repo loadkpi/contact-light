@@ -133,3 +133,35 @@ test('cockpit renders identical replay checkpoints at either resolution',t=>{
     assert.equal(audio.at(-1),'stop');
   }
 });
+
+import {touchdown} from '../public/touchdown.js';
+test('point-contact preview checks speed magnitudes and net tilt independently',()=>{
+  const s={vx:0,vz:4*ft,vy:-5*ft,pitch:8*deg,roll:0};
+  assert.match(touchdown(s),/^LANDED/);
+  for(const [field,change] of [['Vertical',{vy:5.01*ft}],['Drift',{vx:-ft}],['Tilt',{pitch:6*deg,roll:-6*deg}]]) {
+    const result=touchdown({...s,...change});
+    assert.match(result,/^CRASHED/);
+    assert.match(result,new RegExp(field+'.+OVER'));
+  }
+});
+
+test('manual crossing freezes results, Space retries only after contact',t=>{
+  const {render,key,nodes}=harness(t,()=>0);
+  nodes.button.onclick();
+  render(0);
+  key('Space',10);
+  render(50000);
+  assert.match(nodes['#status'].textContent,/^CRASHED/);
+  assert.equal(nodes.agl.textContent,'0.0');
+  assert.match(nodes['#status'].textContent,/Drift.+OVER/);
+  const end={...window.flight.state};
+  render(60000);
+  assert.deepEqual(window.flight.state,end);
+  key('Space',60001);
+  assert.equal(nodes['#status'].hidden,true);
+  assert.deepEqual(window.flight.state,takeover(()=>0));
+  render(61000);
+  Object.assign(window.flight.state,{y:.01,vy:-ft,down:ft,vx:0,vz:0,pitch:0,roll:0});
+  render(61100);
+  assert.match(nodes['#status'].textContent,/^LANDED/);
+});

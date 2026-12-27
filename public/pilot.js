@@ -1,6 +1,7 @@
 import {PerspectiveCamera} from './vendor/three/r180/three.module.js';
 import {run,replay,endTick,hz,ft,deg,seconds,reserve,trapped} from './flight.js';
 
+import {touchdown} from './touchdown.js';
 import {timings} from "./timing.js";
 
 import {panel,pose,instruments,fov,baffle,windowCull} from './cockpit.js';
@@ -29,7 +30,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     paused=false;
     stop='';
     if (cockpit) {
-      intro.hidden=ready;
+      if(ready) intro.hidden=true;
       status.hidden=true;
       if (ready) radio?.restart();
     }
@@ -82,7 +83,11 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     if (!ready) return;
     if ((e.type==='keydown' && (e.ctrlKey || e.metaKey || e.altKey)) || !/^(Escape|Space|Key[WASDQER]|Arrow(Up|Down|Left|Right))$/.test(e.code)) return;
     e.preventDefault();
-    if (e.repeat || e.code==='Space') return;
+    if (e.repeat) return;
+    if (e.code==='Space') {
+      if (cockpit && stop==='Surface' && e.type==='keydown') reset();
+      return;
+    }
     if (e.code==='Escape') {
       if(e.type==='keydown') pause(!paused);
       return;
@@ -119,7 +124,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
       if(cockpit) {
         status.hidden=false;
         const p=stats.phases.total;
-        status.textContent=stop.toUpperCase()+' · FLIGHT ENDED\nR TO RESTART'+
+        status.textContent=stop==='Surface' ? touchdown(s) : stop.toUpperCase()+' · FLIGHT ENDED\nR TO RESTART'+
           (automatic && p?'\n'+p.fps.toFixed(1)+' FPS · '+p.frames+' frames · '+p.slow+' slow ('+
           p.slowPct.toFixed(1)+'%)\n'+stats.size+' · worst '+stats.worst+' s':'');
       }

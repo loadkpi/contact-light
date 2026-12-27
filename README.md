@@ -8,11 +8,21 @@ From the repository root, use a current desktop browser with WebGL 2 and Decompr
 
     python3 -m http.server 8000 --directory public
 
-Open [Contact Light](http://localhost:8000/). Start descent enters manual P66 at 102:43:22. The initial scene is frozen. Flight is silent until the radio integration. A surface crossing or exit from detailed terrain ends this preview without a landing grade. The blue lamp stays dark.
+Open [Contact Light](http://localhost:8000/). Start descent enters manual P66 at 102:43:22. The initial scene is frozen. Flight is silent until the radio integration. At the first point crossing, the cockpit shows LANDED or CRASHED, vertical speed magnitude, horizontal speed and combined tilt. Stay at or below 5 ft/s vertical, 4 ft/s drift and 8° tilt. These are provisional playtest rules. Leaving detailed terrain ends flight separately. Gear, slope, boulder and historical assessments remain pending. The blue lamp stays dark.
 
-- W/S or ↑/↓ pitch, A/D or ←/→ roll. Release to hold. Tilt against motion to brake and level to coast. Q reduces descent and E increases it, each by 1 ft/s. Esc pauses or resumes. Losing focus pauses the cockpit. Resume explicitly. R restarts immediately. Space is reserved.
+- W/S or ↑/↓ pitch, A/D or ←/→ roll. Release to hold. Tilt against motion to brake and level to coast. Q reduces descent and E increases it, each by 1 ft/s. Esc pauses or resumes. Losing focus pauses the cockpit. Resume explicitly. R restarts immediately. Space retries after touchdown.
 - Clearance reads feet directly below the simulation point. Vertical is actual speed and Command is selected speed in ft/s. The left dot shows motion relative to the centre, forward up, right to the right. Scale expands near zero. Read the two components underneath. The right ball shows tilt against a fixed amber index. FWD/AFT is pitch, L/R roll. The window ticks show body-relative look angles.
 - Est. to reserve gives level-hover seconds before the operating reserve, excluding trapped fuel. Tilt and throttle change consumption. Zero can still leave propellant. See [evidence and reconstruction](SOURCES.md).
+
+## Compare cockpits
+
+[Switch layouts at frozen takeover](http://localhost:8000/?compare=1), then start with the selected arrangement. The comparison skips the briefing. Direct links also work with replay=1 and scale=1.
+
+- [A · Original](http://localhost:8000/?cab=classic) retains the Day 4 instrument strip.
+- [B · Inboard](http://localhost:8000/?cab=inboard) is the trial default with the commander's instrument panel to the right of a taller window.
+- [C · Split](http://localhost:8000/?cab=split) extends the window between the two instrument groups.
+
+Cockpit views request multisample antialiasing. Compare [AA off](http://localhost:8000/?replay=1&aa=0) against [AA on](http://localhost:8000/?replay=1) at the same size and layout. Browser support varies. Check `document.querySelector('canvas').dataset.aa`. Surface flecks and small hollows are stationary visual cues. They cannot damage Eagle.
 
 ## Terrain and radio inspection
 
@@ -20,7 +30,7 @@ Use [Approach](http://localhost:8000/#approach), [West Crater](http://localhost:
 
 In inspection only, playback starts on user action. The buttons play from approach, estimated P66, just before contact and just before the report. The terrain stays still. Recorded calls describe Apollo 11. The preview needs only public/ and makes no external requests. No video ships today. Desktop players will never fetch the planned mobile-only video.
 
-Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, orientation and camera coverage. GitHub Actions tests main and publishes only public/ to Pages. Current file sum is 9,876,282 bytes, or 8,218,240 bytes with each file individually gzip compressed (local estimate, not measured network traffic). Cold cockpit files alone total 6,016,461 bytes or 4,383,035 individually gzip -9 compressed, excluding inspection HTML/CSS, license link, recording and result image.
+Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, orientation and camera coverage. GitHub Actions tests main and publishes only public/ to Pages. Current file sum is 9,884,247 bytes, or 8,221,298 bytes with each file individually gzip compressed (local estimate, not measured network traffic). Cold cockpit files alone total 6,024,426 bytes or 4,386,093 individually gzip -9 compressed, excluding inspection HTML/CSS, license link, recording and result image.
 
 ## Developer flight
 
@@ -32,7 +42,7 @@ Open [manual takeover](http://localhost:8000/?flight=1) or [fixed replay](http:/
 
 ### Compare flight rendering costs
 
-Run the [cockpit replay at 75%](http://localhost:8000/?replay=1) and [full cockpit replay](http://localhost:8000/?replay=1&scale=1). Both start automatically. Use [full manual cockpit](http://localhost:8000/?scale=1) for detail comparison. The cockpit defaults to scale=0.75. Its terrain canvas spans the upper 82% of the viewport. The full setting uses one pixel per CSS pixel. Instruments stay at browser resolution. Check horizon edges, surface grain, rim shadows and frame pacing especially in the first 30 seconds.
+Run the [cockpit replay at 75%](http://localhost:8000/?replay=1) and [full cockpit replay](http://localhost:8000/?replay=1&scale=1). Both start automatically. Use [full manual cockpit](http://localhost:8000/?scale=1) for detail comparison. The cockpit defaults to scale=0.75. Terrain canvas dimensions depend on cockpit layout. The full setting uses one pixel per CSS pixel. Instruments stay at browser resolution. Check horizon edges, surface grain, rim shadows and frame pacing especially in the first 30 seconds.
 
 For the Day 3 camera use [full prototype replay](http://localhost:8000/?flight=replay), [75% prototype replay](http://localhost:8000/?flight=replay&scale=0.75) or [75% prototype manual](http://localhost:8000/?flight=1&scale=0.75). Both flight views now share terrain subdivision and filtering. To compare with the original measurements use the same camera, scale and viewport. Inspection links and prototype queries redirect to inspect.html.
 

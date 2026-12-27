@@ -850,3 +850,9 @@ Finish with a concise report covering:
 
 Start now.
 ````
+
+## 035 · Received 2026-12-27T21:28:23+02:00
+
+````text
+1) The stair-step on the horizon is visible to me at both 75% and full resolution. 2) Near the surface there is nothing for the eye to catch. Height can only be read from the number. 3) The cockpit looks like a stylization, not like Eagle. But do not make the game more complex. Probably we should compare several variants. 4) Bring forward a minimal landing result, landed or crashed, with speeds and tilt. Without it I can't understand is it fun or not.
+````
