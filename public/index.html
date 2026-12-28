@@ -62,6 +62,10 @@ document.body.classList.toggle('original',new URLSearchParams(location.search).g
     <article><h2>Est. to reserve <small>sec</small></h2><output id="fuel"></output></article>
   </div>
   <div id="silent" role="status" hidden>Radio unavailable · Flying silent</div>
+  <div id="auto" hidden>
+    <span id="countdown"></span>
+    <span><kbd>Space</kbd> to skip</span>
+  </div>
   <div id="keys">W S &nbsp;↑↓ Pitch　 A D &nbsp;←→ Roll　 Q E &nbsp;Less / more descent　 Esc &nbsp;Pause　 R &nbsp;Restart</div>
   <nav id="compare" hidden aria-label="Compare frozen cockpit layouts">
     <button value="classic">A · Classic</button>

@@ -227,7 +227,12 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
       const reading=instruments(s,surface);
       if(s.tick<0) {
         reading.edge='';
-        reading.message='P64 · '+Math.ceil(-s.tick/hz)+' s　 '+guidanceText(duration+s.tick/hz)+'　 Space · Skip';
+        reading.message=guidanceText(duration+s.tick/hz);
+        if(ready) {
+          const remaining=Math.ceil(-s.tick/hz);
+          const action=automatic?'P66 replay starts':'you take control';
+          reading.countdown='AUTO · '+action+' in 0:'+String(remaining).padStart(2,'0');
+        }
       } else if(ending) {
         reading.message='Pad contact · Engine off · Controls locked　 Space · See results';
       } else if(!reading.edge && s.tick<5*hz) {

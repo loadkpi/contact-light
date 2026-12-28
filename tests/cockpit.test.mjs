@@ -211,6 +211,33 @@ test('repeat terminal resets clear controls, light and result, drift lesson only
   }
 });
 
+test('AUTO follows radio time through stalls and pause, Space seeks to the handover',t=>{
+  let time=0;
+  const starts=[];
+  const radio={enabled:true,elapsed:()=>time,pause(){},resume(at){assert.equal(at,22);},
+    restart(at){starts.push(at);time=0;}};
+  const {nodes,render,key}=harness(t,()=>0,false,.75,true,radio);
+  assert.equal(nodes.auto.hidden,true);
+  nodes.button.onclick();
+  render(0);
+  assert.equal(nodes.auto.hidden,false);
+  assert.equal(nodes.countdown.textContent,'AUTO · you take control in 0:47');
+  time=22;
+  render(50000);
+  key('Escape',50000);
+  render(80000);
+  assert.equal(nodes.countdown.textContent,'AUTO · you take control in 0:25');
+  key('Escape',80000);
+  time=46.999;
+  render(90000);
+  assert.equal(nodes.countdown.textContent,'AUTO · you take control in 0:01');
+  key('Space',90001);
+  render(90002);
+  assert.equal(nodes.auto.hidden,true);
+  assert.deepEqual(starts,[0,47]);
+  assert.match(nodes.keys.textContent,/You have control/);
+});
+
 test('natural, skipped and repeated P66 entry agree exactly through first tick',t=>{
   const ground=()=>0;
   const first=takeover(ground);
@@ -231,6 +258,7 @@ test('natural, skipped and repeated P66 entry agree exactly through first tick',
       render(ms);
     }
     assert.deepEqual(window.flight.state,first);
+    assert.equal(nodes.auto.hidden,true);
     key('KeyS',ms+1,true);
     key('KeyQ',ms+2,false,'keyup');
     render(ms+17);
@@ -253,6 +281,7 @@ test('integrated landing uses unchanged replay through stalls, pauses and retry'
   nodes.button.onclick();
   render(0);
   render(38300);
+  assert.equal(nodes.countdown.textContent,'AUTO · P66 replay starts in 0:09');
   handlers.blur();
   render(60000);
   assert.equal(window.flight.state.tick,-522);

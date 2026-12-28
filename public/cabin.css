@@ -163,3 +163,12 @@ main:has(#report:not([hidden])) #lamp[data-on="true"] {
 .inboard #intro {gap:1.2vh}
 .tape text {font-size:12px}
 #keys[data-alert="true"] {font-size:.92em;letter-spacing:.045em}
+#auto {
+  position:absolute;top:8vh;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:1.2em;white-space:nowrap;
+  padding:.42em .75em;background:#101314f5;border:1px solid #99825c;
+  color:#ffca89;font-size:min(1.86vw,3.3vh);font-variant-numeric:tabular-nums
+}
+.inboard #auto {left:38.5%}
+#auto span+span {font-size:.76em;color:#eee9dc}
+#auto kbd {font:inherit;background:#eee9dc;color:#101314;padding:.1em .45em;border-radius:.16em}

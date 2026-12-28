@@ -1725,3 +1725,18 @@ Save it as XML. I don't want to copy-paste that huge text.
 ````text
 Read docs/DAY-6.xml and execute it in full. Follow AGENTS.md.
 ````
+
+## 046 · Received 2026-12-28T23:09:20+02:00
+
+````text
+Unplanned session before Day 7. Do not start Day 7, do not make the clip.
+
+1. Intro. The automatic approach feels long and it is not clear that I have no control yet. Show a large "AUTO · you take control in 0:25" countdown and a clear "Space to skip". Suggest whether to shorten it; do not break the radio sync.
+
+2. Graphics. List the differences you found, then fix the most visible ones.
+From me: boulders still look like dark blobs from far away.
+
+3. Keep the replays, physics, collisions and 60 FPS on Iris Xe unchanged.
+
+If the allowance runs low, finish 1 first, then 2.
+````
