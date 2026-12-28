@@ -1713,3 +1713,9 @@ what's next?
 ````text
 Give the full promt for the next Day. And should we still use high effort ?
 ````
+
+## 044 · Received 2026-12-28T21:45:54+02:00
+
+````text
+Save it as XML. I don't want to copy-paste that huge text.
+````

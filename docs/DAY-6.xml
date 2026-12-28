@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt project="Contact Light" day="6" language="en">
+  <title>Integrate the historical flight</title>
+  <objective>
+    Apply my latest feedback and execute Day 6 of docs/PLAN.md only.
+    Implement, test and document a complete playable descent from the historical
+    approach through manual takeover, landing or failure, comparison and retry.
+    Continue until the Day 6 acceptance criteria are satisfied or genuinely
+    blocked. Complete independent work even if one source or permission is missing.
+    Resolve routine technical and design decisions independently.
+  </objective>
+
+  <working_agreement>
+    <instruction>Follow AGENTS.md. First check the tail of docs/PROMPTS.md and append each new user message verbatim. Log the actual invocation and any feedback received during work. This XML is a project reference, not a second user message.</instruction>
+    <instruction>Read STATE.md, the Day 6 section of docs/PLAN.md, docs/BRIEF.md, README.md and relevant sections of SOURCES.md. Check Git status and inspect the implementation before editing. Apply newer owner decisions first.</instruction>
+    <instruction>Work offline from the owner's downloads. Use small windows of source material. Only when a specific unanswered question blocks progress, consolidate it into a targeted Sol research request for primary sources, precise locators, units, definitions and uncertainty. No other browsing or delegation.</instruction>
+    <instruction>Respect the weekly Plus allowance. Prefer deterministic tests, geometry and short focused inspections. Avoid redundant downloads, full PDF dumps, repeated screenshot playthroughs and speculative optimizations.</instruction>
+  </working_agreement>
+
+  <scope_review>
+    Before optional work, give one concise scope and budget update. Review the
+    four essentials, known risks, progress toward the January 1 recording and
+    any actual allowance information available. Say when remaining quota is
+    unknown. Old planning estimates are not current measurements.
+    Keep the four essentials together and defer optional features. Proceed
+    with authorized core work without waiting for a routine confirmation.
+    If the automatic approach becomes genuinely infeasible, explain the
+    evidence and use the brief's fallback of manual P66 with synchronized
+    radio. Preserve the approach whenever feasible.
+    <essential>Real LROC landing-site terrain and orbital imagery.</essential>
+    <essential>Authentic NASA air-to-ground audio synchronized to the descent.</essential>
+    <essential>Thrust-driven lunar dust spreading in shallow radial sheets and obscuring nearby ground references.</essential>
+    <essential>Results comparing position, speeds and fuel with Apollo 11 on defensible terms.</essential>
+  </scope_review>
+
+  <baseline>
+    Verify against the actual checkout. Day 5 has 48 passing Node tests and a
+    working silent manual descent. The latest gameplay revision at handoff is
+    e331ba1. Preserve later owner changes.
+    <preserve>All cockpit layouts, A as default and B's narrower field of view. The owner is leaning toward C without a final choice. Keep the historical faces, numerical supplements, command tracking, final vertical-speed bands and separate blue contact lens.</preserve>
+    <preserve>Accepted orbital imagery, geographical scale, crater shading, black sky, antialiasing, moving lander shadow, surface detail and revised broad, textured boulders beyond West. Keep all eight visible hazards aligned with their collision geometry.</preserve>
+    <preserve>Fixed 60 Hz P66 dynamics, controls, terrain triangles, four-pad assessment, support rules, grading, boundary warnings, operational reserve and trapped propellant. No hidden leveling, horizontal braking, adaptive physics or artificial fuel synchronization.</preserve>
+    <preserve>Results, first drift or tilt crash explanation, immediate retry, unmodified 2011 HIB comparison image and separate overlays. No historical landing marker in flight or proximity reward.</preserve>
+    <preserve>Inspection and comparison modes, independent audio inspection, developer flight, fixed benchmark, safe landing replay, phase timings, slow frames, percentiles, draw calls and triangle statistics.</preserve>
+    <blocker>Keep Better Than Armstrong disabled. Historical usable propellant on a comparable basis and speed uncertainty bounds remain unverified. Keep the contextual estimates and explain their limits. Do not spend Day 6 on an open-ended scoring investigation.</blocker>
+  </baseline>
+
+  <mission_clock origin="ground elapsed time since launch" clip_units="seconds">
+    <event get="102:42:35" clip="0">Start the reconstructed approach after user activation.</event>
+    <event get="102:42:43" clip="8">Historical 1202 alarm. Retain the recorded exchange where present.</event>
+    <event get="102:42:58" clip="23">Historical 1202 alarm. Do not synthesize an alarm.</event>
+    <event get="102:43:13" clip="38">Historical attitude hold selection.</event>
+    <event get="102:43:22" clip="47">Transfer control at the exact existing P66 takeover state.</event>
+    <event get="102:44:28" clip="113">Historical low-propellant indication. Player inventory remains independent.</event>
+    <event get="102:45:40" clip="185">Rounded historical landing reference, 138 seconds after takeover. Player timing is free.</event>
+    <note>These are mission-clock anchors. Recorded speech offsets are approximate. Preserve the original recording speed and pauses. Keep distinct the reconstructed events, voice cues, physical contacts and game transitions.</note>
+  </mission_clock>
+
+  <work>
+    <approach>
+      <task>Construct the 47-second approach using supported mission observations and a documented interpolation. Check trajectory, height datum, heading, velocity, attitude, terrain coverage, instrument readings and propellant continuity. Do not assume the approach starts inside the detailed collision grid. Use the actual registered surrounding terrain where required.</task>
+      <task>Keep the opening frozen until Start descent. Enable audio from that activation. During the approach, use the fixed commander's cockpit and explain the hazardous intended area beyond West Crater. Use brief, restrained cues. Do not add a targeting reticle, landscape arrows, navigation HUD or external view.</task>
+      <task>Teach tilt to accelerate, release to hold angle, tilt against drift to brake and start leveling before speed reaches zero. Explain that level flight preserves existing drift. Use the velocity and attitude instruments, Q/E command and actual vertical speed. Keep cues readable without covering the view or competing with voices.</task>
+      <task>Clearly signal takeover. Ignore manual flight input during the approach and prevent held keys crossing the handover. Space skips directly to the same P66 state and correct audio offset. Natural handover, skip and retry must agree exactly on the starting state and first manual tick. Avoid jumps in camera, instruments, mass, fuel or elapsed time.</task>
+    </approach>
+
+    <historical_radio>
+      <task>Use the existing public/assets/radio.mp3 derived from the left channel of NASA via DVIDS 32156. Inspect SOURCES.md, scripts/check_audio.py, the local original and applicable archive metadata. Preserve the verified source, extraction and checksums. Tape 550-AAG remains provisional unless confirmed. Record outstanding checks honestly.</task>
+      <task>Check short decoded windows around takeover, fuel calls, the pre-contact hold, contact, shutdown, report and end. The existing clip is about 235 s. Prior estimates are 47 s for P66, 52.3 s for the 400 ft voice, 147.5 s for the 60-second call, 183 s for a possible silent hold, 185 s for contact, 189.1 s for shutdown and 207.1–210.3 s for the report. Verify boundaries before using them. Retain the 30-second call where recorded. Do not infer sample precision from rounded GET.</task>
+      <task>Keep original radio chronology during flight. Explain that historical calls can disagree with live instruments. No event-driven retiming of fuel or altitude calls. No music, synthetic voices, added effects, alarm sounds, unrelated audio, transcript copying or new external services.</task>
+      <task>Implement the single permitted narrative edit at landing. For early success advance to an appropriate pre-contact boundary. For late flight stop in verified silence before recorded contact and wait for eligible success. Preserve the original contact-to-report pause. Never leak successful landing speech during continued flight, crash, exhaustion, boundary exit, aborted replay or restart.</task>
+      <task>Inspect how the brief treats damaged landings. Define and document the audio eligibility rule explicitly. If ambiguous, use a conservative safe-success-only rule and test damaged outcomes separately. Do not change the physical grade to fit the recording.</task>
+      <task>Use reliable playback scheduling that prevents a slow or suspended animation frame from crossing the hold point. Handle audio initialization, cancellation, pause, resume, seeking, repeated attempts and delayed playback callbacks. Avoid duplicated voices, stale audio, drift and cut words. Keep play possible with a clear message if audio fails.</task>
+      <task>Verify edit boundaries by ear where possible. If listening is unavailable, state precisely what was verified with samples or automated checks and give the owner short listening windows. Never claim an unheard passage was checked by ear.</task>
+    </historical_radio>
+
+    <lunar_dust>
+      <task>Use Apollo 11 mission evidence for onset and appearance. The Mission Report PDF p.38 describes obscuration around 100 ft. Treat that as historical context. Document simulated onset, density, speed, direction and decay separately.</task>
+      <task>Build original deterministic ground-hugging radial dust that responds to live thrust, height above actual terrain and vehicle motion. It should stream outward in thin sheets, obscure ground references progressively in the final metres and dissipate after cutoff. Avoid rising smoke, fog, fire, opaque screen washes and obvious repeated sprites.</task>
+      <task>Keep cockpit and instruments sharp. Integrate with slopes, rock shadows and the moving lander shadow. Preserve the accepted Sun direction, crater lighting, true scale and black sky. Do not edit the orbital images or collision surface. Avoid rendering expensive dust when invisible.</task>
+      <task>Recheck hazard recognition and avoidance with dust in A, B and C at 75% and full resolution. Use scripts/visibility.mjs and focused imagery. The previous geometric minimum warning was 13.1 s against a modeled 11.29 s diversion. Assess the actual obscuration interval and explain limitations. Do not create unavoidable invisible hazards.</task>
+    </lunar_dust>
+
+    <flow>
+      <task>Connect opening, approach, handover, manual flight, contact or failure, results and retry. Preserve Day 5 first-pad contact and automatic cutoff unless a verified defect requires correction. Separate probe timing and mechanical settling remain later work. Clearly indicate when controls end.</task>
+      <task>On eligible success show a skippable cockpit sequence with the blue lamp, dust clearing and permitted radio segment. Make the results available immediately via Space. On failure stop sound, show the cause and hint immediately and permit retry. Preserve the first-crash braking explanation.</task>
+      <task>Space skips approach, dismisses the landing sequence or retries from results according to state. Retry returns directly to P66 with matching radio. R retains instant development restart. Esc pauses and resumes simulation, audio and effects together. Safely handle focus loss, hidden tabs, key repeat and stale keys. Reset input, fuel, contact, warnings, dust, timing and audio on restart. Prevent resource or handler accumulation.</task>
+    </flow>
+  </work>
+
+  <verification>
+    <test>Run all existing automated tests and add regression coverage for new behavior. Run node --test, node scripts/visibility.mjs, sha256sum -c assets.sha256 and python3 scripts/check_audio.py where inputs are present. Investigate failures and record actual results.</test>
+    <test>Keep the original scripted benchmark independent of landing assessment. At tick 8280 expect about 353.030836 kg. Keep the genuine Day 5 safe replay at manual tick 8346 and about 348.702609 kg. Add a separate integrated replay from the beginning of approach using the same successful manual inputs. Do not overwrite or artificially steer either baseline.</test>
+    <test>Check exact handover equivalence, skip at different instants, irregular rendering cadence, paused clocks, focus and tab changes, repeated restart from each phase, early and late success, landing at the hold boundary, all failures, damaged landing, reserve entry and disagreement between recorded fuel calls and live fuel.</test>
+    <test>Verify audio gating with deterministic timing tests including missed frames, pause near the hold, cancellation during a seek and retry during playback. Check dust onset, motion, cutoff decay, pause, reset and rendering independence from physics.</test>
+    <test>Use focused system Chrome checks for approach, P66 transition, hazards before dust, final descent, shadow, readable instruments, contact, success, failure and retry. Check errors, missing assets and layout overflow. Separate headless software observations from real GPU or listening tests.</test>
+    <performance>Keep local Three.js, self-contained runtime, 75% default and full resolution option. Target 60 FPS and sustained minimum 30 FPS on Iris Xe at 1920 × 1080 in Chrome. Report measured workload and updated raw and compressed sizes, including radio and results. Aim for at most 10 MB cold compressed transfer. Previous full public tree gzip estimate was 8,235,493 bytes. Do not claim real hardware or Safari results without testing.</performance>
+  </verification>
+
+  <boundaries>
+    Do not execute Day 7, record a promotional clip, arrange friend testing,
+    contact anyone, announce, submit, create a remote or publish externally.
+    No ghost, external playable camera, guidance computer simulation,
+    multiplayer, extra difficulty, automatic assistance after takeover,
+    optional subtitles or unrelated redesign. Preserve docs/grilling.md as
+    a document. Keep public-facing game text in English and credit sources.
+  </boundaries>
+
+  <finish>
+    <task>Update README.md, SOURCES.md, short STATE.md, prompt history and tests. Document controls, replay URLs, timing, audio gates, dust choices, measurements, limitations and any new asset provenance. Keep raw downloads and intermediates out of Git.</task>
+    <task>Make meaningful local commits of reviewed, tested changes. Preserve owner changes and Git history. Check staged files for secrets, unrelated edits and raw assets. No remote was configured at handoff. Respect the owner's publication restrictions. Record pending Git work and exact recovery commands for this checkout if needed.</task>
+    <report>Give a concise self-contained report of what is playable, scope and allowance status, all four essentials, approach and handover, radio source and listening checks, dust and hazard visibility, test and replay results, size and performance, exact commands and URLs, limitations, release blockers, Git and deployment status. Include a 10–15 minute owner checklist covering natural approach, skip, crash and retry, success audio, dust and shadow. Identify anything the owner actually needs before Day 7. Leave the January 1 capture to the owner.</report>
+  </finish>
+</prompt>
