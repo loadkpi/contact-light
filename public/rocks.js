@@ -1,11 +1,12 @@
-import {Vector3, BufferGeometry, Float32BufferAttribute, Mesh, MeshBasicMaterial, DoubleSide, Ray, Triangle} from './vendor/three/r180/three.module.js';
+import {Vector3, BufferGeometry, Float32BufferAttribute, Mesh, MeshBasicMaterial, DoubleSide, Ray, Triangle,
+  DataTexture, RedFormat, LinearFilter, LinearMipmapLinearFilter, ShaderMaterial} from './vendor/three/r180/three.module.js';
 
 // Selected DTM neighbourhoods from docs/candidates.json. Width and height
 // in metres are reconstructed. No individual boulder has been surveyed.
 export const field=[
-  [396.96,21.79,4.6,2.1],[420.96,47.79,5,2.3],[430.96,73.79,4.8,2],
-  [348.95,105.79,5.2,2.4],[422.96,121.79,5.1,2.2],[402.96,135.79,4.7,2],
-  [380.96,147.79,5,2.1],[446.96,155.79,5,2.2]
+  [396.96,21.79,4.6,1.52],[420.96,47.79,5,2.3],[430.96,73.79,4.8,1.67],
+  [348.95,105.79,5.2,2.05],[422.96,121.79,5.1,1.52],[402.96,135.79,4.7,2],
+  [380.96,147.79,5,1.72],[446.96,155.79,5,1.63]
 ];
 
 function random(seed) {
@@ -34,9 +35,41 @@ export function stone(ground,[x,z,w,h],rand) {
   return {x,z,w,h,faces,centre};
 }
 
+// Wide broken slabs. A steep buried toe, chipped shoulder and broad tilted
+// cap keep the silhouette blunt even when viewed down the shadow axis.
+function block(ground,[x,z,w,h],rand) {
+  const centre=new Vector3(x,ground(x,z)+h,z);
+  const n=12, toe=[],belt=[],rim=[],cap=[],faces=[];
+  const phase=rand()*Math.PI, skew=rand()*.36-.18, slope=rand()*Math.PI*2;
+  const depth=.68+.24*rand(), cut=.55+.23*rand();
+  const shape=v=>Math.sign(v)*Math.abs(v)**cut;
+  for(let i=0;i<n;i++) {
+    const a=phase+(i+rand()*.32)*Math.PI*2/n;
+    const r=w*(.435+.095*rand());
+    const dz=r*shape(Math.sin(a)),dx=r*depth*shape(Math.cos(a))+skew*dz;
+    const dip=.5+.5*Math.cos(a-slope);
+    const floor=ground(x+dx,z+dz);
+    toe.push(new Vector3(x+dx*.93,floor-h*.26,z+dz*.93));
+    belt.push(new Vector3(x+dx,floor+h*(.17+.19*rand()),z+dz));
+    const k=.73+.24*rand(),l=.42+.25*rand();
+    rim.push(new Vector3(x+dx*k,centre.y-h*(.10+.34*dip+.15*rand()),z+dz*k));
+    // Let the cap extend farther on the high side of the slab.
+    const reach=l+.09*(1-2*dip);
+    cap.push(new Vector3(x+dx*reach,centre.y-h*(.23*dip+.065*rand()),z+dz*reach));
+  }
+  for(let i=0;i<n;i++) {
+    const j=(i+1)%n;
+    for(const [low,high] of [[toe,belt],[belt,rim],[rim,cap]]) {
+      faces.push(new Triangle(low[i],high[i],low[j]),new Triangle(low[j],high[i],high[j]));
+    }
+    faces.push(new Triangle(cap[i],centre,cap[j]));
+  }
+  return {x,z,w,h,faces,centre};
+}
+
 export function boulders(ground) {
   const rand=random(1969);
-  return field.map(spec=>stone(ground,spec,rand));
+  return field.map(spec=>block(ground,spec,rand));
 }
 
 export function obstacleGround(ground,rocks) {
@@ -69,6 +102,92 @@ export function obstacleGround(ground,rocks) {
   return sample;
 }
 
+// Bake a sheared terrain visibility map once. Rows follow the sun azimuth.
+// Carry only the highest rock horizon westward. A rise can emerge from
+// shade, and the original regolith shading stays visible in the shadow.
+export function fieldShade(ground,rocks,sun) {
+  const n=1024,step=160/n,data=new Uint8Array(n*n);
+  const sample=obstacleGround(ground,rocks);
+  const skew=sun.z/sun.x,drop=step*sun.y/sun.x;
+  for(const {x,z} of rocks) {
+    const col=Math.floor((x-310)/step),row=Math.floor((z-10-(x-310)*skew)/step);
+    for(let j=row-20;j<=row+20;j++) {
+      let height=-Infinity;
+      for(let i=col+20;i>=col-180;i--) {
+        const east=(i+.5)*step,X=310+east,Z=10+(j+.5)*step+east*skew;
+        const y=ground(X,Z);
+        if(i>=col-20) {
+          const top=sample(X,Z);
+          if(top>y) height=Math.max(height,top);
+        }
+        if(height>y) data[j*n+i]=255;
+        height-=drop;
+      }
+    }
+  }
+  const texture=new DataTexture(data,n,n,RedFormat);
+  texture.magFilter=LinearFilter;
+  texture.minFilter=LinearMipmapLinearFilter;
+  texture.generateMipmaps=true;
+  texture.needsUpdate=true;
+  return texture;
+}
+
+// Preserve broad fracture planes while softening shared edges. Reflectance
+// varies over the surface using the same stationary grain as the soil.
+function fieldMesh(rocks,uniforms) {
+  const pos=[],norm=[],albedo=[];
+  for(const {faces,centre,h} of rocks) {
+    const sums=new Map(),normal=new Vector3();
+    for(const t of faces) {
+      t.getNormal(normal);
+      for(const p of [t.a,t.b,t.c]) {
+        if(!sums.has(p)) sums.set(p,new Vector3());
+        sums.get(p).add(normal);
+      }
+    }
+    for(const v of sums.values()) v.normalize();
+    for(const t of faces) {
+      t.getNormal(normal);
+      for(const p of [t.a,t.b,t.c]) {
+        pos.push(p.x,p.y,p.z);
+        norm.push(...normal.clone().lerp(sums.get(p),.40).normalize().toArray());
+        albedo.push(.66+.34*Math.min(1,Math.max(0,1+(p.y-centre.y)/h)*1.8));
+      }
+    }
+  }
+  const geo=new BufferGeometry();
+  geo.setAttribute('position',new Float32BufferAttribute(pos,3));
+  geo.setAttribute('normal',new Float32BufferAttribute(norm,3));
+  geo.setAttribute('albedo',new Float32BufferAttribute(albedo,1));
+  geo.computeBoundingBox();
+  return new Mesh(geo,new ShaderMaterial({uniforms,
+    vertexShader:`
+      attribute float albedo;
+      varying vec3 p,n;
+      varying float tone;
+      void main(){
+        p=position; n=normal; tone=albedo;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`
+      uniform vec3 sun;
+      uniform sampler2D grain;
+      varying vec3 p,n;
+      varying float tone;
+      void main(){
+        vec3 N=normalize(n);
+        vec2 q=vec2(p.z+.37*p.x,p.y-.65*p.x);
+        float grit=.29*(texture2D(grain,q/32.).r-.5)
+                  +.22*(texture2D(grain,q/8.).r-.5)
+                  +.17*(texture2D(grain,q/2.).r-.5);
+        float d=max(0.,dot(N,sun));
+        float value=tone*(.45+grit)*(.48+1.27*d/(d+.27));
+        gl_FragColor=vec4(vec3(1.,.981,.952)*value,1.);
+      }`
+  }));
+}
+
 // Batch opaque facets and their contact shadows. Faces use flat lighting
 // in display greys converted to linear attributes for MeshBasicMaterial.
 const grey=new Vector3();
@@ -86,26 +205,16 @@ function batch(rocks,ground,sun,material) {
       const d=Math.max(0,t.getNormal(grey).dot(sun));
       face(t.a,t.b,t.c,.225+.54*d/(d+.26));
     }
-    // Trace lee silhouette across terrain in narrow strips for large rocks.
-    // Tiny chips use a tapered footprint instead.
-    const large=w>1, n=large?36:4;
-    const ray=new Ray(new Vector3(),sun),hit=new Vector3();
+    const n=4;
     let prev;
     for(let i=0;i<=n;i++) {
       const u=i/n-.5, dz=w*u*.86;
-      let end=0;
-      if(large) {
-        for(let d=0;d<25;d+=.12) {
-          const X=x-d,Z=z+dz-d*sun.z/sun.x;
-          ray.origin.set(X,ground(X,Z),Z);
-          if(faces.some(t=>ray.intersectTriangle(t.a,t.b,t.c,false,hit))) end=d;
-        }
-      } else end=h*sun.x/sun.y*Math.sqrt(1-4*u*u);
+      const end=h*sun.x/sun.y*Math.sqrt(1-4*u*u);
       const line=[];
-      const steps=large?48:2;
+      const steps=2;
       for(let j=0;j<=steps;j++) {
         const d=end*j/steps,X=x-d,Z=z+dz-d*sun.z/sun.x;
-        const p=new Vector3(X,ground(X,Z)+(large?.012:.002),Z);
+        const p=new Vector3(X,ground(X,Z)+.002,Z);
         line.push(p);
         if(prev && j) {
           face(prev[j-1],prev[j],p,.20);
@@ -122,10 +231,12 @@ function batch(rocks,ground,sun,material) {
   return new Mesh(geo,material);
 }
 
-export function scenery(scene,ground,sun) {
+export function scenery(scene,ground,uniforms) {
   const material=new MeshBasicMaterial({vertexColors:true,side:DoubleSide});
   const rocks=boulders(ground);
-  scene.add(batch(rocks,ground,sun,material));
+  const sun=uniforms.sun.value;
+  uniforms.fieldShade={value:fieldShade(ground,rocks,sun)};
+  scene.add(fieldMesh(rocks,uniforms));
   ground.obstacles=obstacleGround(ground,rocks);
   const tiles=new Map();
   // Fixed world seeds. Evict outside a bounded neighbourhood. Chips

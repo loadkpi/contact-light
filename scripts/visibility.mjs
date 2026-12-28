@@ -30,7 +30,10 @@ export function survey() {
     for(const rock of rocks) {
       const trial=run(ground,replay);
       let arrival,first,last;
-      const points=rock.faces.flatMap(({a,b,c})=>[a,b,c]).filter(p=>p.y>=ground(p.x,p.z));
+      // Shared vertices need just one sight line. Require the upper body
+      // itself to resolve, without counting the low skirt or the shadow.
+      const vertices=new Set(rock.faces.flatMap(({a,b,c})=>[a,b,c]));
+      const points=[...vertices].filter(p=>p.y-ground(p.x,p.z)>=rock.h*.45);
       for(let i=0;i<500;i++) {
         const t=i/10;
         trial.advance(i*100);

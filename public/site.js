@@ -179,7 +179,7 @@ export const vertexShader = `
 export const fragmentShader = `
   uniform sampler2D detail, region, grain;
   #ifdef LOCAL_SCATTER
-    uniform sampler2D stones;
+    uniform sampler2D stones,fieldShade;
   #endif
   #ifdef LANDER_SHADOW
     uniform mat4 lightMatrix;
@@ -229,6 +229,11 @@ export const fragmentShader = `
     float incidence=max(0.,dot(normalDir,sun));
     float daylight=lit*incidence/(incidence+.18);
     daylight=mix(daylight,filtered.x,filtered.y);
+    #ifdef LOCAL_SCATTER
+      vec2 field=p.xz-vec2(310.,10.);
+      field.y-=field.x*sun.z/sun.x;
+      daylight*=1.-.84*texture2D(fieldShade,field/160.).r;
+    #endif
     #ifdef LANDER_SHADOW
       daylight*=1.-blocked(p);
     #endif
@@ -322,7 +327,7 @@ export async function renderSite(canvas,cockpit=false) {
     const ground=coreHeight(site,grid);
     if(cockpit) {
       const {scenery}=await import('./rocks.js');
-      ground.decorate=scenery(scene,ground,uniforms.sun.value);
+      ground.decorate=scenery(scene,ground,uniforms);
     }
     const automatic=cockpit && params.get('replay')==='landing'?'landing':mode==="replay" || params.has("replay");
     fly(canvas,renderer,scene,ground,automatic,scale==="0.75" ? .75 : 1,cockpit,null,shadow);

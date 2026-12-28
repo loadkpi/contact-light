@@ -1695,3 +1695,9 @@ Finish with a concise, structured report covering:
 
 Start now.
 ````
+
+## 041 · Received 2026-12-28T11:43:00+02:00
+
+````text
+The boulders beyond West Crater look like dark spikes or shark fins, not rocks. Make them look like real boulders.
+````

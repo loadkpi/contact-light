@@ -5,7 +5,8 @@ import {ft,deg,hz,takeover,step,run,landingReplay,trapped,reserve,replay} from '
 import {assess,grade,points,crossing,radius,padRadius,warning,measures} from '../public/touchdown.js';
 import {pixel,report} from '../public/report.js';
 import {instruments} from '../public/cockpit.js';
-import {boulders,obstacleGround,scenery} from '../public/rocks.js';
+import {sunVector} from '../public/site.js';
+import {boulders,obstacleGround,scenery,fieldShade} from '../public/rocks.js';
 import {ground,site} from '../scripts/ground.mjs';
 import {survey,inside,bowls} from '../scripts/visibility.mjs';
 const flat=()=>0;
@@ -77,13 +78,37 @@ test('rendered facets and edge crossings are solid, decorative clusters never en
   assert.equal(assess(fall(centre.y+1),fall(centre.y-1),ground).cause,'rock');
   const tiles=new Set();
   const g=()=>0;
-  const decorate=scenery({add:m=>tiles.add(m),remove:m=>tiles.delete(m)},g,new Vector3(.982,.186,-.021));
+  const decorate=scenery({add:m=>tiles.add(m),remove:m=>tiles.delete(m)},g,{sun:{value:new Vector3(.982,.186,-.021)}});
   decorate({...level,y:1});
   assert.equal(tiles.size,26);
   assert.equal(g.obstacles(0,0),0);
   decorate(level);
   assert.equal(tiles.size,1);
   assert.deepEqual(boulders(ground)[0].faces,rock.faces);
+});
+
+test('boulders have broad crowns and buried bases within the swept collision bounds',()=>{
+  for(const {faces,x,z,w,h} of rocks) {
+    const vertices=[...new Set(faces.flatMap(t=>[t.a,t.b,t.c]))];
+    const clearance=p=>p.y-ground(p.x,p.z);
+    const crown=vertices.filter(p=>clearance(p)>.65*h);
+    const span=k=>Math.max(...crown.map(p=>p[k]))-Math.min(...crown.map(p=>p[k]));
+    assert.ok(span('z')>.5*w && span('x')>.4*w);
+    assert.ok(vertices.filter(p=>clearance(p)<0).length>=12);
+    assert.ok(vertices.every(p=>Math.abs(p.x-x)<3 && Math.abs(p.z-z)<3));
+  }
+});
+
+test('cast shadows run away from the Sun and stay inside their terrain map',()=>{
+  const sun=sunVector(site.sun), {data,width}=fieldShade(ground,rocks,sun).image;
+  for(const {x,z} of rocks) {
+    const row=Math.floor((z-10-(x-310)*sun.z/sun.x)*width/160);
+    const shade=d=>data[row*width+Math.floor((x+d-310)*width/160)];
+    assert.equal(shade(-4),255);
+    assert.equal(shade(4),0);
+  }
+  for(let i=0;i<width;i++)
+    assert.equal(data[i]+data[data.length-1-i]+data[i*width]+data[(i+1)*width-1],0);
 });
 
 test('inclusive damage and crash limits, coupled envelope and corrective advice',()=>{

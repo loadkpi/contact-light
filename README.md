@@ -55,9 +55,9 @@ Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, ori
 
 | Files | Raw | Gzip |
 |---|---:|---:|
-| Initial cockpit | 6,054,837 | 4,398,885 |
-| Through result including HIB | 8,497,104 | 6,841,915 |
-| Entire public/ including radio and inspection | 9,914,658 | 8,234,090 |
+| Initial cockpit | 6,059,240 | 4,400,288 |
+| Through result including HIB | 8,501,507 | 6,843,318 |
+| Entire public/ including radio and inspection | 9,919,061 | 8,235,493 |
 
 ## Landing replay
 
