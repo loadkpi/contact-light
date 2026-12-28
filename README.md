@@ -1,6 +1,6 @@
 # Contact Light
 
-Apollo 11 — The Final Descent. Day 5 opens in a reconstructed commander’s cockpit. Five inspection views and the independent radio player remain available. Not affiliated with NASA.
+Apollo 11 — The Final Descent. Fly the reconstructed approach, take manual control and compare your landing with Apollo 11. Five inspection views and the independent radio player remain available. Not affiliated with NASA.
 
 ## Run locally
 
@@ -8,13 +8,22 @@ From the repository root, use a current desktop browser with WebGL 2 and Decompr
 
     python3 -m http.server 8000 --directory public
 
-Open [Contact Light](http://localhost:8000/). Start descent enters manual P66 at 102:43:22. The initial scene is frozen. Flight is silent until the radio integration. Fly past West Crater and the large rocks with long shadows. Pick level ground. Brake both axes early. At first pad contact the blue lens lights, control ends and the engine cuts off automatically. A crash can also light the lamp. The report shows the main cause, one correction, incoming speeds, attitude, propellant and the original orbital map. Space immediately starts another manual attempt. R restarts even during flight.
+Open [Contact Light](http://localhost:8000/). The scene is frozen until **Start descent**. The click enables NASA radio and starts the 47-second approach at mission time 102:42:35. Read the amber strip below the instruments. The crew faced a boulder field beyond West Crater. Fly over it and pick level ground. The view and instruments follow a reconstruction up to 102:43:22. At **P66 · You have control**, Eagle is 410 ft above the local surface, moving forward at 50 ft/s and descending at 10 ft/s. Release and press keys again at takeover.
 
-- W/S or ↑/↓ pitch, A/D or ←/→ roll. Release to hold. Tilt against motion to brake and level to coast. Q reduces descent and E increases it, each by 1 ft/s. Esc pauses or resumes. Losing focus pauses the cockpit. Resume explicitly. R restarts immediately. Space retries after touchdown.
+- W/S or ↑/↓ pitch, A/D or ←/→ roll. Release to hold. Tilt against motion to brake and level to coast. Q reduces descent and E increases it, each by 1 ft/s.
+- Space skips to P66, dismisses a safe landing sequence or retries from results. R restarts immediately at P66 in manual play. Esc pauses or resumes the cockpit, effects and radio. Losing focus or hiding the tab pauses the game. Resume explicitly.
 - Clearance reads feet directly below the simulation point. Vertical is actual speed and Command is selected speed in ft/s. The left dot shows motion relative to the centre, forward up, right to the right. Scale expands near zero. Read the two components underneath. The right ball shows tilt against a fixed amber index. FWD/AFT is pitch, L/R roll. The window ticks show body-relative look angles.
 - Est. to reserve gives level-hover seconds before the operating reserve, excluding trapped fuel. Tilt and throttle change consumption. Zero can still leave propellant. See [evidence and reconstruction](SOURCES.md).
 
 CMD compares actual with requested vertical speed. MATCH is within 0.5 ft/s. FAST and SLOW refer to the commanded direction. At zero command the label gives UP or DOWN. At 100 ft or below, **Vertical** checks actual speed alone. OK (green) through 4 ft/s, HARD (yellow) through 10 and FAST (red) above. A matching command can still be dangerous.
+
+## Radio, dust and touchdown
+
+The recording is NASA air-to-ground via DVIDS 32156, left channel. Calls describe Apollo 11, including its 60 and 30 second warnings. **Fly the instruments** when the calls disagree. The radio runs at original speed. Skip and retry use clip second 47. If the device or recording is unavailable a message appears and flight runs silently.
+
+Dust begins faintly below 100 ft. Thrust drives shallow radial streaks across the terrain, increasingly obscuring stones and the lander shadow in the last few metres. Use the gauges for drift and descent. First pad contact lights the blue lens, ends control and cuts the engine automatically. It can also happen on a crash. The final readings freeze at impact. Separate probe timing and mechanical settling remain open.
+
+Only **SAFE LANDING** unlocks the historical contact and report. On early success the game looks for a quiet break to advance to clip second 183. On late flight the recording stops there until success. A safe landing leaves the cockpit visible while dust clears and the exchange plays through 210.8 s, about 28 seconds including the pause before the report. Space shows results immediately. A silent run holds the view for four seconds. Damage, crashes, exhaustion and boundary exit silence the radio and go straight to results.
 
 ## Landing rules
 
@@ -35,7 +44,7 @@ This isolates one axis. R resets the exercise. For an actual landing also manage
 
 ## Compare cockpits
 
-[Compare instruments at frozen takeover](http://localhost:8000/?compare=1), use Switch faces to change instruments while keeping the same layout, then start with the selected arrangement. The comparison skips the briefing. Direct links also work with replay=1 and scale=1.
+[Compare instruments at frozen takeover](http://localhost:8000/?compare=1), use Switch faces to change instruments while keeping the same layout, then start with the selected arrangement. The comparison skips the briefing and approach. Start descent takes you directly to P66 with radio. Direct links also work with replay=1 and scale=1.
 
 - [A · Classic](http://localhost:8000/?cab=classic) is the default with new crosspointers, attitude ball and moving tapes. [Previous instrument faces](http://localhost:8000/?faces=original) retain the updated rate feedback.
 - [B · Inboard](http://localhost:8000/?cab=inboard) places the commander's instrument panel to the right of a taller window.
@@ -49,19 +58,24 @@ Cockpit views request multisample antialiasing. Compare [AA off](http://localhos
 
 Use [Approach](http://localhost:8000/#approach), [West Crater](http://localhost:8000/#west), [Rim](http://localhost:8000/#rim), [Little West](http://localhost:8000/#close) and [Soil](http://localhost:8000/#soil) to inspect the site. [Compare crops](http://localhost:8000/#compare) places 2011 HIB next to corrected flight imagery. The LM is near the centre of the original. Views are inspection poses, independent of mission timing.
 
-In inspection only, playback starts on user action. The buttons play from approach, estimated P66, just before contact and just before the report. The terrain stays still. Recorded calls describe Apollo 11. The preview needs only public/ and makes no external requests. No video ships today. Desktop players will never fetch the planned mobile-only video.
+Inspection has an independent audio player. The buttons play from approach, estimated P66, just before contact and just before the report. The terrain stays still. Recorded calls describe Apollo 11. The preview needs only public/ and makes no external requests. No video ships today. Desktop players will never fetch the planned mobile-only video.
 
-Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, orientation and camera coverage. GitHub Actions tests main and publishes only public/ to Pages. Day 5 totals in bytes using Python gzip.compress at level 9 on each file, mtime=0. Estimates exclude network headers.
+Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, orientation and camera coverage. GitHub Actions tests main and publishes only public/ to Pages. Day 6 totals in bytes using Python gzip.compress at level 9 on each file, mtime=0. Estimates exclude network headers.
 
 | Files | Raw | Gzip |
 |---|---:|---:|
-| Initial cockpit | 6,059,240 | 4,400,288 |
-| Through result including HIB | 8,501,507 | 6,843,318 |
-| Entire public/ including radio and inspection | 9,919,061 | 8,235,493 |
+| Initial cockpit | 6,072,014 | 4,405,598 |
+| Radio alone, fetched on activation | 1,410,682 | 1,388,906 |
+| Through flight including radio | 7,482,696 | 5,794,504 |
+| Result HIB alone | 2,442,267 | 2,443,030 |
+| Through results | 9,924,963 | 8,237,534 |
+| Entire public/ including inspection and license | 9,931,835 | 8,240,803 |
 
 ## Landing replay
 
-[Fly the safe replay](http://localhost:8000/?replay=landing) or [watch C full size](http://localhost:8000/?cab=split&replay=landing&scale=1). Same inputs as the benchmark plus left roll from ticks 6000–6060 and recovery to 6120. First pad at tick 8346 (139.087 s), 1.00 ft/s down, 2.66 ft/s drift, 348.702609 kg. Space switches to manual takeover. R repeats the current mode. Run `node scripts/visibility.mjs` for the offline visibility tables.
+[Start the integrated replay](http://localhost:8000/?replay=integrated) with a click. This runs the approach, the safe inputs below and the full radio sequence. [Try C at full resolution](http://localhost:8000/?replay=integrated&cab=split&scale=1). Space during approach keeps the scripted inputs. R restarts the replay from its beginning. Space from results starts a manual attempt with radio.
+
+[Fly the silent safe replay](http://localhost:8000/?replay=landing) or [watch C full size](http://localhost:8000/?cab=split&replay=landing&scale=1). Same inputs as the benchmark plus left roll from ticks 6000–6060 and recovery to 6120. First pad at tick 8346 (139.087 s), 1.00 ft/s down, 2.66 ft/s drift, 348.702609 kg. Space opens results, then Space starts manual takeover. R repeats the current mode. Run `node scripts/visibility.mjs` for the offline visibility tables.
 
 ## Developer flight
 
@@ -87,11 +101,25 @@ The original 138 s benchmark remains independent of gear assessment. With the ne
     flight.stats.size
     flight.stats.worst
 
-Events are [tick, key code, pressed] before integration. Checkpoints every 30 s plus final include east/up/south position, velocity, radians, total DPS kg and thrust N. At tick 8280 expect (13.037939, −0.241576, 36.974657) m, (−0.677586, −0.304800, −0.615557) m/s and 353.030836 kg. Compare the same tick across runs. Node requires exact equality within one runtime at 30/60/144 Hz and irregular intervals, plus 0.000001 m or kg tolerance against rounded checkpoints. This precision is for regression only.
+The integrated replay uses negative approach ticks from −2820 and a separate approach timing row. Manual tick zero is always P66. Events are [tick, key code, pressed] before integration. Checkpoints every 30 s plus final include east/up/south position, velocity, radians, total DPS kg and thrust N. At tick 8280 expect (13.037939, −0.241576, 36.974657) m, (−0.677586, −0.304800, −0.615557) m/s and 353.030836 kg. Compare the same tick across runs. Node requires exact equality within one runtime at 30/60/144 Hz and irregular intervals, plus 0.000001 m or kg tolerance against rounded checkpoints. This precision is for regression only.
 
 Each row reports FPS, interval count, slow count and percentage, mean/max and nearest-rank p50/p95/p99 in ms, mean draw calls and submitted triangles. FPS uses animation-frame intervals excluding load and pauses, grouped by the simulation time at interval start. Slow means over 33⅓ ms. Worst means highest mean interval. A stalled last frame can overshoot 138 s in wall time. Report browser, GPU, canvas size and phase table for two runs.
 
-One Day 3 Linux headless Chrome SwiftShader run at 960 × 533 yielded 0.14 FPS, 19 slow intervals of 20, worst single interval 16,266 ms. Rough software timing only, with concurrent testing and very few samples. Manual flight needs hardware acceleration. Iris Xe 1080p Chrome and real Mac Safari remain unmeasured.
+### Day 6 measured workload
+
+One real-time integrated replay in Linux headless system Chrome 159.0.8154.58 with GPU enabled. WebGL reported ANGLE, Mesa Intel Iris Xe Graphics (ADL GT2), OpenGL 4.6 and antialiasing on. Classic at 1920 × 1080 with the default 1440 × 665 terrain canvas. Audio clock active. These are RAF intervals through first contact. The skippable exchange is outside the timing table.
+
+| Phase | FPS | Slow / intervals | p50 / p95 / p99 ms | Mean calls | Mean triangles |
+|---|---:|---:|---:|---:|---:|
+| Approach | 44.92 | 262 / 2,112 | 16.7 / 33.4 / 33.4 | 135.0 | 2,204,844 |
+| P66 0–30 s | 59.77 | 2 / 1,793 | 16.7 / 16.8 / 16.8 | 112.1 | 1,820,924 |
+| 30–90 s | 59.50 | 12 / 3,570 | 16.7 / 16.8 / 16.8 | 99.4 | 1,462,285 |
+| 90 s to contact | 59.66 | 8 / 2,929 | 16.7 / 16.8 / 16.8 | 96.6 | 1,369,417 |
+| Total | 55.90 | 284 / 10,404 | 16.7 / 33.3 / 33.4 | 108.0 | 1,648,686 |
+
+Approach was slowest, with a 50.1 ms worst interval. Its broader view submits more terrain. The final 43 complete one-second samples observed near the end ranged from 53 to 60 FPS. Dust adds shader work on visible surfaces without separate draw calls. The run missed a steady 60 FPS. Confirm sustained 30 FPS on a visible desktop, including approach and full resolution. The separate SwiftShader checks used stepped time for visual inspection.
+
+One Day 3 Linux headless Chrome SwiftShader run at 960 × 533 yielded 0.14 FPS, 19 slow intervals of 20, worst single interval 16,266 ms. Rough software timing only, with concurrent testing and very few samples. Manual flight needs hardware acceleration. Real Mac Safari remains unmeasured.
 
 | Replay seconds | Intervals | Mean ms | Slow |
 |---|---:|---:|---:|

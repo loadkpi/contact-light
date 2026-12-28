@@ -1,11 +1,9 @@
-# Day 5 • 2026-12-28
+# Day 6 • 2026-12-28
 
-Play / for silent manual P66. A remains default. Keep B and C, owner leaning C. Four-pad first contact, blue lens and auto cutoff, solid West ejecta, decorative chips, grading, original HIB comparison and Space retry. /?replay=landing flies a safe landing. /?replay=1 keeps the 138 s regression. README lists controls, variants and inspection links.
+Local main gameplay 65ed270. Play / with Start descent for the 47 s approach, recorded radio, manual P66, dust, first pad cutoff, comparison and retry. A default, keep B and C. /?replay=integrated needs a click. Space skips approach or safe exchange, then retries manually. Only safe landings unlock contact speech. /?replay=1 and /?replay=landing remain silent benchmarks. See README for all modes.
 
-48 Node tests pass. Asset hashes unchanged. Tick 8280 retains 353.030836 kg. Safe tick 8346 at 348.702609 kg. Chrome headless SwiftShader 1280×720 stepped through field, low flight in A/B/C, crash and safe reports, lamp, map and retry. No console errors or measured overflow. Full public/ gzip estimate 8,235,493 bytes. Verify 1080p Iris Xe sustained 30 FPS, chip transitions, recognition and real Mac Safari. Friends deferred.
+57 Node tests pass. Asset SHA-256, audio checks and visibility pass. Tick 8280 retains 353.030836 kg. Safe and integrated replays land at manual tick 8346 with 348.702609 kg. Full public/ gzip estimate 8,240,803 bytes. Chrome SwiftShader 1080p stepped A/B/C, 75% and full, field and dust. Minimum geometric warning 13.1 s. Headless Chrome Iris Xe A 1080p at 75% averaged 55.90 FPS, approach 44.92, worst 50.1 ms. See README and SOURCES.md.
 
-Feedback 041 • Broader, grain-shaded boulders and terrain shadow mask. Checked Chrome C at 1600×900, replay 22.2 s and isolated close view. A/B/C minimum geometric lead 13.1 s. Recheck rock readability in motion.
+Next Day 7 only on request. Owner handles January 1 recording. No new required download. Listen to opening, fuel calls, contact and report boundaries. Verify recognition, dust and frame pacing on desktop, then real Mac Safari. Tape ID provisional. Probe lead and settling omitted. Mandatory historical fuel comparison and top grade blocked by unverified comparable usable mass and speed error bounds.
 
-Release blocker for validated historical scoring and top grade: comparable usable fuel and impact speed error bounds. Contextual speeds, inventory and decision time displayed. First contact approximation omits probe lead and settling. See SOURCES.md. Next Day 6 only per plan, scope and budget review, intro, recorded radio and dust. Check tape identity and audio boundaries, visibility and shadow under dust. No new required owner download identified.
-
-Local main only. No configured remote or deployment. Review public prompt history for Plus references and Git author email before publishing. Once a verified origin and publication authorization are available, run `git push -u origin main`. Verify Pages Actions separately.
+No remote, push or deployment. Review existing public prompt history for Plus references and Git author email before publishing. Repository link pending a verified URL. Only with publication authorization and verified origin run `git push -u origin main`. Verify Pages Actions separately.
