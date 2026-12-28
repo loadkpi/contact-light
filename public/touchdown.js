@@ -118,6 +118,7 @@ export function assess(before,s,ground) {
       s[k]=before[k]+t*(s[k]-before[k]);
     s.elapsed=(before.tick+t)/hz;
     s.contact=!structure;
+    s.incomingThrust=s.thrust;
     s.thrust=0;
     return grade({...measures(s),...support(s,ground),structure,fuel:s.prop<=trapped});
   }

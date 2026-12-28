@@ -57,7 +57,7 @@ test('replay phase statistics include stalls and submitted workload',()=>{
   assert.deepEqual([p.frames,p.slow,p.slowPct,p.p50,p.p95,p.triangles],[4,2,50,10,60,400]);
 });
 
-export function harness(t,ground,automatic=false,scale=.75) {
+export function harness(t,ground,automatic=false,scale=.75,approach=false,transport=null) {
   const handlers={},nodes={},audio=[];
   let frame;
   const node=id=>nodes[id]??={querySelector:node,insertAdjacentHTML(){},setAttribute(){}};
@@ -69,7 +69,7 @@ export function harness(t,ground,automatic=false,scale=.75) {
   const radio=Object.fromEntries(['activate','restart','pause','resume','stop'].map(k=>[k,()=>audio.push(k)]));
   const canvas={clientWidth:1366,clientHeight:630};
   fly(canvas,{setSize:(width,height)=>Object.assign(canvas,{width,height}),render(){}},
-    new Scene(),ground,automatic,scale,true,radio);
+    new Scene(),ground,automatic,scale,true,transport??radio,null,approach);
   return {handlers,nodes,audio,render:ms=>frame?.(ms),key(code,timeStamp,repeat=false,type='keydown'){
     let blocked=false;
     handlers[type]({type,code,timeStamp,repeat,preventDefault(){blocked=true;}});
@@ -163,6 +163,9 @@ test('manual crossing freezes results, Space retries only after contact',t=>{
   render(61000);
   Object.assign(window.flight.state,{y:.01,vy:-ft,down:ft,vx:0,vz:0,pitch:0,roll:0});
   render(61100);
+  assert.equal(window.flight.phase,'landing');
+  assert.equal(nodes['#report'].hidden,true);
+  key('Space',61101);
   assert.match(nodes['#report'].innerHTML,/SAFE LANDING/);
 });
 
@@ -196,10 +199,99 @@ test('repeat terminal resets clear controls, light and result, drift lesson only
     assert.equal(s.result.cause,cause);
     assert.equal(nodes['#report'].innerHTML.includes('class="lesson"'),lesson);
     lesson=false;
+    if(!cause) {
+      assert.equal(window.flight.phase,'landing');
+      key('Space',101);
+    }
     key('KeyS',101);
     key('Space',102);
     assert.deepEqual(window.flight.state,original);
     assert.deepEqual(window.flight.events,[]);
     assert.equal(nodes['#report'].hidden,true);
   }
+});
+
+test('natural, skipped and repeated P66 entry agree exactly through first tick',t=>{
+  const ground=()=>0;
+  const first=takeover(ground);
+  const expected=run(ground);
+  expected.advance(17);
+  for(const ms of [0,7777,46999,47000]) {
+    const {nodes,render,key}=harness(t,ground,false,.75,true);
+    assert.equal(window.flight.phase,'opening');
+    assert.equal(window.flight.state.tick,-2820);
+    nodes.button.onclick();
+    render(0);
+    key('KeyS',1);
+    key('KeyQ',2);
+    render(ms);
+    if(ms<47000) {
+      assert.equal(window.flight.phase,'approach');
+      key('Space',ms);
+      render(ms);
+    }
+    assert.deepEqual(window.flight.state,first);
+    key('KeyS',ms+1,true);
+    key('KeyQ',ms+2,false,'keyup');
+    render(ms+17);
+    assert.deepEqual(window.flight.state,expected.state);
+    assert.deepEqual(window.flight.events,[]);
+    key('KeyR',ms+19);
+    assert.deepEqual(window.flight.state,first);
+  }
+});
+
+test('integrated landing uses unchanged replay through stalls, pauses and retry',t=>{
+  t.mock.method(console,'table',()=>{});
+  const read=name=>readFileSync(new URL('../public/assets/'+name,import.meta.url));
+  const site=JSON.parse(read('site.json'));
+  const unpack=name=>new Uint8Array(gunzipSync(read(name)));
+  const ground=coreHeight(site,relief(site,unpack('height.pack').buffer,unpack('light.pack')));
+  const frames=[];
+  ground.decorate=(s,flow)=>frames.push(flow);
+  const {handlers,nodes,render,key}=harness(t,ground,'integrated',.75,true);
+  nodes.button.onclick();
+  render(0);
+  render(38300);
+  handlers.blur();
+  render(60000);
+  assert.equal(window.flight.state.tick,-522);
+  key('Escape',60300);
+  render(60300);
+  for(const ms of [68666,69100,70001,138111,201100,208100]) render(ms);
+  assert.equal(window.flight.state.tick,8346);
+  assert.ok(Math.abs(window.flight.state.prop-348.702609)<1e-6);
+  assert.equal(window.flight.phase,'landing');
+  assert.ok(frames.at(-1).density>.8);
+  render(208200);
+  render(208800);
+  const atPause=frames.at(-1);
+  document.hidden=true;
+  handlers.visibilitychange();
+  render(310000);
+  assert.equal(frames.at(-1),atPause);
+  document.hidden=false;
+  key('Escape',311000);
+  render(311000);
+  assert.deepEqual(frames.at(-1),atPause);
+  render(313000);
+  assert.equal(frames.at(-1),null);
+  render(315000);
+  assert.equal(window.flight.phase,'results');
+  key('KeyR',316000);
+  assert.equal(window.flight.state.tick,-2820);
+  key('Space',317000);
+  render(318000);
+  assert.deepEqual(window.flight.state,takeover(ground));
+  assert.equal(frames.at(-1),null);
+  render(460000);
+  key('KeyR',461000);
+  assert.equal(window.flight.phase,'approach');
+  render(462000);
+  render(650000);
+  key('Space',651000);
+  assert.equal(window.flight.phase,'results');
+  key('Space',652000);
+  assert.deepEqual(window.flight.events,[]);
+  assert.deepEqual(window.flight.state,takeover(ground));
 });

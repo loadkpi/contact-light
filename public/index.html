@@ -61,6 +61,7 @@ document.body.classList.toggle('original',new URLSearchParams(location.search).g
     <article><h2>Cmd <small>ft/s</small> <span id="match"></span></h2><output id="cmd"></output></article>
     <article><h2>Est. to reserve <small>sec</small></h2><output id="fuel"></output></article>
   </div>
+  <div id="silent" role="status" hidden>Radio unavailable · Flying silent</div>
   <div id="keys">W S &nbsp;↑↓ Pitch　 A D &nbsp;←→ Roll　 Q E &nbsp;Less / more descent　 Esc &nbsp;Pause　 R &nbsp;Restart</div>
   <nav id="compare" hidden aria-label="Compare frozen cockpit layouts">
     <button value="classic">A · Classic</button>
@@ -73,17 +74,18 @@ document.body.classList.toggle('original',new URLSearchParams(location.search).g
   <div id="intro">
     <div class="kicker">Apollo 11 — The Final Descent</div>
     <h1>Contact Light</h1>
-    <p>Take control of Eagle at 410 feet. Clear West Crater and arrest your drift before the fuel runs out.</p>
+    <p>Watch the 47-second approach. Take control at 410 feet and clear West Crater before fuel runs out.</p>
     <button disabled>Loading terrain…</button>
     <dl>
       <dt>W S　↑ ↓</dt><dd>Pitch forward / back</dd>
       <dt>A D　← →</dt><dd>Roll left / right</dd>
       <dt>Q E</dt><dd>Less / more descent · 1 ft/s</dd>
+      <dt>Space</dt><dd>Skip approach / report · Retry</dd>
       <dt>Esc　 R</dt><dd>Pause / resume　 Restart</dd>
     </dl>
     <p>Tilt to accelerate. Release to hold that angle. To brake forward drift, tilt AFT with S. Start levelling with W <b>before</b> FWD reaches zero. Level flight preserves drift.</p>
     <p class="note">Pass the boulders beyond West. Aim for level ground, ≤4 ft/s vertical, ≤3 ft/s drift and ≤6° tilt. Green checks vertical speed only. Blue means pad contact and auto cutoff.</p>
-    <p class="note">Hover time excludes reserve and trapped fuel. Silent preview. Recorded calls describe Apollo 11 and may differ from your flight.</p>
+    <p class="note">Hover time excludes reserve and trapped fuel. NASA radio follows Apollo 11. Trust your instruments when calls differ.</p>
     <div class="credits">LROC · NASA / GSFC / Arizona State University<br>LOLA · NASA / GSFC / MIT · PDS　 Radio · NASA / DVIDS 32156<br>Flight &amp; cockpit references · NASA / Grumman<br><a href="./vendor/three/r180/LICENSE">Three.js r180</a>　 Not affiliated with NASA.</div>
   </div>
   <section id="report" hidden></section>

@@ -158,3 +158,8 @@ main:has(#report:not([hidden])) #lamp[data-on="true"] {
 #report:not([hidden]) {background:linear-gradient(115deg,#1b1f20,#101415)}
 #report .columns {margin:.3em 0}
 #report th,#report td {padding:.37em .1em}
+#silent {position:absolute;top:.5vh;left:1vw;background:#101314;color:#ffca89;padding:.35em .7em;font-size:.86em}
+#intro {gap:1.4vh;overflow:auto;justify-content:safe center}
+.inboard #intro {gap:1.2vh}
+.tape text {font-size:12px}
+#keys[data-alert="true"] {font-size:.92em;letter-spacing:.045em}

@@ -19,7 +19,7 @@ export function timings() {
   return {phases,frame(tick,ms,render) {
     if (ms<=0) return;
     sample('total',ms,render);
-    sample(tick<30*hz?'0–30':tick<90*hz?'30–90':'90+',ms,render);
+    sample(tick<0?'approach':tick<30*hz?'0–30':tick<90*hz?'30–90':'90+',ms,render);
   },report() {
     for(const [name,list] of Object.entries(samples)) {
       const sorted=list.slice().sort((a,b)=>a-b);

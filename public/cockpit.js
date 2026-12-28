@@ -143,11 +143,11 @@ export function panel(doc=document) {
     el('lamp').setAttribute('data-on',s.contact);
     el('safety').textContent=s.safety;
     el('actual').parentElement?.setAttribute('data-band',s.safety);
-    const reminder=s.edge?'APPROACHING '+s.edge+' LIMIT　 BRAKE AGAINST DRIFT':
-      'W S Pitch　 A D Roll　 Release holds tilt　 Brake against drift · Level before zero　 Q E Less / more down　 Esc Pause　 R Retry';
+    const reminder=s.message??(s.edge?'APPROACHING '+s.edge+' LIMIT　 BRAKE AGAINST DRIFT':
+      'W S Pitch　 A D Roll　 Release holds tilt　 Brake against drift · Level before zero　 Q E Less / more down　 Esc Pause　 R Retry');
     if(el('keys').textContent!==reminder) {
       el('keys').textContent=reminder;
-      el('keys').setAttribute('data-alert',!!s.edge);
+      el('keys').setAttribute('data-alert',!!s.edge || !!s.message);
     }
     for(const id of ['agl','actual','cmd','drift','tilt','fuel'])
       if(el(id).textContent!==s[id]) el(id).textContent=s[id];

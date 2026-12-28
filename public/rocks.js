@@ -1,3 +1,4 @@
+import {sheetShader} from './dust.js';
 import {Vector3, BufferGeometry, Float32BufferAttribute, Mesh, MeshBasicMaterial, DoubleSide, Ray, Triangle,
   DataTexture, RedFormat, LinearFilter, LinearMipmapLinearFilter, ShaderMaterial} from './vendor/three/r180/three.module.js';
 
@@ -233,6 +234,15 @@ function batch(rocks,ground,sun,material) {
 
 export function scenery(scene,ground,uniforms) {
   const material=new MeshBasicMaterial({vertexColors:true,side:DoubleSide});
+  material.onBeforeCompile=shader=>{
+    const {grain,jet,dust}=uniforms;
+    Object.assign(shader.uniforms,{grain,jet,dust});
+    shader.vertexShader='varying vec3 soilPoint;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>','#include <begin_vertex>\nsoilPoint=position;');
+    shader.fragmentShader='varying vec3 soilPoint; uniform sampler2D grain;\n'+sheetShader+
+      shader.fragmentShader.replace('#include <colorspace_fragment>',
+        '#include <colorspace_fragment>\ngl_FragColor.rgb=sheet(gl_FragColor.rgb,soilPoint);');
+  };
   const rocks=boulders(ground);
   const sun=uniforms.sun.value;
   uniforms.fieldShade={value:fieldShade(ground,rocks,sun)};
@@ -244,7 +254,7 @@ export function scenery(scene,ground,uniforms) {
   let previous='';
   return s=>{
     const a=Math.floor(s.x/24),b=Math.floor(s.z/24);
-    const key=s.y-ground(s.x,s.z)>65?'high':a+','+b;
+    const key=s.tick<0 || s.y-ground(s.x,s.z)>65?'high':a+','+b;
     if(previous===key) return;
     previous=key;
     const keep=new Set();

@@ -1,3 +1,4 @@
+import {sheetShader} from './dust.js';
 import {landerShadow} from './shadow.js';
 import {scatter} from './surface.js';
 import * as THREE from './vendor/three/r180/three.module.js';
@@ -35,6 +36,7 @@ export function relief(site, bytes, light) {
   });
   if (offset!==count) throw Error('Unexpected terrain size');
   const ranges = [];
+  let coreSeam;
   grids.forEach(({left,top,right,bottom,step,at,stride},k) => {
     const outer = grids[k+1], hole = grids[k-1];
     const pad = outer ? step : 0;
@@ -77,6 +79,7 @@ export function relief(site, bytes, light) {
     join(right,top,0,1,bottom-top);
     join(right,bottom,-1,0,right-left);
     join(left,bottom,0,-1,bottom-top);
+    if(!k) coreSeam=[seam,used];
     ranges.push([seam,used-seam]);
   });
   const grid = new THREE.BufferGeometry();
@@ -86,6 +89,7 @@ export function relief(site, bytes, light) {
   grid.computeVertexNormals();
   westLighting(grid,grids[0],sunVector(site.sun));
   grid.userData.ranges=ranges;
+  grid.userData.coreSeam=coreSeam;
   return grid;
 }
 
@@ -180,6 +184,7 @@ export const fragmentShader = `
   uniform sampler2D detail, region, grain;
   #ifdef LOCAL_SCATTER
     uniform sampler2D stones,fieldShade;
+    ${sheetShader}
   #endif
   #ifdef LANDER_SHADOW
     uniform mat4 lightMatrix;
@@ -241,7 +246,11 @@ export const fragmentShader = `
     float value=(.48+.85*(albedo-base)+grit)*(.42+1.22*daylight);
     // Display-referred grey, with a soft shoulder and a small warm bias.
     value=min(value,.62)+.26*(1.-exp(-max(0.,value-.62)/.26));
-    gl_FragColor=vec4(vec3(1.,.981,.952)*value,1.);
+    vec3 colour=vec3(1.,.981,.952)*value;
+    #ifdef LOCAL_SCATTER
+      colour=sheet(colour,p);
+    #endif
+    gl_FragColor=vec4(colour,1.);
   }`;
 
 export const views = {
@@ -327,10 +336,25 @@ export async function renderSite(canvas,cockpit=false) {
     const ground=coreHeight(site,grid);
     if(cockpit) {
       const {scenery}=await import('./rocks.js');
-      ground.decorate=scenery(scene,ground,uniforms);
+      uniforms.jet={value:new THREE.Vector4()};
+      uniforms.dust={value:new THREE.Vector2()};
+      const decorate=scenery(scene,ground,uniforms);
+      ground.decorate=(s,flow)=>{
+        uniforms.dust.value.set(flow?.density??0,flow?.time??0);
+        if(flow) uniforms.jet.value.set(flow.x,flow.z,flow.vx,flow.vz);
+        decorate(s);
+      };
     }
-    const automatic=cockpit && params.get('replay')==='landing'?'landing':mode==="replay" || params.has("replay");
-    fly(canvas,renderer,scene,ground,automatic,scale==="0.75" ? .75 : 1,cockpit,null,shadow);
+    const replay=params.get('replay');
+    const automatic=cockpit && ['landing','integrated'].includes(replay)?replay:
+      mode==="replay" || params.has("replay");
+    const approach=cockpit && (automatic==='integrated' || (!automatic && !params.has('compare')));
+    let audio=null;
+    if(cockpit) {
+      const {radio}=await import('./radio.js');
+      audio=radio(()=>document.querySelector('#silent').hidden=false);
+    }
+    fly(canvas,renderer,scene,ground,automatic,scale==="0.75" ? .75 : 1,cockpit,audio,shadow,approach);
     canvas.dataset.ready="true";
     return;
   }
@@ -361,6 +385,33 @@ export function coreHeight(site,geometry) {
     const du = u-i, dv = v-j;
     if (du+dv<=1) return p.getY(a)*(1-du-dv)+p.getY(a+1)*du+p.getY(b)*dv;
     return p.getY(b+1)*(du+dv-1)+p.getY(a+1)*(1-dv)+p.getY(b)*(1-du);
+  };
+  // Approach only. Keep the manual boundary and swept gear grid intact.
+  // The track enters from the east, across the joined 8 m and 2 m grids.
+  const [west,north,east,,spacing]=site.levels[1];
+  ground.approach=(x,z)=>{
+    const local=ground(x,z);
+    if(Number.isFinite(local)) return local;
+    const X=(x-site.origin[0])/site.scale[0],Z=(z-site.origin[1])/site.scale[1];
+    if(X<right-step || X>=east-spacing || Z<=top+step || Z>=bottom-step) return NaN;
+    if(X<right) {
+      const ray=new THREE.Ray(new THREE.Vector3(x,1000,z),new THREE.Vector3(0,-1,0));
+      const [a,b,c,hit]=Array.from({length:4},()=>new THREE.Vector3());
+      const [start,end]=geometry.userData.coreSeam;
+      for(let i=start;i<end;i+=3) {
+        a.fromBufferAttribute(p,geometry.index.getX(i));
+        b.fromBufferAttribute(p,geometry.index.getX(i+1));
+        c.fromBufferAttribute(p,geometry.index.getX(i+2));
+        if(ray.intersectTriangle(a,b,c,false,hit)) return hit.y;
+      }
+      return NaN;
+    }
+    const u=(X-west)/spacing,v=(Z-north)/spacing,i=Math.floor(u),j=Math.floor(v);
+    const stride=(east-west)/spacing+1;
+    const a=(cols+1)*(rows+1)+j*stride+i,b=a+stride;
+    const du=u-i,dv=v-j;
+    return du+dv<=1?p.getY(a)*(1-du-dv)+p.getY(a+1)*du+p.getY(b)*dv:
+      p.getY(b+1)*(du+dv-1)+p.getY(a+1)*(1-dv)+p.getY(b)*(1-du);
   };
   // Every triangle edge lies on an integer grid line in u, v or u+v.
   ground.cuts=(p,q)=>{

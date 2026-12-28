@@ -1,5 +1,7 @@
 import {ground} from './ground.mjs';
-import {run,replay,gravity,deg,ft} from '../public/flight.js';
+import {plume} from '../public/dust.js';
+import {assess} from '../public/touchdown.js';
+import {run,replay,landingReplay,hz,gravity,deg,ft} from '../public/flight.js';
 import {pose,fov} from '../public/cockpit.js';
 import {PerspectiveCamera, Vector3} from '../public/vendor/three/r180/three.module.js';
 import {boulders} from '../public/rocks.js';
@@ -38,7 +40,7 @@ export function survey() {
         const t=i/10;
         trial.advance(i*100);
         const s=trial.state;
-        if(s.x<=rock.x || s.y-ground(s.x,s.z)<100*ft) {arrival=t;break;}
+        if(s.x<=rock.x || plume(s,ground)) {arrival=t;break;}
         pose(camera,s);
         camera.updateMatrixWorld();
         const uv=points.map(p=>p.clone().project(camera));
@@ -79,7 +81,7 @@ export function bowls() {
         const t=i/10;
         f.advance(i*100);
         const s=f.state;
-        if(s.x<=x || s.y-ground(s.x,s.z)<100*ft) {
+        if(s.x<=x || plume(s,ground)) {
           rows.push({x,w,h,maxSlope,...first,until:t,warning:t-first?.t});
           break;
         }
@@ -103,3 +105,18 @@ export function bowls() {
   return rows;
 }
 if(import.meta.main) console.table(bowls().map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,+v.toFixed(2)]))));
+
+// Report first crossings of density thresholds, not a visibility model
+// for the human observer. Actual alpha varies with radius and streaks.
+export function obscuration() {
+  const f=run(ground,landingReplay,Infinity,assess),rows=[];
+  for(let i=0;i<150*hz;i++) {
+    const stop=f.advance(1000*i/hz),s=f.state;
+    const flow=plume(s,ground);
+    if(flow && (stop || flow.density>=[0,.1,.25,.5,.75][rows.length]))
+      rows.push({time:s.elapsed??i/hz,ft:(s.y-ground(s.x,s.z))/ft,density:flow.density});
+    if(stop) break;
+  }
+  return rows.map(row=>({...row,remaining:rows.at(-1).time-row.time}));
+}
+if(import.meta.main) console.table(obscuration());
