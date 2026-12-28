@@ -59,7 +59,12 @@ export function relief(site, bytes, light) {
             }
           }
         }
-        if (used>first) ranges.push([first,used-first]);
+        if (used>first) {
+          const cols=(end-col)/step, rows=Math.min(96,(bottom-pad-row)/step);
+          // Leave irregular tiles around the inner levels at full detail.
+          const rectangle=used-first===6*cols*rows ? {stride,cols,rows} : null;
+          ranges.push([first,used-first,rectangle]);
+        }
       }
     }
     if (!outer) return;
@@ -189,6 +194,7 @@ export const fragmentShader = `
   uniform sampler2D detail, region, grain;
   #ifdef LOCAL_SCATTER
     uniform sampler2D stones,fieldShade;
+    uniform bool chase;
     ${sheetShader}
   #endif
   #ifdef LANDER_SHADOW
@@ -203,6 +209,11 @@ export const fragmentShader = `
     return smoothstep(.0,.08,min(d.x,d.y));
   }
   float soilAt(vec3 q,vec3 w) {
+    #ifdef LOCAL_SCATTER
+      // The exterior sees the top surface from above, even at contact.
+      // A single ground projection keeps the unmasked view affordable.
+      if(chase) return texture2D(grain,q.xz).r-.5;
+    #endif
     return dot(w,vec3(texture2D(grain,q.zy).r,texture2D(grain,q.xz).r,texture2D(grain,q.xy).r))-.5;
   }
   void main(){
@@ -273,9 +284,49 @@ export async function unpack(response) {
   return new Response(stream).arrayBuffer();
 }
 
-export function blocks(grid,material) {
+// A second index for distant terrain in the wider, unmasked view. Reuse
+// the original samples and normals. Keep every tile boundary vertex so
+// adjacent tiles can independently switch without cracks or skirts.
+function distantGrid(part,{stride,cols,rows}) {
+  const first=part.index.array[part.drawRange.start], y=part.attributes.position;
+  const indices=[];
+  let error=0;
+  function midpoint(i,d) {
+    error=Math.max(error,Math.abs(y.getY(i)-(y.getY(i-d)+y.getY(i+d))*.5));
+  }
+  for(let strip=0;strip<cols;strip+=16) for(let j=0;j<rows;j+=2) {
+    for(let i=strip;i<Math.min(cols,strip+16);i+=2) {
+      const a=first+j*stride+i, b=a+2*stride, c=b+2, d=a+2;
+      const m=a+stride+1;
+      if(i && j && i+2<cols && j+2<rows) {
+        indices.push(a,b,d,d,b,c);
+        midpoint(m,stride-1);
+      } else {
+        // Split just the outside edges of the four-triangle fan.
+        if(i===0) indices.push(a,a+stride,m,a+stride,b,m);
+        else indices.push(a,b,m);
+        if(j+2===rows) indices.push(b,b+1,m,b+1,c,m);
+        else indices.push(b,c,m);
+        if(i+2===cols) indices.push(c,d+stride,m,d+stride,d,m);
+        else indices.push(c,d,m);
+        if(j===0) indices.push(d,a+1,m,a+1,a,m);
+        else indices.push(d,a,m);
+      }
+      if(i) midpoint(a+stride,stride);
+      if(j) midpoint(a+1,1);
+    }
+  }
+  const coarse=new THREE.BufferGeometry();
+  coarse.attributes=part.attributes;
+  coarse.setIndex(indices);
+  coarse.boundingBox=part.boundingBox;
+  coarse.boundingSphere=part.boundingSphere;
+  return {full:part,coarse,range:Math.max(650,1000*error)};
+}
+
+export function blocks(grid,material,allowDistant=false) {
   const point=new THREE.Vector3();
-  return grid.userData.ranges.map(([start,count])=>{
+  return grid.userData.ranges.map(([start,count,rect])=>{
     const part=new THREE.BufferGeometry();
     part.attributes=grid.attributes;
     part.setIndex(grid.index);
@@ -285,7 +336,10 @@ export function blocks(grid,material) {
       box.expandByPoint(point.fromBufferAttribute(grid.attributes.position,grid.index.array[i]));
     part.boundingBox=box;
     part.boundingSphere=box.getBoundingSphere(new THREE.Sphere());
-    return new THREE.Mesh(part,material);
+    const tile=new THREE.Mesh(part,material);
+    if(allowDistant && rect && !(rect.cols%2 || rect.rows%2))
+      tile.userData.levels=distantGrid(part,rect);
+    return tile;
   });
 }
 
@@ -327,7 +381,7 @@ export async function renderSite(canvas,cockpit=false) {
   if (flying) {
     // Limit expensive grazing-angle taps on procedural noise only.
     grain.anisotropy=Math.min(4,grain.anisotropy);
-    scene.add(...blocks(grid,material));
+    scene.add(...blocks(grid,material,cockpit));
     const {fly} = await import("./pilot.js");
     const scale=params.get("scale") ?? (cockpit?"0.75":"1");
     const ground=coreHeight(site,grid);
@@ -335,8 +389,10 @@ export async function renderSite(canvas,cockpit=false) {
       const {scenery}=await import('./rocks.js');
       uniforms.jet={value:new THREE.Vector4()};
       uniforms.dust={value:new THREE.Vector2()};
+      uniforms.chase={value:false};
       const decorate=scenery(scene,ground,uniforms);
-      ground.decorate=(s,flow)=>{
+      ground.decorate=(s,flow,chase)=>{
+        uniforms.chase.value=chase;
         uniforms.dust.value.set(sheetOpacity(flow?.density??0),flow?.time??0);
         if(flow) uniforms.jet.value.set(flow.x,flow.z,flow.vx,flow.vz);
         decorate(s);
@@ -351,7 +407,8 @@ export async function renderSite(canvas,cockpit=false) {
       const {radio}=await import('./radio.js');
       audio=radio(()=>document.querySelector('#silent').hidden=false);
     }
-    fly(canvas,renderer,scene,ground,automatic,scale==="0.75" ? .75 : 1,cockpit,audio,shadow,approach);
+    fly(canvas,renderer,scene,ground,automatic,scale==="0.75" ? .75 : 1,cockpit,audio,shadow,approach,
+      {chase:params.get('view')==='chase',sun:uniforms.sun.value});
     canvas.dataset.ready="true";
     return;
   }

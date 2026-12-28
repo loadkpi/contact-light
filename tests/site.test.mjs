@@ -292,3 +292,59 @@ test('light rays run west across actual terrain and body rotation invalidates th
   assert.equal(draws,2);
   assert.equal(target,null);
 });
+
+test('chase detail levels retain every boundary edge, restore original cockpit geometry',()=>{
+  const tiles=blocks(grid,undefined,true), scene=new Scene();
+  scene.add(...tiles);
+  const c=new PerspectiveCamera(54,1920/886,.25,85000);
+  const cull=windowCull(c,scene);
+  const groundLevel=grid.attributes.position;
+  let reduced=0;
+  for(const [i,tile] of tiles.entries()) {
+    const levels=tile.userData.levels;
+    if(!levels) continue;
+    const {full,coarse,range}=levels;
+    assert.ok(range>=650);
+    assert.equal(coarse.attributes.position,groundLevel);
+    assert.ok(coarse.index.count<full.drawRange.count);
+    const [start,,{stride,cols,rows}]=grid.userData.ranges[i];
+    const first=full.index.array[start];
+    const edges=new Set();
+    function edge(a,b) {
+      // Cancel opposite oriented edges. Add the expected perimeter backwards.
+      const forward=a*position.count+b,reverse=b*position.count+a;
+      if(!edges.delete(reverse)) {
+        assert.ok(!edges.has(forward));
+        edges.add(forward);
+      }
+    }
+    const idx=coarse.index.array;
+    for(let k=0;k<idx.length;k+=3) {
+      const a=idx[k],b=idx[k+1],d=idx[k+2];
+      assert.ok((position.getZ(b)-position.getZ(a))*(position.getX(d)-position.getX(a))>
+        (position.getX(b)-position.getX(a))*(position.getZ(d)-position.getZ(a)));
+      edge(a,b); edge(b,d); edge(d,a);
+    }
+    for(let j=0;j<rows;j++) {
+      const a=first+j*stride;
+      edge(a+stride,a);
+      edge(a+cols,a+cols+stride);
+    }
+    for(let j=0;j<cols;j++) {
+      const a=first+j;
+      edge(a,a+1);
+      edge(a+rows*stride+1,a+rows*stride);
+    }
+    assert.equal(edges.size,0);
+    reduced++;
+  }
+  assert.ok(reduced>0);
+  c.position.set(800,125,120);
+  c.rotation.set(-.32,1.88,0,'YXZ');
+  cull(true);
+  assert.ok(tiles.some(t=>t.visible && t.geometry===t.userData.levels?.coarse));
+  for(const t of tiles) if(t.visible && t.geometry.boundingBox.distanceToPoint(c.position)<=650)
+    assert.equal(t.geometry.index,grid.index);
+  cull(false);
+  for(const t of tiles) assert.equal(t.geometry.index,grid.index);
+});

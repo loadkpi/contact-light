@@ -1746,3 +1746,19 @@ If the allowance runs low, finish 1 first, then 2.
 ````text
 "Please place the MP4 at the requested path" - done
 ````
+
+## 048 · Received 2026-12-28T23:36:45+02:00
+
+````text
+1. Add a switchable outside camera: behind and above Eagle, looking forward and down at the lander and the ground ahead. Same 3D scene, same physics.
+2. Toggle with one key (V) at any time, and a URL option (?view=chase).
+Cockpit stays the default for now. I will decide after trying both.
+3. Eagle must be visible as a 3D model with its shadow on the ground, engine plume and dust. Reuse the existing shadow model if it is good enough.
+4. Keep the instruments readable in the outside view. No cockpit window frame there.
+5. Tilt must be visible on the lander itself, so braking is easy to understand.
+6. Keep replays, collisions, radio sync and 60 FPS on Iris Xe unchanged.
+7. Show me screenshots of both views at 400 ft, 100 ft and 20 ft.
+
+Why: the cockpit view looks almost 2D to me. I want to see if the outside view
+feels more 3D.
+````

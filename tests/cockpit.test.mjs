@@ -5,6 +5,9 @@ import {aperture,instruments,pose,fov,sightY} from '../public/cockpit.js';
 import {takeover,deg,ft,seconds,trapped,reserve} from '../public/flight.js';
 import {timings} from '../public/timing.js';
 import {fly} from '../public/pilot.js';
+import {chasePose,chaseFov,exterior} from '../public/chase.js';
+import {axis} from '../public/flight.js';
+import {points,radius} from '../public/touchdown.js';
 
 test('point feet, actual and selected ft/s, time to reserve',()=>{
   const ground=()=>-8, s=takeover(ground);
@@ -64,7 +67,7 @@ test('replay phase statistics include stalls and submitted workload',()=>{
   assert.deepEqual([p.frames,p.slow,p.slowPct,p.p50,p.p95,p.triangles],[4,2,50,10,60,400]);
 });
 
-export function harness(t,ground,automatic=false,scale=.75,approach=false,transport=null) {
+export function harness(t,ground,automatic=false,scale=.75,approach=false,transport=null,chase=false) {
   const handlers={},nodes={},audio=[];
   let frame;
   const node=id=>nodes[id]??={querySelector:node,insertAdjacentHTML(){},setAttribute(){}};
@@ -74,10 +77,10 @@ export function harness(t,ground,automatic=false,scale=.75,approach=false,transp
   Object.assign(globalThis,globals);
   t.after(()=>{for(const key of Object.keys(globals)) delete globalThis[key];});
   const radio=Object.fromEntries(['activate','restart','pause','resume','stop'].map(k=>[k,()=>audio.push(k)]));
-  const canvas={clientWidth:1366,clientHeight:630};
+  const scene=new Scene(),canvas={clientWidth:1366,clientHeight:630};
   fly(canvas,{setSize:(width,height)=>Object.assign(canvas,{width,height}),render(){}},
-    new Scene(),ground,automatic,scale,true,transport??radio,null,approach);
-  return {handlers,nodes,audio,render:ms=>frame?.(ms),key(code,timeStamp,repeat=false,type='keydown'){
+    scene,ground,automatic,scale,true,transport??radio,null,approach,{chase,sun:new Vector3(1,0,0)});
+  return {handlers,nodes,audio,scene,render:ms=>frame?.(ms),key(code,timeStamp,repeat=false,type='keydown'){
     let blocked=false;
     handlers[type]({type,code,timeStamp,repeat,preventDefault(){blocked=true;}});
     assert.ok(blocked);
@@ -133,8 +136,11 @@ test('cockpit renders identical replay checkpoints at either resolution',t=>{
   baseline.advance(138000);
   t.mock.method(console,'table',()=>{});
   for(const scale of [.75,1]) {
-    const {render,audio}=harness(t,ground,true,scale);
-    for(const ms of [0,100,9000,30000,112000,138000]) render(ms);
+    const {render,audio,key}=harness(t,ground,true,scale);
+    for(const ms of [0,100,9000,30000,112000,138000]) {
+      render(ms);
+      if(scale===1) key('KeyV',ms);
+    }
     assert.deepEqual(window.flight.checkpoints,baseline.checkpoints);
     assert.equal(window.flight.stats.size,scale===1?'1366×630':'1025×473');
     assert.equal(audio.at(-1),'stop');
@@ -284,7 +290,8 @@ test('integrated landing uses unchanged replay through stalls, pauses and retry'
   const ground=coreHeight(site,relief(site,unpack('height.pack').buffer,unpack('light.pack')));
   const frames=[];
   ground.decorate=(s,flow)=>frames.push(flow);
-  const {handlers,nodes,render,key}=harness(t,ground,'integrated',.75,true);
+  const {handlers,nodes,render,key,scene}=harness(t,ground,'integrated',.75,true,null,true);
+  assert.equal(window.flight.view,'chase');
   nodes.button.onclick();
   render(0);
   render(38300);
@@ -299,6 +306,9 @@ test('integrated landing uses unchanged replay through stalls, pauses and retry'
   assert.ok(Math.abs(window.flight.state.prop-348.702609)<1e-6);
   assert.equal(window.flight.phase,'landing');
   assert.ok(frames.at(-1).density>.8);
+  assert.equal(scene.children.find(m=>m.isGroup).children[1].visible,false);
+  key('KeyV',208101);
+  assert.equal(window.flight.view,'cockpit');
   render(208200);
   render(208800);
   const atPause=frames.at(-1);
@@ -330,4 +340,73 @@ test('integrated landing uses unchanged replay through stalls, pauses and retry'
   key('Space',652000);
   assert.deepEqual(window.flight.events,[]);
   assert.deepEqual(window.flight.state,takeover(ground));
+});
+
+test('V switches during opening, approach, pause and held input without touching radio or state',t=>{
+  const {nodes,audio,scene,render,key}=harness(t,()=>0,false,.75,true);
+  const mask=scene.children.find(m=>m.isCamera).children[0];
+  const toggle=time=>{
+    const f=window.flight,view=f.view;
+    const before=structuredClone([f.state,f.events,audio,f.phase,f.paused]);
+    key('KeyV',time);
+    key('KeyV',time,true);
+    key('KeyV',time,false,'keyup');
+    assert.equal(f.view,view==='cockpit'?'chase':'cockpit');
+    assert.equal(mask.visible,f.view==='cockpit');
+    assert.equal(scene.children.filter(m=>m.isGroup && m.visible).length,f.view==='chase'?1:0);
+    assert.deepEqual([f.state,f.events,audio,f.phase,f.paused],before);
+  };
+  assert.equal(window.flight.view,'cockpit');
+  toggle(0);
+  nodes.button.onclick();
+  render(1);
+  render(3000);
+  toggle(3001);
+  key('Escape',3002);
+  toggle(3100);
+  key('Escape',3200);
+  key('Space',3300);
+  render(3300);
+  const start=window.flight.state.pitch;
+  key('KeyS',3301);
+  toggle(3302);
+  render(3500);
+  assert.ok(window.flight.state.pitch<start);
+  toggle(3501);
+  key('KeyR',3510);
+  assert.equal(window.flight.view,'chase');
+  assert.equal(scene.children.filter(m=>m.isGroup).length,1);
+});
+
+test('level chase tracks a tilted Eagle, with nozzle and feet on their physical axes',()=>{
+  const {body,update}=exterior(new Vector3(1,0,0));
+  const camera=new PerspectiveCamera(chaseFov,1478/1037,.25,85000);
+  const state=takeover(()=>0);
+  chasePose(camera,state);
+  const start=camera.quaternion.clone();
+  for(const [pitch,roll] of [[0,0],[-31,-.6],[15,-8],[45,45],[-45,45],[45,-45]]) {
+    const s={...state,pitch:pitch*deg,roll:roll*deg};
+    update(s);
+    chasePose(camera,s);
+    camera.updateMatrixWorld();
+    assert.ok(camera.quaternion.equals(start));
+    assert.ok(camera.position.x>s.x && camera.position.y>s.y);
+    const up=new Vector3(...axis(s));
+    assert.ok(new Vector3(0,1,0).applyQuaternion(body.quaternion).distanceTo(up)<1e-9);
+    const contact=points(s);
+    for(const [i,[x,z]] of [[0,-1],[1,0],[0,1],[-1,0]].entries()) {
+      const centre=body.localToWorld(new Vector3(x*radius,0,z*radius));
+      assert.ok(centre.distanceTo(contact[i*9])<1e-9);
+      const screen=centre.project(camera);
+      assert.ok(Math.abs(screen.x)<.58 && Math.abs(screen.y)<.98);
+    }
+    const jet=body.children[1];
+    assert.ok(jet.visible);
+    assert.ok(body.localToWorld(jet.position.clone()).distanceTo(contact[36])<1e-9);
+    const length=jet.scale.y;
+    update({...s,thrust:s.thrust/2});
+    assert.ok(jet.scale.y<length);
+    update({...s,thrust:0});
+    assert.equal(jet.visible,false);
+  }
 });

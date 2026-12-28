@@ -9,9 +9,11 @@ import {panel,pose,instruments,fov,baffle,windowCull} from './cockpit.js';
 
 import {approach,duration,guidanceText} from './approach.js';
 import {plume,decay} from './dust.js';
+import {chasePose,chaseFov,exterior} from './chase.js';
 
-export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false,radio=null,shadow=null,withApproach=false) {
+export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false,radio=null,shadow=null,withApproach=false,view={}) {
   const camera = new PerspectiveCamera(cockpit?fov:55,1,.25,85000);
+  let chase=cockpit && view.chase===true,lander;
   const update=cockpit && panel();
   const cull=cockpit && windowCull(camera,scene);
   const fit=cockpit && baffle(camera,scene);
@@ -52,7 +54,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
       cockpit && !benchmark?assess:null);
     if(fromStart) Object.assign(flight.state,path(-duration*hz));
     stats = timings();
-    window.flight = {...flight,stats,get phase(){
+    window.flight = {...flight,stats,get view(){return chase?'chase':'cockpit';},get phase(){
       return !ready?'opening':ending?'landing':stop?'results':flight.state.tick<0?'approach':'manual';
     },get paused(){return paused;}};
     start = last = undefined;
@@ -99,6 +101,14 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     flight.events.push([tick,key,pressed]);
   }
   function key(e) {
+    if(cockpit && e.code==='KeyV' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      if(e.type==='keydown' && !e.repeat) {
+        chase=!chase;
+        draw();
+      }
+      return;
+    }
     if (!ready) return;
     if ((e.type==='keydown' && (e.ctrlKey || e.metaKey || e.altKey)) || !/^(Escape|Space|Key[WASDQER]|Arrow(Up|Down|Left|Right))$/.test(e.code)) return;
     e.preventDefault();
@@ -207,17 +217,32 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     const s=flight.state;
     const {clientWidth:w,clientHeight:h} = canvas;
     const width = Math.max(1,Math.round(w*scale)), height = Math.max(1,Math.round(h*scale));
-    if (canvas.width!==width || canvas.height!==height || camera.aspect!==w/h) {
-      renderer.setSize(width,height,false);
+    const lens=chase?chaseFov:cockpit?fov:55;
+    const resize=canvas.width!==width || canvas.height!==height;
+    if (resize || camera.aspect!==w/h || camera.fov!==lens) {
+      if(resize) renderer.setSize(width,height,false);
+      camera.fov=lens;
       camera.aspect = w/h;
       camera.updateProjectionMatrix();
-      if(cockpit) fit();
+      if(cockpit) {
+        fit(!chase);
+        canvas.setAttribute?.('data-view',chase?'chase':'cockpit');
+        canvas.setAttribute?.('aria-label',chase?'Behind Eagle, looking west':'View west from Eagle');
+      }
     }
     stats.size=width+"×"+height;
-    pose(camera,s,cockpit);
+    if(chase) {
+      chasePose(camera,s);
+      if(!lander) {
+        lander=exterior(view.sun);
+        scene.add(lander.body);
+      }
+      lander.update(s);
+    } else pose(camera,s,cockpit);
+    if(lander) lander.body.visible=chase;
     const surface=s.tick<0?(ground.approach??ground):ground;
-    ground.decorate?.(s,plume(s,surface,ending?elapsed:0));
-    if(cockpit) cull();
+    ground.decorate?.(s,plume(s,surface,ending?elapsed:0),chase);
+    if(cockpit) cull(chase);
     if(shadow) {
       renderer.info.reset();
       shadow(s);
@@ -237,7 +262,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
         reading.message='Pad contact · Engine off · Controls locked　 Space · See results';
       } else if(!reading.edge && s.tick<5*hz) {
         reading.message=(automatic?'P66 · Replay':'P66 · You have control')+
-          '　 W S Pitch　 A D Roll　 Q E Less / more down　 Esc Pause';
+          '　 W S Pitch　 A D Roll　 Q E Less / more down　 V View　 Esc Pause';
       }
       return update(reading);
     }

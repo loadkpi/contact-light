@@ -1,52 +1,8 @@
-import {radius as gearRadius,padRadius} from './touchdown.js';
-import {BoxGeometry,BufferGeometry,CylinderGeometry,Float32BufferAttribute,
-  LinearMipmapLinearFilter,Matrix4,Mesh,OrthographicCamera,Scene,ShaderMaterial,
+import {LinearMipmapLinearFilter,Matrix4,Mesh,OrthographicCamera,Scene,ShaderMaterial,
   Vector3,WebGLRenderTarget} from './vendor/three/r180/three.module.js';
-import {ft} from './flight.js';
+import {eagle,orient} from './eagle.js';
 
-// Local origin at the flight point. +Y up, -Z forward. See SOURCES.md
-// for measured envelopes versus the reconstructed interior of the outline.
-export function eagle() {
-  const vertices=[];
-  const h=(10+7/12)*ft, pad=padRadius;
-  function add(shape,x,y,z) {
-    const points=shape.translate(x,y,z).toNonIndexed().attributes.position;
-    for(const n of points.array) vertices.push(n);
-  }
-  function rod(a,b,r) {
-    const start=new Vector3(...a),end=new Vector3(...b);
-    const dir=end.clone().sub(start);
-    const tube=new CylinderGeometry(r,r,dir.length(),6);
-    const axis=new Vector3(0,1,0);
-    const angle=axis.angleTo(dir);
-    if(angle>0) tube.applyMatrix4(new Matrix4().makeRotationAxis(axis.cross(dir).normalize(),angle));
-    add(tube,...start.lerp(end,.5).toArray());
-  }
-  const radius=(13+10/12)*ft/2;
-  add(new CylinderGeometry(radius,radius,1.8,8).rotateY(Math.PI/8),0,h-.9,0);
-  add(new CylinderGeometry(.33,.65,1,12),0,19*ft/12+.5,0);
-  // Transverse pressure cabin, aft equipment bay, tanks and roof aerials.
-  add(new CylinderGeometry(1.13,1.13,2.4,12).rotateX(Math.PI/2),0,h+1.32,-.65);
-  add(new BoxGeometry(2.62,2.12,1.55),0,h+1.08,1.05);
-  add(new BoxGeometry(1.18,.54,1.55),0,h+2.49,-.2);
-  const top=(22+11/12)*ft;
-  rod([.62,h+2,.5],[.62,top-.24,.5],.055);
-  add(new CylinderGeometry(.42,.14,.26,12).rotateZ(.75),.62,top-.38,.5);
-  for(const sign of [-1,1]) {
-    const x=sign*((14+1/12)*ft/2-.45);
-    add(new CylinderGeometry(.45,.45,1.45,8).rotateX(Math.PI/2),x,h+1.1,.12);
-    add(new BoxGeometry(.44,.34,.47),sign*1.72,h+1.96,-1.34);
-  }
-  for(const [x,z] of [[1,0],[-1,0],[0,1],[0,-1]]) {
-    const r=gearRadius;
-    add(new CylinderGeometry(.24,pad,.16,12),r*x,.08,r*z);
-    rod([1.62*x,h-.18,1.62*z],[r*x,.12,r*z],.098);
-    for(const sign of [-1,1]) {
-      rod([1.7*x+sign*z,1.5,1.7*z-sign*x],[3.56*x,.94,3.56*z],.064);
-    }
-  }
-  return new BufferGeometry().setAttribute('position',new Float32BufferAttribute(vertices,3));
-}
+export {eagle};
 
 export function lightCamera(sun) {
   const camera=new OrthographicCamera(-8,8,8,-8,1,25);

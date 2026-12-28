@@ -1,7 +1,7 @@
 import {warning} from './touchdown.js';
 import {faces} from './faces.js';
 import {deg,ft,seconds} from './flight.js';
-import {BufferGeometry,Float32BufferAttribute,Mesh,MeshBasicMaterial,DoubleSide,Plane} from './vendor/three/r180/three.module.js';
+import {BufferGeometry,Float32BufferAttribute,Mesh,MeshBasicMaterial,DoubleSide,Plane,Frustum,Matrix4} from './vendor/three/r180/three.module.js';
 
 export const fov=74, depression=30;
 export const sightY=angle=>.5+.5*Math.tan((angle-depression)*deg)/Math.tan(fov*deg/2);
@@ -24,15 +24,28 @@ export function aperture(y) {
 export function windowCull(camera,scene) {
   const tiles=scene.children.filter(m=>m.geometry?.boundingBox);
   const planes=[new Plane(),new Plane()];
+  const frustum=new Frustum(),clip=new Matrix4();
   const slope=Math.tan(fov*deg/2);
-  return ()=>{
+  return (chase=false)=>{
     camera.updateMatrixWorld();
+    if(chase) {
+      frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+      for(const tile of tiles) {
+        const box=tile.geometry.boundingBox;
+        tile.visible=frustum.intersectsBox(box);
+        const levels=tile.userData.levels;
+        if(levels && tile.visible)
+          tile.geometry=box.distanceToPoint(camera.position)>levels.range?levels.coarse:levels.full;
+      }
+      return;
+    }
     for(let i=0;i<2;i++) {
       const plane=planes[i];
       plane.setComponents((i?1:-1)/camera.aspect,taper,-(1-taper)*slope,0)
         .normalize().applyMatrix4(camera.matrixWorld);
     }
     for(const tile of tiles) {
+      if(tile.userData.levels) tile.geometry=tile.userData.levels.full;
       const box=tile.geometry.boundingBox;
       tile.visible=true;
       for(const plane of planes) {
@@ -53,7 +66,9 @@ export function baffle(camera,scene) {
   mesh.renderOrder=-1;
   camera.add(mesh);
   scene.add(camera);
-  return ()=>{
+  return (enabled=true)=>{
+    mesh.visible=enabled;
+    if(!enabled) return;
     const h=Math.tan(fov*deg/2)*.5,w=h*camera.aspect;
     const vertices=[];
     for(const x of [-w,w]) {
@@ -149,7 +164,7 @@ export function panel(doc=document) {
     if(s.countdown && el('countdown').textContent!==s.countdown)
       el('countdown').textContent=s.countdown;
     const reminder=s.message??(s.edge?'APPROACHING '+s.edge+' LIMIT　 BRAKE AGAINST DRIFT':
-      'W S Pitch　 A D Roll　 Release holds tilt　 Brake against drift · Level before zero　 Q E Less / more down　 Esc Pause　 R Retry');
+      'W S Pitch　 A D Roll　 Release holds tilt　 Brake against drift · Level before zero　 Q E Less / more down　 V View　 Esc Pause　 R Retry');
     if(el('keys').textContent!==reminder) {
       el('keys').textContent=reminder;
       el('keys').setAttribute('data-alert',!!s.edge || !!s.message);
