@@ -165,10 +165,17 @@ function fieldMesh(rocks,uniforms) {
   return new Mesh(geo,new ShaderMaterial({uniforms,
     vertexShader:`
       attribute float albedo;
+      uniform vec3 sun;
       varying vec3 p,n;
       varying float tone;
       void main(){
-        p=position; n=normal; tone=albedo;
+        p=position; n=normal;
+        // At a few pixels across, the long shadow outlasts the lit face.
+        // Preserve the sunward shoulder through filtering, leaving the
+        // buried toe, unlit facets and close-up grain alone.
+        float farRock=smoothstep(75.,230.,distance(cameraPosition,p));
+        float shoulder=smoothstep(.66,.98,albedo)*smoothstep(.05,.78,dot(n,sun));
+        tone=albedo+.30*farRock*shoulder;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
     fragmentShader:`
