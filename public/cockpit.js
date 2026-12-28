@@ -14,8 +14,9 @@ export function pose(camera,s,cockpit=true) {
 }
 
 // Conservative envelope around the curved opening in normalized canvas coordinates.
+const taper=.46;
 export function aperture(y) {
-  return Math.min(.49,.50-.402*y);
+  return .5-taper*y;
 }
 
 // Frustum side planes narrowed to the diagonal window edges. Cull only
@@ -28,7 +29,7 @@ export function windowCull(camera,scene) {
     camera.updateMatrixWorld();
     for(let i=0;i<2;i++) {
       const plane=planes[i];
-      plane.setComponents((i?1:-1)/camera.aspect,.402,-.598*slope,0)
+      plane.setComponents((i?1:-1)/camera.aspect,taper,-(1-taper)*slope,0)
         .normalize().applyMatrix4(camera.matrixWorld);
     }
     for(const tile of tiles) {

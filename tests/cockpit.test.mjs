@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Scene,PerspectiveCamera,Vector3} from '../public/vendor/three/r180/three.module.js';
-import {instruments,pose,fov,sightY} from '../public/cockpit.js';
+import {aperture,instruments,pose,fov,sightY} from '../public/cockpit.js';
 import {takeover,deg,ft,seconds,trapped,reserve} from '../public/flight.js';
 import {timings} from '../public/timing.js';
 import {fly} from '../public/pilot.js';
@@ -35,6 +35,13 @@ test('motion and tilt independent in all quadrants, small drift and overscale',(
       assert.ok(-sign*a.x>1 && -sign*a.y>1 && Math.hypot(a.x,a.y)<71);
     }
   }
+});
+
+test('culling envelope contains the full SVG window including curved corners',()=>{
+  // The straight sides of the envelope contain each quadratic if they
+  // contain its two endpoints and its control point. Left side mirrors right.
+  for(const [x,y] of [[930,45],[975,45],[944,116],[573,921],[555,960],[528,960]])
+    assert.ok(x/1000-.5<aperture(y/1000));
 });
 
 test('LPD degrees project from fixed eye at level',()=>{

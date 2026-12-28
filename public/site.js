@@ -46,12 +46,17 @@ export function relief(site, bytes, light) {
     for (let row=top+pad; row<bottom-pad; row+=span) {
       for (let col=left+pad; col<right-pad; col+=span) {
         const first=used;
-        for (let z=row; z<Math.min(row+span,bottom-pad); z+=step) {
-          for (let x=col; x<Math.min(col+span,right-pad); x+=step) {
-            if (hole && x>=hole.left && x<hole.right && z>=hole.top && z<hole.bottom) continue;
-            const i = at(x,z);
-            triangle(i,i+stride,i+1);
-            triangle(i+1,i+stride,i+stride+1);
+        // Traverse narrow strips within a draw so the GPU can reuse
+        // transformed vertices from the preceding row.
+        const end=Math.min(col+span,right-pad);
+        for(let strip=col;strip<end;strip+=8*step) {
+          for (let z=row; z<Math.min(row+span,bottom-pad); z+=step) {
+            for (let x=strip; x<Math.min(strip+8*step,end); x+=step) {
+              if (hole && x>=hole.left && x<hole.right && z>=hole.top && z<hole.bottom) continue;
+              const i = at(x,z);
+              triangle(i,i+stride,i+1);
+              triangle(i+1,i+stride,i+stride+1);
+            }
           }
         }
         if (used>first) ranges.push([first,used-first]);
