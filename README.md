@@ -10,6 +10,7 @@ From the repository root, use a current desktop browser with WebGL 2 and Decompr
 
 Open [Contact Light](http://localhost:8000/). The scene is frozen until **Start descent**. The click enables NASA radio and starts the 47-second approach at mission time 102:42:35. The **AUTO** countdown shows how long until you can steer. Press **Space** to take control immediately with the radio at the matching cue. The amber strip below the instruments gives flying tips. The crew faced a boulder field beyond West Crater. Fly over it and pick level ground. The view and instruments follow a reconstruction up to 102:43:22. At **P66 · You have control**, Eagle is 410 ft above the local surface, moving forward at 50 ft/s and descending at 10 ft/s. Release and press keys again at takeover.
 
+- Press **V** to switch between the default cockpit and the [chase camera](http://localhost:8000/?view=chase). Try this on the opening screen, during flight, or while paused. The camera follows from above and behind Eagle's right side. Watch the legs and exhaust tilt against the level horizon when you brake. The gauges still read in vehicle axes. The view persists through a retry. Reloading uses the URL setting.
 - W/S or ↑/↓ pitch, A/D or ←/→ roll. Release to hold. Tilt against motion to brake and level to coast. Q reduces descent and E increases it, each by 1 ft/s.
 - Space skips to P66, dismisses a safe landing sequence or retries from results. R restarts immediately at P66 in manual play. Esc pauses or resumes the cockpit, effects and radio. Losing focus or hiding the tab pauses the game. Resume explicitly.
 - Clearance reads feet directly below the simulation point. Vertical is actual speed and Command is selected speed in ft/s. The left dot shows motion relative to the centre, forward up, right to the right. Scale expands near zero. Read the two components underneath. The right ball shows tilt against a fixed amber index. FWD/AFT is pitch, L/R roll. The window ticks show body-relative look angles.
@@ -64,14 +65,16 @@ Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, ori
 
 | Files | Raw | Gzip |
 |---|---:|---:|
-| Initial cockpit | 6,074,387 | 4,406,487 |
+| Initial cockpit | 6,086,688 | 4,411,127 |
 | Radio alone, fetched on activation | 1,410,682 | 1,388,906 |
-| Through flight including radio | 7,485,069 | 5,795,393 |
+| Through flight including radio | 7,497,370 | 5,800,033 |
 | Result HIB alone | 2,442,267 | 2,443,030 |
-| Through results | 9,927,336 | 8,238,423 |
-| Entire public/ including inspection and license | 9,934,208 | 8,241,692 |
+| Through results | 9,939,637 | 8,243,063 |
+| Entire public/ including inspection and license | 9,946,509 | 8,246,332 |
 
 ## Landing replay
+
+[Compare the views on the same safe flight](http://localhost:8000/?replay=landing&view=chase). Pause with Esc, then press V as often as you like. Try it near 400, 100 and 20 ft. On the [replay with radio](http://localhost:8000/?replay=integrated&view=chase), switching cameras leaves playback running at the same mission time.
 
 [Start the integrated replay](http://localhost:8000/?replay=integrated) with a click. This runs the approach, the safe inputs below and the full radio sequence. [Try C at full resolution](http://localhost:8000/?replay=integrated&cab=split&scale=1). Space during approach keeps the scripted inputs. R restarts the replay from its beginning. Space from results starts a manual attempt with radio.
 
@@ -104,6 +107,20 @@ The original 138 s benchmark remains independent of gear assessment. With the ne
 The integrated replay uses negative approach ticks from −2820 and a separate approach timing row. Manual tick zero is always P66. Events are [tick, key code, pressed] before integration. Checkpoints every 30 s plus final include east/up/south position, velocity, radians, total DPS kg and thrust N. At tick 8280 expect (13.037939, −0.241576, 36.974657) m, (−0.677586, −0.304800, −0.615557) m/s and 353.030836 kg. Compare the same tick across runs. Node requires exact equality within one runtime at 30/60/144 Hz and irregular intervals, plus 0.000001 m or kg tolerance against rounded checkpoints. This precision is for regression only.
 
 Each row reports FPS, interval count, slow count and percentage, mean/max and nearest-rank p50/p95/p99 in ms, mean draw calls and submitted triangles. FPS uses animation-frame intervals excluding load and pauses, grouped by the simulation time at interval start. Slow means over 33⅓ ms. Worst means highest mean interval. A stalled last frame can overshoot 138 s in wall time. Report browser, GPU, canvas size and phase table for two runs.
+
+### Chase camera performance check
+
+Feedback 048, Linux headless Chrome 159 on battery, ANGLE Mesa Intel Iris Xe ADL GT2, OpenGL 4.6, classic 1920 × 1080 with the default 1440 × 665 drawing buffer and antialiasing. The integrated chase run with radio measured 42.78 FPS over the full approach (287 slow intervals of 2,010, worst 83.4 ms) and 57.99 over the first 12.9 s of P66 (11 of 748, worst 33.4 ms). The timing connection dropped during approach. The game paused and resumed, then the browser exited during P66. No full-flight FPS figure for this build.
+
+For a separate check, restart the silent landing replay and advance to 0, 67 and 118 s of manual flight. Sample the next 3.6 s at browser frame cadence, cockpit first and chase second for each pair. The table includes stalls immediately after seeking. The first cockpit window had a roughly 800 ms stall. These brief samples cannot establish sustained speed. After the last sample, advancing to 139.1 s in chase produced tick 8346 and 348.702609 kg.
+
+| Start | Cockpit FPS | Chase FPS | Chase slow / intervals | Chase worst ms |
+|---|---:|---:|---:|---:|
+| Takeover | 36.61 | 57.51 | 2 / 208 | 100.0 |
+| 67 s | 59.17 | 59.73 | 0 / 216 | 33.3 |
+| 118 s | 57.79 | 58.62 | 1 / 212 | 99.9 |
+
+Check sustained performance and view-switch latency on a visible desktop. The 60 FPS target remains open, especially on approach. The earlier cockpit measurements below used a different session.
 
 ### Pre-Day 7 performance check
 
