@@ -81,3 +81,20 @@ export function landerShadow(renderer,uniforms) {
     renderer.setRenderTarget(null);
   };
 }
+
+// The ground and dust share the same projected silhouette.
+export const shadowShader=`
+  uniform mat4 lightMatrix;
+  uniform vec3 shadowOrigin;
+  uniform sampler2D landerMap;
+  float blocked(vec3 position) {
+    vec3 light=(lightMatrix*vec4(position-shadowOrigin,1.)).xyz*.5+.5;
+    if(any(greaterThan(abs(light.xy-.5),vec2(.5)))) return 0.;
+    // Red stores coverage, green stores coverage-weighted nearest depth.
+    // Widen the filter with separation along the sun ray.
+    float separation=max(0.,(light.z-.5)*24.);
+    float lod=clamp(log2(1.+.15*separation),0.,7.);
+    vec2 sampleRG=textureLod(landerMap,light.xy,lod).rg;
+    return light.z*sampleRG.r>sampleRG.g ? sampleRG.r : 0.;
+  }
+`;

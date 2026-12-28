@@ -21,7 +21,7 @@ CMD compares actual with requested vertical speed. MATCH is within 0.5 ft/s. FAS
 
 The recording is NASA air-to-ground via DVIDS 32156, left channel. Calls describe Apollo 11, including its 60 and 30 second warnings. **Fly the instruments** when the calls disagree. The radio runs at original speed. Skip and retry use clip second 47. If the device or recording is unavailable a message appears and flight runs silently.
 
-Dust begins faintly below 100 ft. Thrust drives shallow radial streaks across the terrain, increasingly obscuring stones and the lander shadow in the last few metres. Use the gauges for drift and descent. First pad contact lights the blue lens, ends control and cuts the engine automatically. It can also happen on a crash. The final readings freeze at impact. Separate probe timing and mechanical settling remain open.
+Dust begins faintly below 100 ft. Thrust drives shallow radial sheets across the terrain. Fine surface detail fades as you descend. The lander shadow can remain visible through the dust. Use the gauges for drift and descent. First pad contact lights the blue lens, ends control and cuts the engine automatically. It can also happen on a crash. The final readings freeze at impact. Separate probe timing and mechanical settling remain open.
 
 Only **SAFE LANDING** unlocks the historical contact and report. On early success the game looks for a quiet break to advance to clip second 183. On late flight the recording stops there until success. A safe landing leaves the cockpit visible while dust clears and the exchange plays through 210.8 s, about 28 seconds including the pause before the report. Space shows results immediately. A silent run holds the view for four seconds. Damage, crashes, exhaustion and boundary exit silence the radio and go straight to results.
 
@@ -60,16 +60,16 @@ Use [Approach](http://localhost:8000/#approach), [West Crater](http://localhost:
 
 Inspection has an independent audio player. The buttons play from approach, estimated P66, just before contact and just before the report. The terrain stays still. Recorded calls describe Apollo 11. The preview needs only public/ and makes no external requests. No video ships today. Desktop players will never fetch the planned mobile-only video.
 
-Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, orientation and camera coverage. GitHub Actions tests main and publishes only public/ to Pages. Day 6 totals in bytes using Python gzip.compress at level 9 on each file, mtime=0. Estimates exclude network headers.
+Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, orientation and camera coverage. GitHub Actions tests main and publishes only public/ to Pages. Pre-Day 7 totals in bytes using Python gzip.compress at level 9 on each file, mtime=0. Estimates exclude network headers.
 
 | Files | Raw | Gzip |
 |---|---:|---:|
-| Initial cockpit | 6,072,014 | 4,405,598 |
+| Initial cockpit | 6,074,387 | 4,406,487 |
 | Radio alone, fetched on activation | 1,410,682 | 1,388,906 |
-| Through flight including radio | 7,482,696 | 5,794,504 |
+| Through flight including radio | 7,485,069 | 5,795,393 |
 | Result HIB alone | 2,442,267 | 2,443,030 |
-| Through results | 9,924,963 | 8,237,534 |
-| Entire public/ including inspection and license | 9,931,835 | 8,240,803 |
+| Through results | 9,927,336 | 8,238,423 |
+| Entire public/ including inspection and license | 9,934,208 | 8,241,692 |
 
 ## Landing replay
 
@@ -104,6 +104,20 @@ The original 138 s benchmark remains independent of gear assessment. With the ne
 The integrated replay uses negative approach ticks from −2820 and a separate approach timing row. Manual tick zero is always P66. Events are [tick, key code, pressed] before integration. Checkpoints every 30 s plus final include east/up/south position, velocity, radians, total DPS kg and thrust N. At tick 8280 expect (13.037939, −0.241576, 36.974657) m, (−0.677586, −0.304800, −0.615557) m/s and 353.030836 kg. Compare the same tick across runs. Node requires exact equality within one runtime at 30/60/144 Hz and irregular intervals, plus 0.000001 m or kg tolerance against rounded checkpoints. This precision is for regression only.
 
 Each row reports FPS, interval count, slow count and percentage, mean/max and nearest-rank p50/p95/p99 in ms, mean draw calls and submitted triangles. FPS uses animation-frame intervals excluding load and pauses, grouped by the simulation time at interval start. Slow means over 33⅓ ms. Worst means highest mean interval. A stalled last frame can overshoot 138 s in wall time. Report browser, GPU, canvas size and phase table for two runs.
+
+### Pre-Day 7 performance check
+
+Integrated replay through contact on Linux headless Chrome 159, ANGLE Mesa Intel Iris Xe ADL GT2, OpenGL 4.6, antialiasing on, classic 1920 × 1080 with a 1440 × 665 terrain canvas. The timing connection dropped during approach and again about 14 s into P66. Focus loss paused the game both times. The same run resumed with the viewport restored. Only active intervals count. The radio clock stayed enabled. Check uninterrupted performance on a visible desktop.
+
+| Phase | FPS | Slow / intervals | p50 / p95 / p99 ms | Mean calls | Mean triangles |
+|---|---:|---:|---:|---:|---:|
+| Approach | 56.81 | 56 / 2,668 | 16.7 / 33.3 / 33.4 | 132.8 | 2,168,773 |
+| P66 0–30 s | 59.70 | 3 / 1,791 | 16.7 / 16.8 / 16.8 | 110.7 | 1,805,967 |
+| 30–90 s | 59.84 | 4 / 3,590 | 16.7 / 16.8 / 16.8 | 98.9 | 1,451,979 |
+| 90 s to contact | 59.62 | 10 / 2,927 | 16.7 / 16.8 / 16.8 | 96.4 | 1,364,755 |
+| Total | 58.99 | 73 / 10,976 | 16.7 / 16.8 / 33.3 | 108.4 | 1,660,716 |
+
+Worst interval 33.5 ms during approach. Manual phases stayed near the 60 FPS target on average. Timing varied across sessions. An earlier run after terrain optimization and before the final dust revision averaged 55.86 FPS with a 44.32 FPS approach. Neither run establishes a sustained minimum or isolates the effect of an individual shader change.
 
 ### Day 6 measured workload
 

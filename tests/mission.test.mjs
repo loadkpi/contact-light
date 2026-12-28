@@ -6,7 +6,7 @@ import {ft,hz,minimum,maximum,exhaust,seconds,reserve,trapped,takeover,
   mass,axis,gravity,run,landingReplay} from '../public/flight.js';
 import {instruments} from '../public/cockpit.js';
 import {radio,hold,end} from '../public/radio.js';
-import {plume,onset,decay} from '../public/dust.js';
+import {plume,onset,decay,sheetOpacity} from '../public/dust.js';
 
 const near=(a,b,tol=1e-8)=>assert.ok(Math.abs(a-b)<tol,a+' vs '+b);
 test('registered approach crosses the east join, burns continuously and ends at exact takeover',()=>{
@@ -153,6 +153,18 @@ test('historical countdown and live operating reserve are independent',()=>{
   const before=f.state.prop;
   f.advance(129500);
   assert.ok(f.state.prop<before && f.state.prop>trapped);
+});
+
+test('dust veil progressively hides local detail and clears after cutoff',()=>{
+  const ground=()=>0;
+  const s={...takeover(ground),thrust:12800};
+  const opacity=(feet,t=0)=>sheetOpacity(plume({...s,y:feet*ft},ground,t)?.density??0);
+  assert.equal(opacity(100),0);
+  assert.ok(opacity(50)>.3 && opacity(50)<.6);
+  assert.ok(opacity(20)>.85 && opacity(20)<opacity(10));
+  assert.ok(opacity(5)>.99 && opacity(5)<=1);
+  assert.ok(opacity(5,decay/2)<opacity(5));
+  assert.equal(opacity(5,decay),0);
 });
 
 test('dust follows local clearance, movement and thrust, fades after cutoff without changing physics',()=>{

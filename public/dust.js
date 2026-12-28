@@ -11,12 +11,17 @@ export function plume(s,ground,after=0) {
     x:s.x,z:s.z,vx:s.vx,vz:s.vz};
 }
 
+// Display response only. Let fine detail fade before the final few feet.
+export function sheetOpacity(density) {
+  return 1-(1-density)**6;
+}
+
 // Surface-space approximation of a thin sheet. The same modulation covers
 // the soil and small chips. Tall hazards protrude above the sheet.
 export const sheetShader=`
   uniform vec4 jet;
   uniform vec2 dust;
-  vec3 sheet(vec3 base,vec3 p) {
+  vec3 sheet(vec3 base,vec3 p,float shade) {
     if(dust.x<=0.) return base;
     vec2 d=p.xz-jet.xy;
     float r=length(d);
@@ -28,10 +33,11 @@ export const sheetShader=`
     float t=dust.y;
     // Repeat across the angle seam. Angular frequencies are integral.
     float broad=textureLod(grain,vec2(theta,(r-16.*t)/300.)+vec2(.13,t*.004),3.).r;
-    float streak=textureLod(grain,vec2(theta,(r-23.*t)/1400.),0.).r;
+    float streak=textureLod(grain,vec2(theta,(r-23.*t)/1400.),2.).r;
     float fine=textureLod(grain,vec2(2.*theta+.003*broad,(r-31.*t)/640.),0.).r;
-    float flow=clamp(.49+3.6*(broad-.5)+1.4*(streak-.5)+.78*(fine-.5),0.,1.);
-    float spread=(1.-smoothstep(15.,68.,r))*smoothstep(.35,2.4,r);
-    float alpha=spread*dust.x*(.72+.27*flow);
-    return mix(base,vec3(1.,.981,.952)*(.45+.18*flow),alpha);
+    float flow=clamp(.49+6.*(broad-.5)+2.4*(streak-.5)+.23*(fine-.5),0.,1.);
+    float spread=(1.-smoothstep(30.,68.,r))*smoothstep(.35,2.4,r);
+    float alpha=spread*dust.x*(.925+.075*flow);
+    float light=(.49+.14*flow)*(1.-.56*shade);
+    return mix(base,vec3(1.,.988,.97)*light,alpha);
   }`;

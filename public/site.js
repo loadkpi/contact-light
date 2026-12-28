@@ -1,5 +1,5 @@
-import {sheetShader} from './dust.js';
-import {landerShadow} from './shadow.js';
+import {sheetOpacity,sheetShader} from './dust.js';
+import {landerShadow,shadowShader} from './shadow.js';
 import {scatter} from './surface.js';
 import * as THREE from './vendor/three/r180/three.module.js';
 
@@ -192,19 +192,7 @@ export const fragmentShader = `
     ${sheetShader}
   #endif
   #ifdef LANDER_SHADOW
-    uniform mat4 lightMatrix;
-    uniform vec3 shadowOrigin;
-    uniform sampler2D landerMap;
-    float blocked(vec3 position) {
-      vec3 light=(lightMatrix*vec4(position-shadowOrigin,1.)).xyz*.5+.5;
-      if(any(greaterThan(abs(light.xy-.5),vec2(.5)))) return 0.;
-      // Red stores coverage, green stores coverage-weighted nearest depth.
-      // Widen the filter with separation along the sun ray.
-      float separation=max(0.,(light.z-.5)*24.);
-      float lod=clamp(log2(1.+.23*separation),0.,7.);
-      vec2 sampleRG=textureLod(landerMap,light.xy,lod).rg;
-      return light.z*sampleRG.r>sampleRG.g ? sampleRG.r : 0.;
-    }
+    ${shadowShader}
   #endif
   uniform vec3 sun;
   varying vec3 p, n;
@@ -244,8 +232,10 @@ export const fragmentShader = `
       field.y-=field.x*sun.z/sun.x;
       daylight*=1.-.84*texture2D(fieldShade,field/160.).r;
     #endif
+    float shade=0.;
     #ifdef LANDER_SHADOW
-      daylight*=1.-blocked(p);
+      shade=blocked(p);
+      daylight*=1.-shade;
     #endif
     albedo=mix(albedo,base,.44*filtered.y);
     float value=(.48+.85*(albedo-base)+grit)*(.42+1.22*daylight);
@@ -253,7 +243,9 @@ export const fragmentShader = `
     value=min(value,.62)+.26*(1.-exp(-max(0.,value-.62)/.26));
     vec3 colour=vec3(1.,.981,.952)*value;
     #ifdef LOCAL_SCATTER
-      colour=sheet(colour,p);
+      // Keep local relief legible in the cockpit before the sheet veils it.
+      colour=1.16*colour-.075;
+      colour=sheet(colour,p,shade);
     #endif
     gl_FragColor=vec4(colour,1.);
   }`;
@@ -345,7 +337,7 @@ export async function renderSite(canvas,cockpit=false) {
       uniforms.dust={value:new THREE.Vector2()};
       const decorate=scenery(scene,ground,uniforms);
       ground.decorate=(s,flow)=>{
-        uniforms.dust.value.set(flow?.density??0,flow?.time??0);
+        uniforms.dust.value.set(sheetOpacity(flow?.density??0),flow?.time??0);
         if(flow) uniforms.jet.value.set(flow.x,flow.z,flow.vx,flow.vz);
         decorate(s);
       };
