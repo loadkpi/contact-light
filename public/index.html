@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contact Light • Apollo 11</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./cabin.css?v=d3bf82fa62">
+<link rel="stylesheet" href="./cabin.css?v=6b5b95b770">
 <script>
 addEventListener('hashchange',()=>{ if(location.hash) location.replace('./inspect.html'+location.hash); });
 if (location.hash || new URLSearchParams(location.search).has('flight'))
@@ -22,6 +22,32 @@ document.body.classList.toggle('original',new URLSearchParams(location.search).g
 </script>
   <canvas aria-label="View west from Eagle"></canvas>
   <div id="frame"></div>
+  <div id="beacon" hidden aria-hidden="true">
+    <svg viewBox="-40 -68 80 80" class="beam">
+      <defs>
+        <linearGradient id="shaft" x2="0" y2="1">
+          <stop stop-color="#50faff" stop-opacity="0"/>
+          <stop offset="1" stop-color="#50faff" stop-opacity=".68"/>
+        </linearGradient>
+      </defs>
+      <path d="M-1 0L-8 -55H8L1 0Z" fill="url(#shaft)"/>
+      <ellipse rx="19" ry="6" fill="#26e9ed33"/>
+      <path d="M0 -46V0 M0 -62L7 -55L0 -48L-7 -55Z"/>
+      <circle r="2" fill="currentColor"/>
+    </svg>
+    <svg viewBox="-20 -20 40 40" class="edge">
+      <circle r="18" fill="#071414bd" stroke="none"/>
+      <path d="M-8 -8L0 0L-8 8M2 -8L10 0L2 8"/>
+    </svg>
+  </div>
+  <div id="siteNav" hidden>
+    <svg viewBox="-24 -24 48 48" aria-hidden="true">
+      <circle r="21" stroke="#478787" fill="none"/>
+      <path d="M0 -24v6M0 24v-6M-24 0h6M24 0h-6" stroke="currentColor" stroke-width="2"/>
+      <path id="siteNeedle" d="M0 -16L9 12L0 7L-9 12Z" fill="currentColor"/>
+    </svg>
+    <div><b>Armstrong</b> <kbd>M</kbd><output id="siteRange"></output></div>
+  </div>
   <aside class="dial left">
     <h2>Horizontal velocity <small>ft/s</small></h2>
     <svg viewBox="-100 -100 200 200" id="velocity">
@@ -91,7 +117,7 @@ document.body.classList.toggle('original',new URLSearchParams(location.search).g
       <dt>A D　← →</dt><dd>Roll left / right</dd>
       <dt>Q E</dt><dd>Less / more descent · 1 ft/s</dd>
       <dt>Space</dt><dd>Skip approach / report · Retry</dd>
-      <dt>V</dt><dd>Cockpit / chase camera</dd>
+      <dt>V　 M</dt><dd>Camera　 Landing marker</dd>
       <dt>Esc　 R</dt><dd>Pause / resume　 Restart</dd>
     </dl>
     <p>Tilt to accelerate. Release to hold that angle. To brake forward drift, tilt AFT with S. Start levelling with W <b>before</b> FWD reaches zero. Level flight preserves drift.</p>
@@ -103,7 +129,7 @@ document.body.classList.toggle('original',new URLSearchParams(location.search).g
   <div id="warning" role="alert"></div>
 </main>
 <script type="module">
-import {renderSite} from './site.js?v=3575d1d0e3';
+import {renderSite} from './site.js?v=9bfc410706';
 const params=new URLSearchParams(location.search);
 if (!location.hash && !params.has('flight')) {
   const compare=document.querySelector('#compare');

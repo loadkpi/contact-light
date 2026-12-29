@@ -171,7 +171,7 @@ export function panel(doc=document) {
     if(s.countdown && el('countdown').textContent!==s.countdown)
       el('countdown').textContent=s.countdown;
     const reminder=s.message??(s.edge?'APPROACHING '+s.edge+' LIMIT　 BRAKE AGAINST DRIFT':
-      'W S Pitch　 A D Roll　 Release holds tilt　 Brake against drift · Level before zero　 Q E Less / more down　 V View　 Esc Pause　 R Retry');
+      'W S Pitch　 A D Roll　 Release holds tilt　 Brake against drift · Level before zero　 Q E Less / more down　 V View　 M Marker　 Esc Pause　 R Retry');
     if(el('keys').textContent!==reminder) {
       el('keys').textContent=reminder;
       el('keys').setAttribute('data-alert',!!s.edge || !!s.message);

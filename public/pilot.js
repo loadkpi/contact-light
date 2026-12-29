@@ -1,15 +1,16 @@
 import {PerspectiveCamera} from './vendor/three/r180/three.module.js';
 import {run,replay,landingReplay,endTick,hz,ft,deg,seconds,reserve,trapped} from './flight.js';
 
+import {marker} from './marker.js?v=a472b0bdf8';
 import {report} from './report.js';
 import {assess} from './touchdown.js';
 import {timings} from "./timing.js";
 
-import {panel,pose,instruments,fov,baffle,windowCull,classicTaper,darkTaper} from './cockpit.js?v=c122790668';
+import {panel,pose,instruments,fov,baffle,windowCull,classicTaper,darkTaper} from './cockpit.js?v=825454aa7a';
 
 import {approach,duration,guidanceText} from './approach.js';
 import {plume,decay} from './dust.js';
-import {surround} from './surround.js?v=f243ef89d4';
+import {surround} from './surround.js?v=18691a5535';
 import {chasePose,chaseFov,exterior} from './chase.js';
 
 export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false,radio=null,shadow=null,withApproach=false,view={}) {
@@ -22,6 +23,8 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
   }
   if(cockpit) setView();
   const update=cockpit && panel();
+  const guide=cockpit && marker(ground);
+  let showMarker=view.marker!==false;
   const cull=cockpit && windowCull(camera,scene);
   const fit=cockpit && baffle(camera,scene);
   let lastTaper,surroundView;
@@ -109,11 +112,14 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     flight.events.push([tick,key,pressed]);
   }
   function key(e) {
-    if(cockpit && e.code==='KeyV' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if(cockpit && (e.code==='KeyV'||e.code==='KeyM') && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
       if(e.type==='keydown' && !e.repeat) {
-        chase=!chase;
-        setView();
+        if(e.code==='KeyM') showMarker=!showMarker;
+        else {
+          chase=!chase;
+          setView();
+        }
         draw();
       }
       return;
@@ -264,6 +270,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     }
     renderer.render(scene,camera);
     if(cockpit) {
+      guide(showMarker,s,camera,w,h,chase,cabin?.contains('dark'));
       const reading=instruments(s,surface);
       if(s.tick<0) {
         reading.edge='';
@@ -277,7 +284,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
         reading.message='Pad contact · Engine off · Controls locked　 Space · See results';
       } else if(!reading.edge && s.tick<5*hz) {
         reading.message=(automatic?'P66 · Replay':'P66 · You have control')+
-          '　 W S Pitch　 A D Roll　 Q E Less / more down　 V View　 Esc Pause';
+          '　 W S Pitch　 A D Roll　 Q E Less / more down　 V View　 M Marker　 Esc Pause';
       }
       return update(reading);
     }

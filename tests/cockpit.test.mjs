@@ -6,6 +6,7 @@ import {takeover,deg,ft,seconds,trapped,reserve} from '../public/flight.js';
 import {timings} from '../public/timing.js';
 import {fly} from '../public/pilot.js';
 import {chasePose,chaseFov,exterior} from '../public/chase.js';
+import {bearing,projectSite} from '../public/marker.js';
 import {axis} from '../public/flight.js';
 import {points,radius} from '../public/touchdown.js';
 
@@ -88,6 +89,71 @@ export function harness(t,ground,automatic=false,scale=.75,approach=false,transp
     assert.ok(blocked);
   }};
 }
+
+test('Armstrong range is horizontal and bearing is relative to the westbound heading',()=>{
+  for(const [x,z,text] of [[0,0,'0 FT · ON SITE'],[3,4,'5 FT · 53° RIGHT'],
+    [-3,-4,'5 FT · 127° LEFT'],[10,0,'10 FT · AHEAD'],[-10,0,'10 FT · AFT'],
+    [0,-5,'5 FT · 90° LEFT'],[0,5,'5 FT · 90° RIGHT']]) {
+    assert.equal(bearing({x:x*ft,y:400*ft,z:z*ft}).text,text);
+  }
+});
+
+test('marker base follows the ground projection in both cameras and points out of frame without mirroring',()=>{
+  const s={x:100,y:35,z:9,pitch:-4*deg,roll:2*deg};
+  const point=new Vector3(0,-.8,0);
+  for(const chase of [false,true]) {
+    const camera=new PerspectiveCamera(chase?chaseFov:fov,2,.25,85000);
+    if(chase) chasePose(camera,s);
+    else pose(camera,s);
+    camera.updateMatrixWorld();
+    const ndc=point.clone().project(camera);
+    const {edge,u,v}=projectSite(camera,point,chase,false);
+    assert.equal(edge,false);
+    assert.ok(Math.abs(u-(1+ndc.x)/2)<1e-10 && Math.abs(v-(1-ndc.y)/2)<1e-10);
+    for(const z of [-1,1]) {
+      const right=camera.localToWorld(new Vector3(10,0,z));
+      const target=projectSite(camera,right,chase,false);
+      assert.equal(target.edge,true);
+      assert.ok(target.u>.5 && target.u<1 && Math.abs(target.angle)<1e-8);
+      if(!chase) assert.ok(projectSite(camera,right,false,true).u>target.u);
+    }
+  }
+});
+
+test('M toggles the marker independently of flight inputs, view, pauses and radio, including retries',t=>{
+  const {nodes,audio,key,render}=harness(t,()=>0,false,.75,true);
+  const check=hidden=>assert.deepEqual([nodes.beacon.hidden,nodes.siteNav.hidden],[hidden,hidden]);
+  function toggle(ms) {
+    const f=window.flight,hidden=nodes.beacon.hidden;
+    const before=structuredClone([f.state,f.events,audio,f.view,f.phase,f.paused]);
+    key('KeyM',ms);
+    key('KeyM',ms,true);
+    key('KeyM',ms,false,'keyup');
+    check(!hidden);
+    assert.deepEqual([f.state,f.events,audio,f.view,f.phase,f.paused],before);
+  }
+  check(false);
+  toggle(0);
+  nodes.button.onclick();
+  render(1);
+  render(3000);
+  check(true);
+  toggle(3001);
+  key('Escape',3002);
+  key('KeyV',3003);
+  check(false);
+  toggle(3004);
+  key('Escape',3005);
+  key('Space',3006);
+  render(3010);
+  key('KeyS',3011);
+  toggle(3012);
+  render(3020);
+  toggle(3021);
+  key('KeyR',3022);
+  render(3023);
+  check(true);
+});
 
 test('A to D comparison widens the depth mask without moving the eye or advancing flight',t=>{
   const {handlers,canvas,scene,key,audio}=harness(t,()=>0);
@@ -275,7 +341,10 @@ test('cockpit renders identical replay checkpoints at either resolution',t=>{
     const {render,audio,key}=harness(t,ground,true,scale);
     for(const ms of [0,100,9000,30000,112000,138000]) {
       render(ms);
-      if(scale===1) key('KeyV',ms);
+      if(scale===1) {
+        key('KeyV',ms);
+        key('KeyM',ms);
+      }
     }
     assert.deepEqual(window.flight.checkpoints,baseline.checkpoints);
     assert.equal(window.flight.stats.size,scale===1?'1366×630':'1025×473');

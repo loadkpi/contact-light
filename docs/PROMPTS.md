@@ -1856,3 +1856,17 @@ Finished?
 ````text
 Which of the views is the most historical and realistic?
 ````
+
+## 058 · Received 2026-12-29T16:51:20+02:00
+
+````text
+Add an optional marker for Armstrong's landing point during flight.
+Right now I only see it on the result map at the end, so I don't know where to fly.
+
+1. Toggle with M at any time. On by default. Add ?marker=0.
+2. A thin light beam or a ring on the ground at Eagle's real position,
+visible in cockpit and chase views, also through the dust.
+3. Show distance and direction to it next to the instruments.
+4. Keep physics, replays, collisions and radio sync unchanged.
+5. Show me the marker from 400 ft, 100 ft and 20 ft in both views.
+````
