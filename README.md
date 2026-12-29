@@ -12,7 +12,7 @@ Open [Contact Light](http://localhost:8000/). The scene is frozen until **Start 
 
 - Press **V** to switch between the default cockpit and the [chase camera](http://localhost:8000/?view=chase). Try this on the opening screen, during flight, or while paused. The camera follows from above and behind Eagle's right side. Watch the legs and body tilt against the level horizon when you brake. Exhaust is barely visible at the nozzle. The same gauges read in vehicle axes in a strip below the terrain, with the contact lamp at upper right. The view persists through a retry. Reloading uses the URL setting.
 - In chase view, **hold the right mouse button and drag over the 3D scene** to look around Eagle. Drag up to raise the camera. Release during flight to ease back to the usual view. With Esc paused, you can turn a full circle and keep the angle until you resume. Steering and the bearing gauge stay relative to Eagle. The browser menu remains available outside the chase scene.
-- To find **Earth**, pause in [chase view](http://localhost:8000/?view=chase&replay=landing). From the usual angle, right-drag from near the top almost to the bottom, moving a little right. This tilts the view up toward the west. For the **Sun**, start from the usual angle and right-drag left just over half the scene width and down about a tenth of its height. Switch views twice with V to reset. Both discs use landing-time directions and angular sizes. Earth's clouds and coastlines are illustrative.
+- Find the sky in [chase view](http://localhost:8000/?view=chase&replay=landing) during flight or while paused. From the usual angle, right-drag straight down a quarter of the screen height for **Earth**. Look just right of centre. For the **Sun**, start from the usual angle and right-drag left a third of the screen width and down a tenth of its height. Switch views twice with V to reset. Both discs use landing-time directions and angular sizes. Earth's clouds and coastlines are illustrative.
 - Press **M** at any time to toggle Armstrong's landing marker. It starts on and stays set through retries. [Start with the marker hidden](http://localhost:8000/?marker=0). The cyan ring stays visible through dust and marks the same spot as the white circle on the result map. When it leaves the view, follow the edge arrow. The instrument readout shows horizontal distance in feet and direction from straight ahead (west). For example, 90° RIGHT means due north. This is a practice aid and has no effect on scoring.
 - W/S or ↑/↓ pitch, A/D or ←/→ roll. Release to hold. Tilt against motion to brake and level to coast. Q reduces descent and E increases it, each by 1 ft/s.
 - Space skips to P66, dismisses a safe landing sequence or retries from results. R restarts immediately at P66 in manual play. Esc pauses or resumes the cockpit, effects and radio. Losing focus or hiding the tab pauses the game. Resume explicitly.
@@ -70,12 +70,12 @@ Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, ori
 
 | Files | Raw | Gzip |
 |---|---:|---:|
-| Initial cockpit | 6,117,594 | 4,423,510 |
+| Initial cockpit | 6,118,071 | 4,423,749 |
 | Radio alone, fetched on activation | 1,410,682 | 1,388,906 |
-| Through flight including radio | 7,528,276 | 5,812,416 |
+| Through flight including radio | 7,528,753 | 5,812,655 |
 | Result HIB alone | 2,442,267 | 2,443,030 |
-| Through results | 9,970,543 | 8,255,446 |
-| Entire public/ including inspection and license | 9,977,428 | 8,258,730 |
+| Through results | 9,971,020 | 8,255,685 |
+| Entire public/ including inspection and license | 9,977,905 | 8,258,968 |
 
 The cockpit uses versioned URLs to avoid stale imports. For future incompatible changes, refresh the `?v=` values with the first ten hex digits of each target file’s SHA-256. Update `cockpit.js` in `surround.js` and `dust.js` in `rocks.js` first. Refresh `cockpit.js`, `surround.js`, `chase.js`, `dust.js` and `marker.js` in `pilot.js`, then `pilot.js`, `dust.js`, `sky.js` and `rocks.js` in `site.js`. Update `site.js` in both HTML pages. The stylesheet version is in `index.html`.
 
