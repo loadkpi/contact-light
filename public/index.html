@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contact Light • Apollo 11</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./cabin.css?v=c8b4df2922">
+<link rel="stylesheet" href="./cabin.css?v=d3bf82fa62">
 <script>
 addEventListener('hashchange',()=>{ if(location.hash) location.replace('./inspect.html'+location.hash); });
 if (location.hash || new URLSearchParams(location.search).has('flight'))
@@ -15,7 +15,7 @@ if (location.hash || new URLSearchParams(location.search).has('flight'))
 const requestedCabin=new URLSearchParams(location.search).get('cab');
 const cabin=['inboard','split','dark','3d'].includes(requestedCabin)?requestedCabin:'classic';
 function setCabin(name) {
-  document.querySelector('main').className=name==='3d'?'dark depth':name;
+  document.querySelector('main').className=name==='3d'?'classic depth':name;
 }
 setCabin(cabin);
 document.body.classList.toggle('original',new URLSearchParams(location.search).get('faces')==='original');
@@ -103,7 +103,7 @@ document.body.classList.toggle('original',new URLSearchParams(location.search).g
   <div id="warning" role="alert"></div>
 </main>
 <script type="module">
-import {renderSite} from './site.js?v=898a260998';
+import {renderSite} from './site.js?v=3575d1d0e3';
 const params=new URLSearchParams(location.search);
 if (!location.hash && !params.has('flight')) {
   const compare=document.querySelector('#compare');

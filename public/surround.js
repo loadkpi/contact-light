@@ -1,7 +1,7 @@
 import {deg,gravity,mass} from './flight.js';
-import {fov,sightY} from './cockpit.js?v=0c07c94d29';
-import {BufferGeometry,CanvasTexture,DoubleSide,Float32BufferAttribute,Group,Mesh,
-  MeshBasicMaterial,PlaneGeometry,SRGBColorSpace,ShaderMaterial,Vector3} from './vendor/three/r180/three.module.js';
+import {fov,sightY} from './cockpit.js?v=c122790668';
+import {BufferGeometry,DoubleSide,Float32BufferAttribute,Group,Mesh,
+  PlaneGeometry,Quaternion,ShaderMaterial,Vector3} from './vendor/three/r180/three.module.js';
 
 // Camera axes, metres. A bounded lean against tilt and thrust, evaluated
 // directly from flight state so jumps, pause and replay cadence agree.
@@ -17,154 +17,249 @@ export function eyeShift(s,out=new Vector3()) {
 }
 
 const span=2*Math.tan(fov*deg/2);
-const glass=.61;
+const glass=.68;
 
-// Normalized projected coordinates at the resting eye. Unproject each
-// cross-section at its own depth, then scale X by the current aspect.
-export function surroundGeometry() {
-  const vertices=[],finish=[],index=[];
-  function vertex(u,v,d,tone) {
-    vertices.push((u-.5)*d*span,(.5-v)*d*span,-d);
-    finish.push(tone);
-  }
-  function ring(d,inset) {
-    const corners=[],radius=.065;
-    const top=.012+inset,bottom=.992-inset;
-    for(const [side,y,sign] of [[-1,top,1],[-1,bottom,-1],[1,bottom,-1],[1,top,1]]) {
-      for(let j=0;j<=12;j++) {
-        const a=(side===-sign?j:12-j)*Math.PI/24;
-        const v=y+sign*radius*(1-Math.cos(a));
-        const u=.5+side*(.486-.07*v-inset*.5-radius*.5*(1-Math.sin(a)));
-        corners.push([u,v,d]);
-      }
+// A's four quadratic corners in its 1000-unit SVG coordinates. Walk
+// counterclockwise in camera space. The inward normal offsets each step
+// of the casting perpendicular to the jamb, including around the corners.
+function outline() {
+  const left=[];
+  function corner(ax,ay,bx,by,cx,cy) {
+    for(let i=0;i<=24;i++) {
+      const t=i/24,k=1-t;
+      const dx=k*(bx-ax)+t*(cx-bx),dy=k*(by-ay)+t*(cy-by);
+      const n=Math.hypot(dx,dy);
+      left.push([k*k*ax+2*k*t*bx+t*t*cx,k*k*ay+2*k*t*by+t*t*cy,dy/n,-dx/n]);
     }
-    return corners;
   }
-  // Duplicate rings at creases so only the radiused corners share normals.
-  function band(outer,inner,a,b=a,closed=true) {
-    const base=finish.length;
+  corner(70,45,25,45,56,116);
+  corner(427,921,445,960,472,960);
+  return left.concat(left.slice().reverse().map(([x,y,u,v])=>[1000-x,y,-u,v]));
+}
+
+// Coordinates are projected at the resting eye, with X scaled by the
+// viewport aspect on the mesh. Depth is in metres forward from the eye.
+function casting() {
+  const vertices=[],finish=[],index=[];
+  function vertex(x,y,d,tone,shine) {
+    vertices.push((x/1000-.5)*d*span,(.5-y/1000)*d*span,-d);
+    finish.push(tone,shine);
+  }
+  function band(outer,inner,a,b,shine) {
+    const base=vertices.length/3;
     for(let i=0;i<outer.length;i++) {
-      vertex(...outer[i],a);
-      vertex(...inner[i],b);
-      if(!closed && i===outer.length-1) break;
+      vertex(...outer[i],a,shine);
+      vertex(...inner[i],b,shine);
       const p=base+2*i,q=base+2*((i+1)%outer.length);
       index.push(p,q,p+1,p+1,q,q+1);
     }
   }
-  // Cabin skin, rolled lip, reveal, recess and glass seal.
-  let edge=ring(.495,-.35);
-  for(const [depth,inset,start,end] of [
-    [.495,-.005,.026,.057],[.49,0,.11,.17],[.49,.004,.12,.15],
-    [.491,.007,.32,.24],[.502,.011,.15,.13],[.57,.039,.36,.15],
-    [.581,.041,.05,.04],[.585,.045,.17,.13],[.585,.047,.24,.21],
-    [.594,.049,.13,.09],[.604,.054,.055,.04]
+  function cap(path,tone) {
+    const base=vertices.length/3;
+    for(const point of path) vertex(...point,tone,.1);
+    for(let i=1;i<path.length-1;i++) index.push(base,base+i,base+i+1);
+  }
+  function finishGeometry() {
+    const geo=new BufferGeometry();
+    geo.setAttribute('position',new Float32BufferAttribute(vertices,3));
+    geo.setAttribute('finish',new Float32BufferAttribute(finish,2));
+    geo.setIndex(index);
+    geo.computeVertexNormals();
+    return geo;
+  }
+  return {band,cap,finishGeometry};
+}
+
+export function surroundGeometry() {
+  const {band,cap,finishGeometry}=casting();
+  const profile=outline();
+  const ring=(d,inset)=>profile.map(([x,y,u,v])=>[x+inset*u,y+inset*v,d]);
+  // Ribbed skin, shadow gap, retaining flange, inner slopes and glass seal.
+  // Each pair of rings shares normals around corners but splits at creases.
+  let edge=ring(.548,-900);
+  for(const [d,inset,a,b,shine] of [
+    [.548,-51,.32,.21,-1],[.548,-46,.21,.045,0],
+    [.548,-43,.035,.025,0],[.502,-41,.16,.32,.25],
+    [.498,-38,.4,.61,.86],[.499,-36,.32,.38,.28],
+    [.5,-14,.38,.265,.36],[.5005,-12,.64,.59,1.1],
+    [.51,-10,.24,.14,.12],[.517,-8,.055,.04,0],
+    [.518,-6,.46,.62,.94],[.531,-3,.72,.56,.45],[.631,6,.56,.17,.18],
+    [.632,8,.50,.39,.85],[.641,10,.12,.068,.12],
+    [.665,14,.075,.035,0]
   ]) {
-    const next=ring(depth,inset);
-    band(edge,next,start,end);
+    const next=ring(d,inset);
+    band(edge,next,a,b,shine);
     edge=next;
   }
-  // The instrument coaming stands forward of the lower sill.
-  const rail=(v,d)=>[[-.15,v,d],[1.15,v,d]];
-  let last=rail(.947,.48);
-  for(const [v,d,a,b] of [[.956,.425,.29,.12],[.961,.424,.29,.24],
-    [.968,.421,.18,.11],[1.2,.421,.056,.018]]) {
-    const next=rail(v,d);
-    band(next,last,a,b,false);
-    last=next;
+
+  // Recessed seats and domed heads, evenly spaced along the flange.
+  const path=ring(.5,-25);
+  function rivet(x,y) {
+    const circle=(r,d)=>Array.from({length:16},(_,i)=>{
+      const a=i*Math.PI/8;
+      // Hold the axis fixed in cabin space as the dome rises.
+      const k=.499/d;
+      return [500+(x-500+r*Math.cos(a)/2.16)*k,500+(y-500-r*Math.sin(a))*k,d];
+    });
+    let edge=circle(9,.4988);
+    for(const [r,d,a,b,k] of [[6.5,.4987,.31,.05,0],[5.6,.4986,.05,.07,0],
+      [5,.498,.14,.27,.25],[4.4,.4972,.29,.45,.5],[3.3,.4966,.46,.56,1.6],[2,.4963,.56,.6,1.7]]) {
+      const next=circle(r,d);
+      band(edge,next,a,b,k);
+      edge=next;
+    }
+    cap(edge,.56);
   }
-  const geo=new BufferGeometry();
-  geo.setAttribute('position',new Float32BufferAttribute(vertices,3));
-  geo.setAttribute('tone',new Float32BufferAttribute(finish,1));
-  geo.setIndex(index);
-  geo.computeVertexNormals();
-  return geo;
+  const lengths=path.map(([x,y],i)=>{
+    const [u,v]=path[(i+1)%path.length];
+    return Math.hypot(2.16*(u-x),v-y);
+  });
+  const perimeter=lengths.reduce((sum,d)=>sum+d,0);
+  const spacing=perimeter/Math.round(perimeter/112);
+  let gap=spacing/2;
+  for(let i=0;i<path.length;i++) {
+    const [x,y]=path[i],[u,v]=path[(i+1)%path.length];
+    const length=lengths[i];
+    for(;gap<length;gap+=spacing) rivet(x+(u-x)*gap/length,y+(v-y)*gap/length);
+    gap-=length;
+  }
+  return finishGeometry();
+}
+
+// Bevels, stepped backing plates and front skins for A's two dial housings.
+// The faces remain at A's CSS coordinates, even as the window moves.
+export function housings() {
+  const {band,cap,finishGeometry}=casting();
+  for(const centre of [122,878]) {
+    function box(pad,d) {
+      const w=100+pad,top=468/.82-pad*2,bottom=808/.82+pad*2;
+      const rx=5+pad*.36,ry=rx*2;
+      const points=[];
+      for(let i=0;i<4;i++) {
+        const x=centre+(i===0||i===3?w-rx:rx-w),y=i<2?top+ry:bottom-ry;
+        for(let j=0;j<=6;j++) {
+          const a=(i+j/6)*Math.PI/2;
+          points.push([x+rx*Math.cos(a),y-ry*Math.sin(a),d]);
+        }
+      }
+      return points;
+    }
+    let edge=box(12,.487);
+    for(const [pad,d,a,b,k] of [[9,.485,.13,.035,0],[7,.466,.14,.23,.22],
+      [6,.465,.39,.45,.5],[4,.46,.15,.12,.16],[1,.434,.19,.33,.25],
+      [-1,.433,.53,.42,.45],[-3,.432,.27,.32,.12]]) {
+      const next=box(pad,d);
+      band(edge,next,a,b,k);
+      edge=next;
+    }
+    cap(edge,.32);
+  }
+  return finishGeometry();
 }
 
 function metal(sun) {
   return new ShaderMaterial({
     uniforms:{sun:{value:sun}},side:DoubleSide,
     vertexShader:`
-      attribute float tone;
+      attribute vec2 finish;
       uniform vec3 sun;
       varying vec3 normalEye,lightEye,eye;
-      varying float grey;
+      varying vec2 paint,p;
       void main(){
-        vec4 p=modelViewMatrix*vec4(position,1.);
+        vec4 mv=modelViewMatrix*vec4(position,1.);
         normalEye=normalMatrix*normal;
         lightEye=mat3(viewMatrix)*sun;
-        eye=-p.xyz;
-        grey=tone;
-        gl_Position=projectionMatrix*p;
+        eye=-mv.xyz;
+        p=position.xy;
+        paint=finish;
+        gl_Position=projectionMatrix*mv;
       }`,
     fragmentShader:`
       varying vec3 normalEye,lightEye,eye;
-      varying float grey;
+      varying vec2 paint,p;
       void main(){
         vec3 n=normalize(normalEye),l=normalize(lightEye),v=normalize(eye);
         float diffuse=max(0.,dot(n,l));
-        float highlight=pow(max(0.,dot(n,normalize(l+v))),32.);
-        vec3 colour=grey*(vec3(.22,.25,.28)+vec3(1.,.945,.84)*diffuse*(.72+.65*highlight));
+        float h=max(0.,dot(n,normalize(l+v)));
+        float highlight=.8*pow(h,40.)+.2*pow(h,8.);
+        float tone=paint.x;
+        if(paint.y<0.) {
+          float grooves=sin(510.*(p.x-.66*p.y));
+          tone*=.91-.17*length(p)+.20*p.y-.105*smoothstep(.86,1.,grooves);
+        }
+        vec3 fill=vec3(.34,.38,.42)*(.91+.24*n.y);
+        vec3 lit=vec3(1.,.959,.86)*(.68*diffuse+.10*max(0.,-n.y));
+        vec3 colour=tone*(fill+lit)+vec3(1.,.96,.89)*max(0.,paint.y)*highlight*.74;
+        float grain=fract(52.982*fract(dot(p,vec2(123.54,87.33))))-.5;
+        colour+=.022*grain;
         gl_FragColor=vec4(colour,1.);
       }`
   });
 }
 
-// Only the etched strip needs transparent fragments. Use D's angular ticks.
-function sight() {
-  const canvas=document.createElement('canvas');
-  canvas.width=416;
-  canvas.height=2000;
-  const ctx=canvas.getContext('2d');
-  ctx.scale(2.6,2);
-  ctx.translate(80,0);
-  ctx.font='bold 18px monospace';
-  ctx.textBaseline='middle';
-  ctx.beginPath();
-  ctx.moveTo(0,1000*sightY(-2));
-  ctx.lineTo(0,1000*sightY(61));
-  for(let a=0;a<=60;a+=2) {
-    const y=sightY(a)*1000,len=a%10?10:24;
-    ctx.moveTo(-len,y);
-    ctx.lineTo(len,y);
-    if(a===0||a===40) for(const side of [-1,1]) {
-      ctx.moveTo(side*54,y-6);
-      ctx.lineTo(side*54,y+6);
-      ctx.lineTo(side*76,y+6);
-      ctx.lineTo(side*76,y-6);
-    }
-  }
-  ctx.strokeStyle='#fff9df88';
-  ctx.lineWidth=4;
-  ctx.stroke();
-  ctx.strokeStyle=ctx.fillStyle='#16150f';
-  ctx.lineWidth=2.1;
-  ctx.stroke();
-  for(let a=0;a<=60;a+=10) {
-    const y=sightY(a)*1000;
-    ctx.strokeStyle='#fff9df99';
-    ctx.lineWidth=2;
-    ctx.strokeText(a,29,y);
-    ctx.fillText(a,29,y);
-  }
-  const map=new CanvasTexture(canvas);
-  map.colorSpace=SRGBColorSpace;
-  const plane=new Mesh(new PlaneGeometry(.208*glass*span,glass*span),
-    new MeshBasicMaterial({map,transparent:true,opacity:.9,depthWrite:false}));
-  plane.position.z=-glass;
-  return plane;
+// Keep the centre clear. A soft, off-axis reflection of the illuminated
+// inner surround falls on the periphery of the pane.
+function pane(sun) {
+  const material=new ShaderMaterial({
+    transparent:true,depthWrite:false,uniforms:{sun:{value:sun}},
+    vertexShader:`
+      uniform vec3 sun;
+      varying vec2 p,screen;
+      varying vec3 lightEye;
+      void main(){
+        p=uv-.5;
+        lightEye=mat3(viewMatrix)*sun;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        screen=.5*gl_Position.xy/gl_Position.w;
+      }`,
+    fragmentShader:`
+      varying vec2 p,screen;
+      varying vec3 lightEye;
+      void main(){
+        float edge=abs(p.x)-.461*p.y;
+        float side=smoothstep(.214,.249,edge)*smoothstep(.2245,.244,abs(screen.x)-.461*screen.y);
+        float top=smoothstep(.38,.435,screen.y);
+        float glint=exp(-55.*pow(abs(p.x-.15*p.y+.24+.12*lightEye.y),2.));
+        float weight=(.55+.45*lightEye.z)*(.085*side+.048*top+.14*max(side,top)*glint);
+        gl_FragColor=vec4(.92,.9,.82,weight);
+      }`
+  });
+  const mesh=new Mesh(new PlaneGeometry(glass*span,glass*span),material);
+  mesh.position.z=-glass;
+  return mesh;
+}
+
+// Project the original vector marks at CSS resolution on the moving
+// glass. The plane stays parallel to the camera, so this is exact.
+export function glassTransform(offset,aspect) {
+  const depth=glass-offset.z,k=glass/depth;
+  const x=500*(1-k)+1000*offset.x/(depth*span*aspect);
+  const y=500*(1-k)-1000*offset.y/(depth*span);
+  return `matrix(${k} 0 0 ${k} ${x} ${y})`;
 }
 
 export function surround(camera,sun) {
   const frame=new Group(),rim=new Mesh(surroundGeometry(),metal(sun));
+  const panels=new Mesh(housings(),rim.material);
+  const marks=document.getElementById('glassMarks'),etch=document.getElementById('etch');
+  const light=new Vector3(),rotation=new Quaternion();
+  const style=document.querySelector('main').style;
   frame.renderOrder=-2;
-  frame.add(rim,sight());
+  frame.add(rim,pane(sun),panels);
   camera.add(frame);
   return {
     frame,
     align(s,sway) {
-      rim.scale.x=camera.aspect;
+      frame.scale.x=camera.aspect;
       if(sway) moveEye(camera,s,frame);
       else frame.position.set(0,0,0);
+      marks.setAttribute('transform',glassTransform(frame.position,camera.aspect));
+      panels.position.copy(frame.position).negate();
+      panels.position.x/=camera.aspect;
+      etch.setAttribute('gradientTransform',`translate(0 ${1000*sightY(-s.pitch/deg)+9})`);
+      light.copy(sun).applyQuaternion(rotation.copy(camera.quaternion).invert());
+      style.setProperty('--light-x',light.x);
+      style.setProperty('--light-y',light.y);
     }
   };
 }

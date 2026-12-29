@@ -3,7 +3,7 @@ body {margin:0;background:#111416;color:#e3dfce;font: bold min(1.05vw,1.9vh) Ari
 main {position:relative;height:100vh;width:min(100vw,210vh);margin:auto;background:linear-gradient(110deg,#3b4042,#161a1c 70%)}
 canvas,#frame {position:absolute;width:100%;height:82%;display:block}
 canvas {background:black}
-canvas[data-view="chase"] + #frame,.depth #frame {display:none}
+canvas[data-view="chase"] + #frame,.depth .metal-frame {display:none}
 canvas[data-view="chase"] ~ #intro {
   left:auto;right:0;border-left:1px solid #99825c;border-right:none;box-shadow:-2vw 0 5vw #0007
 }
@@ -227,4 +227,43 @@ main.dark {
   #keys[data-alert="true"] {color:#ffca72}
   #lamp {background:#060809;border-radius:0 0 0 .6em;top:0;right:0;padding:1em}
   #lamp:not([data-on="true"]) i {background:#101a21;box-shadow:none;border:1px solid #36434a}
+}
+
+/* E projects A's single vector scale onto the glass at display resolution. */
+main:not(.depth) #glassMarks {transform:none}
+.depth #glassMarks {
+  opacity:1;stroke:url(#etch);stroke-width:1.55;filter:none!important
+}
+.depth #glassMarks text {
+  fill:url(#etch)!important;stroke:#eae5d491!important;stroke-width:1;
+  font-family:Arial,sans-serif;paint-order:stroke;stroke-linejoin:round
+}
+
+/* The flanges and faces of the dial mounts are in the WebGL scene.
+   Keep the markings and readouts on their original CSS pixel grid. */
+main.depth:has(canvas[data-view="cockpit"]) {
+  --glint:calc(50% + 45% * var(--light-x));
+  --cast:calc(3px + 6px * var(--light-y));
+  background:linear-gradient(#303437 81.7%,#81817a 82%,#141616 82.4%,#1d2022 96%,#0a0c0c 96%);
+  .dial {background:none;border-color:transparent;box-shadow:none}
+  .dial svg {
+    box-shadow:0 0 0 .28vh #090b0c,0 0 0 .46vh #959384,0 0 0 .75vh #242522,
+      0 0 0 1vh #080a0b,0 var(--cast) 0 1.12vh #62635e,0 .65vh 1vh 1.1vh #101214ab
+  }
+  #bank article,#lamp {
+    background:radial-gradient(ellipse at var(--glint) 100%,#535653,#373b3c 75%);
+    border-color:#090b0c;border-radius:.32em;
+    box-shadow:inset 0 0 0 2px #191b1d,inset 0 0 0 3px #686960,
+      inset 0 3px 4px 2px #15181a,inset 0 -3px 3px 1px #b1aa95,
+      0 0 0 .15em #090b0b,0 var(--cast) .28em #080a0b
+  }
+  #bank article output,.tape {
+    box-shadow:inset 0 .12em .25em black,0 -2px 1px #111,0 1px 1px #96968b,0 0 0 .11em #171a1a
+  }
+  .dial:before,.dial:after,article:before,article:after {
+    background:linear-gradient(45deg,transparent 41%,#151619 42% 57%,transparent 59%),
+      radial-gradient(circle at var(--glint) 62%,#d1cdbb,#666963 45%,#202322 69%);
+    box-shadow:0 0 0 2px #0e1010,0 1px 0 2px #92928b
+  }
+  .dial output {text-shadow:0 2px 2px #111}
 }

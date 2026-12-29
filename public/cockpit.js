@@ -127,6 +127,9 @@ export function panel(doc=document) {
   const strokes=['#080a0b','#55595a','#262a2c','#161819','#696964','#222426','#080a0a'];
   el('frame').innerHTML=`<svg viewBox="0 0 1000 1000" preserveAspectRatio="none">
     <defs>
+      <linearGradient id="etch" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-1" y2="1">
+        <stop stop-color="#dfdac9"/><stop offset="1" stop-color="#161714"/>
+      </linearGradient>
       <linearGradient id="metal" x2=".28" y2="1">
         <stop stop-color="#181a1b"/><stop offset=".5" stop-color="#454a4c"/><stop offset="1" stop-color="#202427"/>
       </linearGradient>
@@ -155,7 +158,7 @@ export function panel(doc=document) {
     </g>
     <path class="dark-frame" fill="#060809" fill-rule="evenodd"
       d="M0 0H1000V1002H0Z M38 14H962 Q992 14 988 60 L910 932 Q905 986 875 986 H125 Q95 986 90 932 L12 60 Q8 14 38 14Z"/>
-    <g stroke="#191913" stroke-width="1.25" fill="none" opacity=".83" style="filter:drop-shadow(0 1px 1px #fffa)">
+    <g id="glassMarks" stroke="#191913" stroke-width="1.25" fill="none" opacity=".83" style="filter:drop-shadow(0 1px 1px #fffa)">
       <path d="M500 ${1000*sightY(-2)}V${1000*sightY(61)}"/>${marks}
     </g></svg>`;
   return s=>{

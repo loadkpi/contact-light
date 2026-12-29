@@ -5,11 +5,11 @@ import {report} from './report.js';
 import {assess} from './touchdown.js';
 import {timings} from "./timing.js";
 
-import {panel,pose,instruments,fov,baffle,windowCull,classicTaper,darkTaper} from './cockpit.js?v=0c07c94d29';
+import {panel,pose,instruments,fov,baffle,windowCull,classicTaper,darkTaper} from './cockpit.js?v=c122790668';
 
 import {approach,duration,guidanceText} from './approach.js';
 import {plume,decay} from './dust.js';
-import {surround} from './surround.js?v=1e1f5a76bc';
+import {surround} from './surround.js?v=f243ef89d4';
 import {chasePose,chaseFov,exterior} from './chase.js';
 
 export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false,radio=null,shadow=null,withApproach=false,view={}) {

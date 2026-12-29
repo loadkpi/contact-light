@@ -111,7 +111,7 @@ test('A to D comparison widens the depth mask without moving the eye or advancin
   }
 });
 
-import {eyeShift,moveEye,surroundGeometry} from '../public/surround.js';
+import {eyeShift,moveEye,surroundGeometry,housings,glassTransform} from '../public/surround.js';
 
 test('lean responds to tilt and acceleration, keeps the window fixed to Eagle and freezes at cutoff',()=>{
   const camera=new PerspectiveCamera(fov,1920/886,.25,85000);
@@ -156,20 +156,54 @@ test('rim and panel clear shared sight lines at the limits of eye travel',()=>{
   }
 });
 
+test('classic triangular opening, raised flange and dial mounts stay clear of the common aperture',()=>{
+  const material=new MeshBasicMaterial({side:DoubleSide});
+  const rim=new Mesh(surroundGeometry(),material),panels=new Mesh(housings(),material);
+  const c=new PerspectiveCamera(fov,1920/886,.25,85000),ray=new Raycaster();
+  for(const mesh of [rim,panels]) {
+    mesh.scale.x=c.aspect;
+    mesh.updateMatrixWorld();
+  }
+  const hits=(mesh,u,v)=>{
+    ray.setFromCamera({x:2*u-1,y:1-2*v},c);
+    return ray.intersectObject(mesh).length>0;
+  };
+  for(const sign of [-1,1]) {
+    const x=.5+.3*sign;
+    assert.ok(!hits(rim,x,.2));
+    assert.ok(hits(rim,x,.65));
+    assert.ok(hits(panels,.5+.378*sign,.75));
+    assert.ok(!hits(panels,.5+.21*sign,.75));
+  }
+  rim.geometry.computeBoundingBox();
+  const box=rim.geometry.boundingBox;
+  assert.ok(box.max.z-box.min.z>.15);
+});
+
+test('one vector projection matches the glass plane from level to 18° aft',()=>{
+  const c=new PerspectiveCamera(fov,1920/886,.25,85000);
+  for(const offset of [new Vector3(),eyeShift({...takeover(()=>0),pitch:-18*deg}).negate()]) {
+    const [k,,,ky,x,y]=glassTransform(offset,c.aspect).slice(7,-1).split(' ').map(Number);
+    for(const angle of [0,20,40,60]) {
+      const p=new Vector3(0,.68*Math.tan((30-angle)*deg),-.68).add(offset).project(c);
+      assert.ok(Math.abs(500*k+x-500*(1+p.x))<1e-8);
+      assert.ok(Math.abs(1000*sightY(angle)*ky+y-500*(1-p.y))<1e-8);
+    }
+  }
+});
+
 test('E reuses one surround, hides it for chase and restores D without moving flight or radio',t=>{
   const {handlers,canvas,scene,key,audio}=harness(t,()=>0);
   const camera=scene.children.find(m=>m.isCamera),mask=camera.children[0];
   const rest=camera.position.clone(),initial=structuredClone(window.flight.state);
-  const noop=()=>{};
-  document.createElement=()=>({getContext:()=>({scale:noop,translate:noop,beginPath:noop,
-    moveTo:noop,lineTo:noop,stroke:noop,strokeText:noop,fillText:noop})});
+  document.querySelector('main').style={setProperty(){}};
   const select=depth=>{
-    canvas.parentElement={classList:{contains:name=>name==='dark'||(depth && name==='depth')}};
+    canvas.parentElement={classList:{contains:name=>name===(depth?'classic':'dark')||(depth && name==='depth')}};
     handlers.resize();
   };
   select(true);
   const frame=camera.children[1];
-  assert.equal(frame.children.length,2);
+  assert.equal(frame.children.length,3);
   assert.equal(frame.children[1].geometry.type,'PlaneGeometry');
   assert.equal(mask.visible,false);
   const offset=camera.position.clone();

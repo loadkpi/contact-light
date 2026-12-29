@@ -1826,3 +1826,27 @@ Not a full cabin interior.
 4. Keep physics, replays, collisions, radio sync and boulder visibility unchanged. Measure Iris Xe FPS at 75% and ?scale=1, before and after.
 5. Show me D and E side by side at 400 ft, 100 ft and 20 ft, level and tilted 18° aft.
 ````
+
+## 055 · Received 2026-12-29T12:29:54+02:00
+
+````text
+Cockpit E went the wrong way. I did not mean a fully dark frame.
+I want the old classic look (A), but really 3D.
+
+1. Rebuild E from A, not from D: the same triangular window, grey metal frame
+and rivets, but as real 3D geometry near the camera.
+2. Make the depth obvious: thick frame with inner slopes, lit by the low sun,
+with shading, highlights on the edges and rivets, a soft reflection on the glass.
+3. Keep the eye movement from the current E, so the frame shifts against the ground when Eagle tilts. Keep ?sway=0.
+4. Sight scale on the glass must be as crisp as in A. It is too faint in the current E and looks doubled near the 0 mark.
+5. Instruments: same faces and positions as in A for now. Make the panels look like part of the same 3D cabin, not flat stickers.
+6. Keep physics, replays, collisions, radio sync and boulder visibility unchanged. Keep A, B, C, D as they are.
+7. Show me A and the new E side by side at 400 ft, 100 ft and 20 ft,
+level and tilted 18° aft.
+````
+
+## 056 · Received 2026-12-29T14:40:30+02:00
+
+````text
+Finished?
+````
