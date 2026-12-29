@@ -48,15 +48,16 @@ export function chaseOrbit(canvas,enabled,frozen,draw) {
     if(enabled()) e.preventDefault();
   });
   canvas.addEventListener('pointerdown',e=>{
-    if(!enabled() || e.button!==2 || drag) return;
+    if(!enabled() || drag || e.pointerType==='touch' || (e.button!==0 && e.button!==2)) return;
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+    // Track the initiating button even if a second button is pressed mid-drag.
+    drag={id:e.pointerId,mask:e.button===0?1:2,x:e.clientX,y:e.clientY};
     home=null;
   });
   canvas.addEventListener('pointermove',e=>{
     if(!drag || drag.id!==e.pointerId) return;
-    if(!(e.buttons&2)) return release();
+    if(!(e.buttons&drag.mask)) return release();
     const yaw=orbit.yaw+(drag.x-e.clientX)*480/canvas.clientWidth;
     orbit.yaw=frozen() ? (yaw%360+540)%360-180 : Math.max(-180,Math.min(180,yaw));
     // Keep fine control looking down at the landing site. Use a faster

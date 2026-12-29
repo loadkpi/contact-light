@@ -620,7 +620,7 @@ test('V switches during opening, approach, pause and held input without touching
   assert.equal(scene.children.filter(m=>m.isGroup).length,1);
 });
 
-test('right-drag belongs to chase only and paused inspection leaves controls and radio alone',t=>{
+test('mouse orbit belongs to chase only and paused inspection leaves controls and radio alone',t=>{
   const {handlers,canvas,key,nodes,scene,render,audio}=harness(t,()=>0);
   const camera=scene.children.find(m=>m.isCamera);
   function pointer(type,x=600,button=2) {
@@ -631,6 +631,7 @@ test('right-drag belongs to chase only and paused inspection leaves controls and
   }
   assert.equal(pointer('contextmenu'),false);
   assert.equal(pointer('pointerdown'),false);
+  assert.equal(pointer('pointerdown',600,0),false);
   nodes.button.onclick();
   render(0);
   key('KeyV',1);
@@ -639,7 +640,7 @@ test('right-drag belongs to chase only and paused inspection leaves controls and
   const snapshot=()=>structuredClone([window.flight.state,window.flight.events,audio]);
   const before=snapshot();
   assert.equal(pointer('contextmenu'),true);
-  assert.equal(pointer('pointerdown',600,0),false);
+  assert.equal(pointer('pointerdown',600,1),false);
   assert.equal(pointer('pointerdown'),true);
   assert.equal(canvas.capture,7);
   pointer('pointermove',1027); // 150 degrees around the lander.
@@ -694,7 +695,20 @@ test('orbit keeps the pivot in the same place on screen and the camera above the
   }
 });
 
-test('short right-drags reveal Earth and Sun both live and paused without changing the lens or flight',t=>{
+test('releasing the initiating mouse button ends orbit even with the other button held',t=>{
+  const {handlers,canvas}=harness(t,()=>0,true,.75,false,null,true);
+  for(const [button,other] of [[0,2],[2,1]]) {
+    const pointer={pointerId:1,button,clientX:500,clientY:300,preventDefault(){}};
+    handlers.pointerdown(pointer);
+    handlers.pointermove({...pointer,buttons:3});
+    assert.equal(canvas.capture,1);
+    handlers.pointermove({...pointer,buttons:other});
+    assert.equal(canvas.capture,null);
+  }
+});
+
+for(const [name,button,buttons] of [['left',0,1],['right',2,2]])
+test(`short ${name}-drags reveal Earth and Sun both live and paused without changing the lens or flight`,t=>{
   const {handlers,key,scene,canvas,render}=harness(t,()=>0,true,.75,false,null,true);
   const camera=scene.children.find(m=>m.isCamera);
   render(0);
@@ -703,10 +717,10 @@ test('short right-drags reveal Earth and Sun both live and paused without changi
     if(paused) key('Escape',1);
     for(const [dx,dy,angles] of [[0,.25,[59.224389,272.195209]],[-1/3,.1,[10.703172,88.805494]]]) {
       const {clientWidth:w,clientHeight:h}=canvas;
-      const begin={pointerId:1,button:2,clientX:w/2,clientY:h/2,preventDefault(){}};
+      const begin={pointerId:1,button,clientX:w/2,clientY:h/2,preventDefault(){}};
       handlers.pointerdown(begin);
       for(const fraction of [.25,.5,.75,1]) {
-        handlers.pointermove({...begin,buttons:2,clientX:w*(.5+dx*fraction),clientY:h*(.5+dy*fraction/.82)});
+        handlers.pointermove({...begin,buttons,clientX:w*(.5+dx*fraction),clientY:h*(.5+dy*fraction/.82)});
       }
       if(!paused) render(0);
       const disc=sunVector(angles).multiplyScalar(1000).add(camera.position).project(camera);

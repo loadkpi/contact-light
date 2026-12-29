@@ -1916,3 +1916,9 @@ I could not find Earth or the Sun. They render, but:
 2. On pause it takes a drag of 80% of the screen height. Make it reachable with a shorter drag.
 3. Keep the true angular sizes. Do not change physics.
 ````
+
+## 065 · Received 2026-12-29T23:00:17+02:00
+
+````text
+I still can't rotate the camera using a left mouse click.
+````

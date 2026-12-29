@@ -11,7 +11,7 @@ import {panel,pose,instruments,fov,baffle,windowCull,classicTaper,darkTaper} fro
 import {approach,duration,guidanceText} from './approach.js';
 import {plume,decay} from './dust.js?v=f3ab31583a';
 import {surround} from './surround.js?v=18691a5535';
-import {chasePose,chaseFov,chaseOrbit,exterior} from './chase.js?v=4265715f5c';
+import {chasePose,chaseFov,chaseOrbit,exterior} from './chase.js?v=3c14805d09';
 
 export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false,radio=null,shadow=null,withApproach=false,view={}) {
   const camera = new PerspectiveCamera(cockpit?fov:55,1,.25,85000);
@@ -19,7 +19,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
   // Select the strip before measuring the canvas, including on paused switches.
   function setView() {
     canvas.setAttribute?.('data-view',chase?'chase':'cockpit');
-    canvas.setAttribute?.('aria-label',chase?'Chase view. Right-drag to look around Eagle.':'View west from Eagle');
+    canvas.setAttribute?.('aria-label',chase?'Chase view. Drag with the left or right mouse button to look around Eagle.':'View west from Eagle');
   }
   if(cockpit) setView();
   const update=cockpit && panel();
@@ -291,11 +291,11 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
       } else if(ending) {
         reading.message='Pad contact · Engine off · Controls locked　 Space · See results';
       } else if(chase && orbit.dragging && !paused && !reading.edge) {
-        reading.message='Right-drag　 Earth ↓ ¼ screen　 Sun ← ⅓ screen and slightly down　 Release to reset';
+        reading.message='Drag with either button　 Earth ↓ ¼ screen　 Sun ← ⅓ screen and slightly down　 Release to reset';
       } else if(!reading.edge && s.tick<5*hz) {
         reading.message=(automatic?'P66 · Replay':'P66 · You have control')+
           '　 W S Pitch　 A D Roll　 Q E Less / more down　 V View　 M Marker　 Esc Pause'+
-          (chase?'　 Right-drag to look around':'');
+          (chase?'　 Drag with either button':'');
       }
       return update(reading);
     }

@@ -212,7 +212,7 @@ canvas[data-view="chase"] ~ #status {
   top:auto;bottom:19.2%;padding:.52em 1em;font-size:1em
 }
 canvas[data-view="chase"] ~ #status::after {
-  content:"Right-drag　 Earth ↓ ¼ screen　 Sun ← ⅓ screen and slightly down";
+  content:"Drag with either button　 Earth ↓ ¼ screen　 Sun ← ⅓ and slightly down";
   display:block;color:#eee9dc;font-weight:normal
 }
 
