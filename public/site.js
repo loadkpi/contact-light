@@ -243,10 +243,10 @@ export const fragmentShader = `
       field.y-=field.x*sun.z/sun.x;
       daylight*=1.-.84*texture2D(fieldShade,field/160.).r;
     #endif
-    float shade=0.;
+    vec2 shade=vec2(0.);
     #ifdef LANDER_SHADOW
-      shade=blocked(p);
-      daylight*=1.-shade;
+      shade=blocked(p,dust.x);
+      daylight*=1.-shade.x;
     #endif
     albedo=mix(albedo,base,.44*filtered.y);
     float value=(.48+.85*(albedo-base)+grit)*(.42+1.22*daylight);

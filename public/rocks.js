@@ -249,9 +249,9 @@ export function scenery(scene,ground,uniforms) {
     shader.vertexShader='varying vec3 soilPoint;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>','#include <begin_vertex>\nsoilPoint=position;');
     shader.fragmentShader='varying vec3 soilPoint; uniform sampler2D grain;\n'+sheetShader+
-      (landerMap?shadowShader:'float blocked(vec3 p){return 0.;}\n')+
+      (landerMap?shadowShader:'vec2 blocked(vec3 p,float opacity){return vec2(0.);}\n')+
       shader.fragmentShader.replace('#include <colorspace_fragment>',
-        '#include <colorspace_fragment>\ngl_FragColor.rgb=sheet(gl_FragColor.rgb,soilPoint,dust.x>0.?blocked(soilPoint):0.);');
+        '#include <colorspace_fragment>\ngl_FragColor.rgb=sheet(gl_FragColor.rgb,soilPoint,dust.x>0.?blocked(soilPoint,dust.x):vec2(0.));');
   };
   const rocks=boulders(ground);
   const sun=uniforms.sun.value;

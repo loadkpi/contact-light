@@ -1788,3 +1788,9 @@ Measure Iris Xe FPS in chase and cockpit, at 75% and at ?scale=1, before and aft
 
 6. Show me before and after at 100 ft, 20 ft and 10 ft in both views.
 ````
+
+## 051 · Received 2026-12-29T10:56:15+02:00
+
+````text
+The dust looks better. But when the shadow of the craft falls onto the field of dust, it appears very sharp—as if it shouldn't look that way.
+````

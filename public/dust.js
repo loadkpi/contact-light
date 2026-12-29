@@ -23,7 +23,7 @@ export function sheetOpacity(density) {
 export const sheetShader=`
   uniform vec4 jet;
   uniform vec2 dust;
-  vec3 sheet(vec3 base,vec3 p,float shade) {
+  vec3 sheet(vec3 base,vec3 p,vec2 shade) {
     if(dust.x<=0.) return base;
     vec2 d=p.xz-jet.xy;
     float r=length(d);
@@ -45,6 +45,8 @@ export const sheetShader=`
     float centre=smoothstep(0.,6.,front);
     float spread=(1.-smoothstep(30.,68.,r))*(.72+.28*centre);
     float alpha=spread*dust.x*(.30+.70*flow);
-    float light=(.52+.064*flow+.21*broad+.07*fine)*(1.-.56*shade);
+    // Thick bands soften and lighten the shadow. Gaps reveal crisp soil.
+    float dim=mix(.56*shade.x,.40*shade.y,smoothstep(.15,.95,alpha));
+    float light=(.52+.064*flow+.21*broad+.07*fine)*(1.-dim);
     return mix(base,vec3(1.,.988,.97)*light,alpha);
   }`;

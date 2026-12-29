@@ -38,19 +38,26 @@ export function landerShadow(renderer,uniforms) {
   };
 }
 
-// The ground and dust share the same projected silhouette.
+// One projection, two receivers. The soil keeps its original edge. The
+// dust can use a wider footprint from the same cached mip chain.
 export const shadowShader=`
   uniform mat4 lightMatrix;
   uniform vec3 shadowOrigin;
   uniform sampler2D landerMap;
-  float blocked(vec3 position) {
-    vec3 light=(lightMatrix*vec4(position-shadowOrigin,1.)).xyz*.5+.5;
-    if(any(greaterThan(abs(light.xy-.5),vec2(.5)))) return 0.;
+  float coverage(vec3 light,float lod) {
     // Red stores coverage, green stores coverage-weighted nearest depth.
+    vec2 sampleRG=textureLod(landerMap,light.xy,lod).rg;
+    return light.z*sampleRG.r>sampleRG.g ? sampleRG.r : 0.;
+  }
+  vec2 blocked(vec3 position,float opacity) {
+    vec3 light=(lightMatrix*vec4(position-shadowOrigin,1.)).xyz*.5+.5;
+    if(any(greaterThan(abs(light.xy-.5),vec2(.5)))) return vec2(0.);
     // Widen the filter with separation along the sun ray.
     float separation=max(0.,(light.z-.5)*24.);
     float lod=clamp(log2(1.+.15*separation),0.,7.);
-    vec2 sampleRG=textureLod(landerMap,light.xy,lod).rg;
-    return light.z*sampleRG.r>sampleRG.g ? sampleRG.r : 0.;
+    float ground=coverage(light,lod);
+    float diffuse=ground;
+    if(opacity>0. && lod<3.8) diffuse=coverage(light,3.8);
+    return vec2(ground,diffuse);
   }
 `;
