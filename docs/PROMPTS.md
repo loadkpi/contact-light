@@ -1762,3 +1762,10 @@ Cockpit stays the default for now. I will decide after trying both.
 Why: the cockpit view looks almost 2D to me. I want to see if the outside view
 feels more 3D.
 ````
+
+## 049 · Received 2026-12-29T10:09:53+02:00
+
+````text
+Take a look at how the dust and the nozzle trail appear in the screenshot.
+The nozzle trail looks like a spotlight, and the dust appears too uniform. Or is that how it’s supposed to look? "tmp/Screenshot from 2026-12-29 10-07-54.png"
+````

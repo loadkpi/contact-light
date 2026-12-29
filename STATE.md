@@ -1,4 +1,6 @@
-# Before Day 7 • Feedback 048
+# Before Day 7 • Feedback 049
+
+Screenshot review only. At 10.1 ft the visible exhaust cone and nearly opaque radial sheet produce a spotlight effect. The reference shows intermittent ground detail. Consider fading the cone and varying sheet thickness if requested. No gameplay changes. Owner screenshot in tmp/ remains untracked.
 
 Local main gameplay ff39888. Cockpit default. V toggles chase during opening, approach, pause, flight and replay. /?view=chase starts outside. /?replay=landing&view=chase is the safe silent comparison, /?replay=integrated&view=chase needs a click for radio. Paired 1080p captures in ignored data/checks/views/ at ticks 58, 4120 and 7116.
 
