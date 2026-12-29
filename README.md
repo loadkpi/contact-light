@@ -51,6 +51,7 @@ This isolates one axis. R resets the exercise. For an actual landing also manage
 - [B · Inboard](http://localhost:8000/?cab=inboard) places the commander's instrument panel to the right of a taller window.
 - [C · Split](http://localhost:8000/?cab=split) extends the window between the two instrument groups.
 - [D · Dark](http://localhost:8000/?cab=dark) opens the sides of A's window and moves the instruments to the chase strip. The eye, landing sight and apparent size of boulders stay the same. [Watch the landing](http://localhost:8000/?cab=dark&replay=landing) or [try full resolution](http://localhost:8000/?cab=dark&replay=landing&scale=1).
+- [E · 3D](http://localhost:8000/?cab=3d) uses D's instrument strip. The window surround, glass sight and top edge of the panel sit at different depths. Watch the sight against the ground as you brake. Tilt and acceleration shift the eye slightly. [Lock the eye](http://localhost:8000/?cab=3d&sway=0) to keep it at D's position. Try the same [landing with sway](http://localhost:8000/?cab=3d&replay=landing) and [without sway](http://localhost:8000/?cab=3d&replay=landing&sway=0).
 
 The cockpit projects a moving Eagle shadow along the reconstructed Sun direction onto actual terrain. Watch the final 30 seconds of the [fixed replay](http://localhost:8000/?replay=1). Use the [same replay without the shadow](http://localhost:8000/?replay=1&shadow=0) for timing comparison. The silhouette is a visual approximation. No gear collisions are inferred from it.
 
@@ -66,14 +67,14 @@ Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, ori
 
 | Files | Raw | Gzip |
 |---|---:|---:|
-| Initial cockpit | 6,090,152 | 4,412,334 |
+| Initial cockpit | 6,096,642 | 4,415,130 |
 | Radio alone, fetched on activation | 1,410,682 | 1,388,906 |
-| Through flight including radio | 7,500,834 | 5,801,240 |
+| Through flight including radio | 7,507,324 | 5,804,036 |
 | Result HIB alone | 2,442,267 | 2,443,030 |
-| Through results | 9,943,101 | 8,244,270 |
-| Entire public/ including inspection and license | 9,949,986 | 8,247,553 |
+| Through results | 9,949,591 | 8,247,066 |
+| Entire public/ including inspection and license | 9,956,476 | 8,250,351 |
 
-The cockpit update uses versioned URLs so an older browser cache can coexist with the wide window. For future incompatible changes, refresh the `?v=` values with the first ten hex digits of each target file’s SHA-256. Work from `cockpit.js` through `pilot.js` and `site.js` to both HTML pages. The stylesheet version is in `index.html`.
+The cockpit update uses versioned URLs so an older browser cache can coexist with the wide window. For future incompatible changes, refresh the `?v=` values with the first ten hex digits of each target file’s SHA-256. Work from `cockpit.js` through `surround.js` (both imported by `pilot.js`), then `pilot.js` and `site.js` to both HTML pages. The stylesheet version is in `index.html`.
 
 ## Landing replay
 
@@ -93,7 +94,7 @@ Open [manual takeover](http://localhost:8000/?flight=1) or [fixed replay](http:/
 
 ### Compare flight rendering costs
 
-Run the [cockpit replay at 75%](http://localhost:8000/?replay=1) and [full cockpit replay](http://localhost:8000/?replay=1&scale=1). Both start automatically. Use [full manual cockpit](http://localhost:8000/?scale=1) for detail comparison. The cockpit defaults to scale=0.75. Terrain canvas dimensions depend on cockpit layout. The full setting uses one pixel per CSS pixel. Instruments stay at browser resolution. Check horizon edges, surface grain, rim shadows and frame pacing especially in the first 30 seconds.
+Run the [cockpit replay at 75%](http://localhost:8000/?replay=1) and [full cockpit replay](http://localhost:8000/?replay=1&scale=1). Both start automatically. Use [full manual cockpit](http://localhost:8000/?scale=1) for detail comparison. The cockpit defaults to scale=0.75. Terrain canvas dimensions depend on cockpit layout. The full setting uses one pixel per CSS pixel. The instruments stay at browser resolution. E's glass sight renders at the 3D resolution. Check horizon edges, surface grain, rim shadows and frame pacing especially in the first 30 seconds.
 
 For the Day 3 camera use [full prototype replay](http://localhost:8000/?flight=replay), [75% prototype replay](http://localhost:8000/?flight=replay&scale=0.75) or [75% prototype manual](http://localhost:8000/?flight=1&scale=0.75). Both flight views now share terrain subdivision and filtering. To compare with the original measurements use the same camera, scale and viewport. Inspection links and prototype queries redirect to inspect.html.
 
@@ -110,6 +111,21 @@ The original 138 s benchmark remains independent of gear assessment. With the ne
 The integrated replay uses negative approach ticks from −2820 and a separate approach timing row. Manual tick zero is always P66. Events are [tick, key code, pressed] before integration. Checkpoints every 30 s plus final include east/up/south position, velocity, radians, total DPS kg and thrust N. At tick 8280 expect (13.037939, −0.241576, 36.974657) m, (−0.677586, −0.304800, −0.615557) m/s and 353.030836 kg. Compare the same tick across runs. Node requires exact equality within one runtime at 30/60/144 Hz and irregular intervals, plus 0.000001 m or kg tolerance against rounded checkpoints. This precision is for regression only.
 
 Each row reports FPS, interval count, slow count and percentage, mean/max and nearest-rank p50/p95/p99 in ms, mean draw calls and submitted triangles. FPS uses animation-frame intervals excluding load and pauses, grouped by the simulation time at interval start. Slow means over 33⅓ ms. Worst means highest mean interval. A stalled last frame can overshoot 138 s in wall time. Report browser, GPU, canvas size and phase table for two runs.
+
+### 3D cockpit performance
+
+Compared D before (4cc6d3f) with E after (a24e5d9), sway on. Headless Linux Chrome 159.0.8154.58 on AC, ANGLE Mesa Intel Iris Xe Graphics (ADL GT2), OpenGL 4.6. Both used 1920 × 1080 with antialiasing and 1440 × 665 or 1920 × 886 terrain buffers. Same four silent landing replay windows as the dark cockpit check below. D then E at 75% then full for each, then E followed by D at full then 75% for each. Only the still captures override tilt.
+
+Each sample column shows first / second FPS. Pooled FPS uses total intervals divided by elapsed sample time, about 24 s per row. Slow intervals exceed 33⅓ ms.
+
+| Cabin and scale | 400 ft | Field | 100 ft | 20 ft | Pooled FPS | Slow / intervals | Max ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| D before 75% | 60.0 / 38.2 | 60.0 / 45.4 | 60.0 / 41.8 | 60.0 / 59.0 | 53.05 | 68 / 1281 | 50.1 |
+| E after 75% | 58.7 / 60.0 | 60.0 / 60.0 | 60.0 / 60.0 | 60.0 / 60.0 | 59.84 | 4 / 1444 | 33.4 |
+| D before full | 30.7 / 44.2 | 30.0 / 59.0 | 49.5 / 48.1 | 60.0 / 59.0 | 47.50 | 123 / 1151 | 50.1 |
+| E after full | 46.4 / 48.1 | 57.7 / 59.0 | 60.0 / 60.0 | 60.0 / 60.0 | 56.40 | 31 / 1362 | 33.4 |
+
+E's slowest full-scale sample was near 400 ft in both passes. D varied considerably across runs. These short measurements cannot establish a speedup or a sustained frame rate. Keep 75% as default and check a foreground flight with radio.
 
 ### Dark cockpit performance
 
