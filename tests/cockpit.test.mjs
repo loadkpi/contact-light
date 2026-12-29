@@ -642,7 +642,7 @@ test('right-drag belongs to chase only and paused inspection leaves controls and
   assert.equal(pointer('pointerdown',600,0),false);
   assert.equal(pointer('pointerdown'),true);
   assert.equal(canvas.capture,7);
-  pointer('pointermove',1283); // 150 degrees around the lander.
+  pointer('pointermove',1027); // 150 degrees around the lander.
   const turned=camera.position.clone();
   assert.ok(home.distanceTo(turned)>35);
   pointer('pointerup');
@@ -667,12 +667,12 @@ test('in-flight orbit is limited, eases home after capture loss and leaves repla
   handlers.pointerdown({pointerId:2,button:2,clientX:700,clientY:300,preventDefault(){}});
   handlers.pointermove({pointerId:2,buttons:2,clientX:0,clientY:300});
   render(50);
-  assert.ok(Math.abs(camera.quaternion.angleTo(home)-70*deg)<1e-8);
+  assert.ok(Math.abs(camera.quaternion.angleTo(home)-180*deg)<1e-8);
   handlers.lostpointercapture({pointerId:2});
   assert.equal(canvas.capture,null);
   render(100);
   render(325);
-  assert.ok(Math.abs(camera.quaternion.angleTo(home)-35*deg)<1e-8);
+  assert.ok(Math.abs(camera.quaternion.angleTo(home)-90*deg)<1e-8);
   render(550);
   assert.ok(camera.quaternion.equals(home));
   const original=run(ground,replay,endTick);
@@ -694,6 +694,33 @@ test('orbit keeps the pivot in the same place on screen and the camera above the
   }
 });
 
+test('short right-drags reveal Earth and Sun both live and paused without changing the lens or flight',t=>{
+  const {handlers,key,scene,canvas,render}=harness(t,()=>0,true,.75,false,null,true);
+  const camera=scene.children.find(m=>m.isCamera);
+  render(0);
+  const home=camera.quaternion.clone();
+  for(const paused of [false,true]) {
+    if(paused) key('Escape',1);
+    for(const [dx,dy,angles] of [[0,.25,[59.224389,272.195209]],[-1/3,.1,[10.703172,88.805494]]]) {
+      const {clientWidth:w,clientHeight:h}=canvas;
+      const begin={pointerId:1,button:2,clientX:w/2,clientY:h/2,preventDefault(){}};
+      handlers.pointerdown(begin);
+      for(const fraction of [.25,.5,.75,1]) {
+        handlers.pointermove({...begin,buttons:2,clientX:w*(.5+dx*fraction),clientY:h*(.5+dy*fraction/.82)});
+      }
+      if(!paused) render(0);
+      const disc=sunVector(angles).multiplyScalar(1000).add(camera.position).project(camera);
+      assert.ok(Math.abs(disc.x)<.3 && Math.abs(disc.y)<.3 && disc.z<1);
+      assert.equal(camera.fov,54);
+      handlers.pointerup(begin);
+      assert.equal(window.flight.state.tick,0);
+      key('KeyV',2);
+      key('KeyV',3);
+      assert.ok(camera.quaternion.equals(home));
+    }
+  }
+});
+
 test('paused sky drag pans upward from a fixed safe eye and returns on resume',t=>{
   const {handlers,key,scene,render}=harness(t,()=>0,true,.75,false,null,true);
   const camera=scene.children.find(m=>m.isCamera);
@@ -705,9 +732,9 @@ test('paused sky drag pans upward from a fixed safe eye and returns on resume',t
     handlers.pointerup({pointerId:1});
   };
   key('Escape',1);
-  drag(76);
+  drag(30);
   const low=camera.position.clone();
-  drag(420);
+  drag(160);
   assert.ok(low.equals(camera.position));
   const globe=sunVector([59.224389,272.195209]).multiplyScalar(1000).add(low).project(camera);
   assert.ok(Math.abs(globe.x)<1 && Math.abs(globe.y)<1 && globe.z<1);

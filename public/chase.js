@@ -19,7 +19,7 @@ export function chasePose(camera,s,{yaw=0,lift=0}={}) {
 
 export function chaseOrbit(canvas,enabled,frozen,draw) {
   let drag,home;
-  const orbit={yaw:0,lift:0,release,reset,advance};
+  const orbit={yaw:0,lift:0,get dragging(){return !!drag;},release,reset,advance};
   function release() {
     home=null;
     if(!drag) return;
@@ -57,9 +57,12 @@ export function chaseOrbit(canvas,enabled,frozen,draw) {
   canvas.addEventListener('pointermove',e=>{
     if(!drag || drag.id!==e.pointerId) return;
     if(!(e.buttons&2)) return release();
-    const yaw=orbit.yaw+(drag.x-e.clientX)*300/canvas.clientWidth;
-    orbit.yaw=frozen() ? (yaw%360+540)%360-180 : Math.max(-70,Math.min(70,yaw));
-    orbit.lift=Math.max(frozen() ? -86 : -12,Math.min(42,orbit.lift+(drag.y-e.clientY)*100/canvas.clientHeight));
+    const yaw=orbit.yaw+(drag.x-e.clientX)*480/canvas.clientWidth;
+    orbit.yaw=frozen() ? (yaw%360+540)%360-180 : Math.max(-180,Math.min(180,yaw));
+    // Keep fine control looking down at the landing site. Use a faster
+    // sweep toward the sky, reversible even when a drag crosses neutral.
+    const offset=orbit.lift/(orbit.lift<0?260:100)+(drag.y-e.clientY)/canvas.clientHeight;
+    orbit.lift=Math.max(-86,Math.min(42,offset*(offset<0?260:100)));
     drag.x=e.clientX;
     drag.y=e.clientY;
     if(frozen()) draw();

@@ -1907,3 +1907,12 @@ Go with both proposals.
 3. Keep physics, replays, collisions and radio sync unchanged.
 4. Show me the Sun, the Earth, and the dust at 0.5 s, 1 s and 3 s after cutoff.
 ````
+
+## 064 · Received 2026-12-29T22:54:46+02:00
+
+````text
+I could not find Earth or the Sun. They render, but:
+1. In flight the camera can't look high enough to see Earth. Let me look up to it with a normal right-drag.
+2. On pause it takes a drag of 80% of the screen height. Make it reachable with a shorter drag.
+3. Keep the true angular sizes. Do not change physics.
+````
