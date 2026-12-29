@@ -70,22 +70,24 @@ Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, ori
 
 | Files | Raw | Gzip |
 |---|---:|---:|
-| Initial cockpit | 6,118,273 | 4,423,847 |
+| Initial cockpit | 6,119,239 | 4,424,141 |
 | Radio alone, fetched on activation | 1,410,682 | 1,388,906 |
-| Through flight including radio | 7,528,955 | 5,812,753 |
+| Through flight including radio | 7,529,921 | 5,813,047 |
 | Result HIB alone | 2,442,267 | 2,443,030 |
-| Through results | 9,971,222 | 8,255,783 |
-| Entire public/ including inspection and license | 9,978,107 | 8,259,066 |
+| Through results | 9,972,188 | 8,256,077 |
+| Entire public/ including inspection and license | 9,979,162 | 8,259,395 |
 
-The cockpit uses versioned URLs to avoid stale imports. For future incompatible changes, refresh the `?v=` values with the first ten hex digits of each target file’s SHA-256. Update `cockpit.js` in `surround.js` and `dust.js` in `rocks.js` first. Refresh `cockpit.js`, `surround.js`, `chase.js`, `dust.js` and `marker.js` in `pilot.js`, then `pilot.js`, `dust.js`, `sky.js` and `rocks.js` in `site.js`. Update `site.js` in both HTML pages. The stylesheet version is in `index.html`.
+The cockpit uses versioned URLs to avoid stale imports. For future incompatible changes, refresh the `?v=` values with the first ten hex digits of each target file’s SHA-256. Update `cockpit.js` in `surround.js` and `dust.js` in `rocks.js` first. Refresh `cockpit.js`, `surround.js`, `chase.js`, `dust.js` and `marker.js` in `pilot.js`, then `pilot.js`, `dust.js`, `sky.js` and `rocks.js` in `site.js`. Update `site.js` in both HTML pages. Both HTML pages use an import map to give every `flight.js` import the same version. Refresh both maps when the replay inputs change. The stylesheet version is in `index.html`.
 
 ## Landing replay
 
-[Compare the views on the same safe flight](http://localhost:8000/?replay=landing&view=chase). Pause with Esc, then press V as often as you like. Try it near 400, 100 and 20 ft. On the [replay with radio](http://localhost:8000/?replay=integrated&view=chase), switching cameras leaves playback running at the same mission time.
+[Watch with NASA radio in chase view](http://localhost:8000/?replay=integrated&view=chase) or [start in the cockpit](http://localhost:8000/?replay=integrated). Click **Start replay with radio** to enable the recording. Space skips the 47-second approach and seeks to the matching radio cue. The recorded calls follow Apollo 11. There are quiet intervals and no added engine sounds. Esc pauses and V switches cameras. R restarts the full replay.
 
-[Start the integrated replay](http://localhost:8000/?replay=integrated) with a click. This runs the approach, the safe inputs below and the full radio sequence. [Try C at full resolution](http://localhost:8000/?replay=integrated&cab=split&scale=1). Space during approach keeps the scripted inputs. R restarts the replay from its beginning. Space from results starts a manual attempt with radio.
+[Watch the same landing silently](http://localhost:8000/?replay=landing&view=chase) or [watch C full size](http://localhost:8000/?cab=split&replay=landing&scale=1). This link starts at takeover automatically without activating audio. R repeats from takeover. In both landing modes, Space after safe contact opens results and Space from results starts a manual attempt.
 
-[Fly the silent safe replay](http://localhost:8000/?replay=landing) or [watch C full size](http://localhost:8000/?cab=split&replay=landing&scale=1). Same inputs as the benchmark plus left roll from ticks 6000–6060 and recovery to 6120. First pad at tick 8346 (139.087 s), 1.00 ft/s down, 2.66 ft/s drift, 348.702609 kg. Space opens results, then Space starts manual takeover. R repeats the current mode. Run `node scripts/visibility.mjs` for the offline visibility tables.
+Both modes use ordinary timed flight controls to finish over the mapped site. First pad contact at tick 8137 (135.606 s after P66), 1.00 ft/s down, less than 0.01 ft/s drift, 362.402693 kg remaining. The marker reads **0 FT · ON SITE**. This demonstrates precision in the simulation. The historical landing position has measurement uncertainty.
+
+[Previous offset replay](http://localhost:8000/?replay=offset&view=chase) preserves the earlier 146 ft miss at tick 8346 for comparison with older screenshots and timings. The 138-second benchmark is unchanged. Run `node scripts/visibility.mjs` for offline visibility tables.
 
 ## Developer flight
 
