@@ -1890,3 +1890,9 @@ When I right-click, I see the browser's context menu.
 ````text
 Why the right one specifically? Could it be the left one, or any mouse button?
 ````
+
+## 062 · Received 2026-12-29T17:44:58+02:00
+
+````text
+1. When moving the mouse, the stars, the sun, and the Earth are not visible—is this realistic, and is it supposed to be this way? 2. When moving the mouse, the stars, the sun, and the Earth are not visible—is this realistic, and is it supposed to be this way? 3. Doesn't the dust from the nozzle disperse rather slowly upon landing?
+````
