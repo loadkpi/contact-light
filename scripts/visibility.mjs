@@ -6,10 +6,10 @@ import {pose,fov} from '../public/cockpit.js';
 import {PerspectiveCamera, Vector3} from '../public/vendor/three/r180/three.module.js';
 import {boulders} from '../public/rocks.js';
 
-// Interior subset of the straight jambs, conservative against all panel
-// boxes. Restrict to the shared unobstructed centre at instrument height.
+// The outermost metal stroke extends 34.5 SVG units normal to the jambs,
+// about 38 horizontally. Stay inside its inner edge in every cabin.
 export function inside(u,v) {
-  return v>.12 && v<.91 && Math.abs(u-.5)<.48-.461*v &&
+  return v>.12 && v<.91 && Math.abs(u-.5)<.455-.461*v &&
     (v<.35 || Math.abs(u-.5)<.21);
 }
 function visible(eye,p) {
@@ -26,6 +26,7 @@ export function avoidance(speed) {
 }
 export function survey() {
   const rocks=boulders(ground),results=[];
+  // A and D share the first projection. Ignore D's extra peripheral view.
   const layouts=[[1920,886],[1478,1037],[1920,1037]];
   for(const [w,h] of layouts) {
     const camera=new PerspectiveCamera(fov,w/h,.25,85000);

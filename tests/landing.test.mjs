@@ -170,6 +170,8 @@ test('within 100 ft only actual vertical magnitude sets band independent of trac
 
 test('all solid rocks clear conservative aperture, size and diversion time at reduced resolution',()=>{
   assert.equal(inside(.1,.6),false);
+  assert.equal(inside(.85,.25),false); // Inside the nominal outline, under the metal stroke.
+  assert.equal(inside(.83,.25),true);
   const samples=survey();
   assert.equal(samples.length,3*rocks.length);
   for(const r of samples) {

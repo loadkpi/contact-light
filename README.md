@@ -50,6 +50,7 @@ This isolates one axis. R resets the exercise. For an actual landing also manage
 - [A · Classic](http://localhost:8000/?cab=classic) is the default with new crosspointers, attitude ball and moving tapes. [Previous instrument faces](http://localhost:8000/?faces=original) retain the updated rate feedback.
 - [B · Inboard](http://localhost:8000/?cab=inboard) places the commander's instrument panel to the right of a taller window.
 - [C · Split](http://localhost:8000/?cab=split) extends the window between the two instrument groups.
+- [D · Dark](http://localhost:8000/?cab=dark) opens the sides of A's window and moves the instruments to the chase strip. The eye, landing sight and apparent size of boulders stay the same. [Watch the landing](http://localhost:8000/?cab=dark&replay=landing) or [try full resolution](http://localhost:8000/?cab=dark&replay=landing&scale=1).
 
 The cockpit projects a moving Eagle shadow along the reconstructed Sun direction onto actual terrain. Watch the final 30 seconds of the [fixed replay](http://localhost:8000/?replay=1). Use the [same replay without the shadow](http://localhost:8000/?replay=1&shadow=0) for timing comparison. The silhouette is a visual approximation. No gear collisions are inferred from it.
 
@@ -65,12 +66,12 @@ Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, ori
 
 | Files | Raw | Gzip |
 |---|---:|---:|
-| Initial cockpit | 6,088,419 | 4,411,764 |
+| Initial cockpit | 6,090,100 | 4,412,284 |
 | Radio alone, fetched on activation | 1,410,682 | 1,388,906 |
-| Through flight including radio | 7,499,101 | 5,800,670 |
+| Through flight including radio | 7,500,782 | 5,801,190 |
 | Result HIB alone | 2,442,267 | 2,443,030 |
-| Through results | 9,941,368 | 8,243,700 |
-| Entire public/ including inspection and license | 9,948,240 | 8,246,969 |
+| Through results | 9,943,049 | 8,244,220 |
+| Entire public/ including inspection and license | 9,949,921 | 8,247,489 |
 
 ## Landing replay
 
@@ -107,6 +108,21 @@ The original 138 s benchmark remains independent of gear assessment. With the ne
 The integrated replay uses negative approach ticks from −2820 and a separate approach timing row. Manual tick zero is always P66. Events are [tick, key code, pressed] before integration. Checkpoints every 30 s plus final include east/up/south position, velocity, radians, total DPS kg and thrust N. At tick 8280 expect (13.037939, −0.241576, 36.974657) m, (−0.677586, −0.304800, −0.615557) m/s and 353.030836 kg. Compare the same tick across runs. Node requires exact equality within one runtime at 30/60/144 Hz and irregular intervals, plus 0.000001 m or kg tolerance against rounded checkpoints. This precision is for regression only.
 
 Each row reports FPS, interval count, slow count and percentage, mean/max and nearest-rank p50/p95/p99 in ms, mean draw calls and submitted triangles. FPS uses animation-frame intervals excluding load and pauses, grouped by the simulation time at interval start. Slow means over 33⅓ ms. Worst means highest mean interval. A stalled last frame can overshoot 138 s in wall time. Report browser, GPU, canvas size and phase table for two runs.
+
+### Dark cockpit performance
+
+Compared classic A on 5e091a6 with dark D on 19857c9, on AC power in Linux headless Chrome 159.0.8154.58. ANGLE reported Mesa Intel Iris Xe Graphics (ADL GT2), OpenGL 4.6. Both used a 1920 × 1080 viewport, antialiasing and the same terrain buffers of 1440 × 665 at 75% and 1920 × 886 at full scale.
+
+Use the silent landing replay and the interval protocol below at ticks 58, 1332, 4120 and 7116. Start the first window at zero, the others 2.2 s before the tick. The field sample is at about 285 ft. Count intervals ending after 0.7 s through the first frame at or after 3.7 s. Run A then D, 75% then full, then reverse both orders. The reverse A run was interrupted and restarted. Only complete passes count. Each altitude shows first / second FPS. Pooled FPS uses about 24 s per row. Slow intervals exceed 33⅓ ms.
+
+| Cabin and scale | 400 ft | Field | 100 ft | 20 ft | Pooled FPS | Slow / intervals | Max ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A before 75% | 25.4 / 37.3 | 30.5 / 41.2 | 34.4 / 57.7 | 56.0 / 60.0 | 42.78 | 160 / 1036 | 50.1 |
+| D after 75% | 47.1 / 31.8 | 56.7 / 39.8 | 52.4 / 52.1 | 55.7 / 60.0 | 49.41 | 108 / 1194 | 50.0 |
+| A before full | 18.9 / 30.2 | 22.8 / 28.0 | 33.1 / 38.2 | 46.4 / 53.0 | 33.79 | 259 / 821 | 66.7 |
+| D after full | 24.3 / 23.0 | 29.0 / 29.5 | 42.2 / 34.5 | 58.4 / 50.4 | 36.35 | 237 / 882 | 66.7 |
+
+D was slowest near 400 ft in both passes. At full scale it missed 30 FPS there and over the field both times. Keep the 75% default. Run-to-run variation is large enough that these short samples cannot establish a speedup or a sustained frame rate.
 
 ### Dust and chase strip performance
 
