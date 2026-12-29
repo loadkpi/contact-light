@@ -12,6 +12,7 @@ Open [Contact Light](http://localhost:8000/). The scene is frozen until **Start 
 
 - Press **V** to switch between the default cockpit and the [chase camera](http://localhost:8000/?view=chase). Try this on the opening screen, during flight, or while paused. The camera follows from above and behind Eagle's right side. Watch the legs and body tilt against the level horizon when you brake. Exhaust is barely visible at the nozzle. The same gauges read in vehicle axes in a strip below the terrain, with the contact lamp at upper right. The view persists through a retry. Reloading uses the URL setting.
 - In chase view, **hold the right mouse button and drag over the 3D scene** to look around Eagle. Drag up to raise the camera. Release during flight to ease back to the usual view. With Esc paused, you can turn a full circle and keep the angle until you resume. Steering and the bearing gauge stay relative to Eagle. The browser menu remains available outside the chase scene.
+- To find **Earth**, pause in [chase view](http://localhost:8000/?view=chase&replay=landing). From the usual angle, right-drag from near the top almost to the bottom, moving a little right. This tilts the view up toward the west. For the **Sun**, start from the usual angle and right-drag left just over half the scene width and down about a tenth of its height. Switch views twice with V to reset. Both discs use landing-time directions and angular sizes. Earth's clouds and coastlines are illustrative.
 - Press **M** at any time to toggle Armstrong's landing marker. It starts on and stays set through retries. [Start with the marker hidden](http://localhost:8000/?marker=0). The cyan ring stays visible through dust and marks the same spot as the white circle on the result map. When it leaves the view, follow the edge arrow. The instrument readout shows horizontal distance in feet and direction from straight ahead (west). For example, 90° RIGHT means due north. This is a practice aid and has no effect on scoring.
 - W/S or ↑/↓ pitch, A/D or ←/→ roll. Release to hold. Tilt against motion to brake and level to coast. Q reduces descent and E increases it, each by 1 ft/s.
 - Space skips to P66, dismisses a safe landing sequence or retries from results. R restarts immediately at P66 in manual play. Esc pauses or resumes the cockpit, effects and radio. Losing focus or hiding the tab pauses the game. Resume explicitly.
@@ -24,7 +25,7 @@ CMD compares actual with requested vertical speed. MATCH is within 0.5 ft/s. FAS
 
 The recording is NASA air-to-ground via DVIDS 32156, left channel. Calls describe Apollo 11, including its 60 and 30 second warnings. **Fly the instruments** when the calls disagree. The radio runs at original speed. Skip and retry use clip second 47. If the device or recording is unavailable a message appears and flight runs silently.
 
-Dust begins faintly below 100 ft. Thrust drives broken bands of dust across the terrain. Tilt shifts the centre and drift leaves dust behind Eagle. Gaps briefly reveal surface detail as you descend. The lander's shadow softens under thicker bands and becomes sharper through gaps. Use the gauges for drift and descent. First pad contact lights the blue lens, ends control and cuts the engine automatically. It can also happen on a crash. The final readings freeze at impact. Separate probe timing and mechanical settling remain open.
+Dust begins faintly below 100 ft. Thrust drives broken bands of dust across the terrain. Tilt shifts the centre and drift leaves dust behind Eagle. Gaps briefly reveal surface detail as you descend. The lander's shadow softens under thicker bands and becomes sharper through gaps. Use the gauges for drift and descent. First pad contact lights the blue lens, ends control and cuts the engine automatically. It can also happen on a crash. The final readings freeze at impact. The powered sheet clears within half a second. Faint patches continue outwards and fade by 3.9 seconds. Separate probe timing and mechanical settling remain open.
 
 Only **SAFE LANDING** unlocks the historical contact and report. On early success the game looks for a quiet break to advance to clip second 183. On late flight the recording stops there until success. A safe landing leaves the cockpit visible while dust clears and the exchange plays through 210.8 s, about 28 seconds including the pause before the report. Space shows results immediately. A silent run holds the view for four seconds. Damage, crashes, exhaustion and boundary exit silence the radio and go straight to results.
 
@@ -69,14 +70,14 @@ Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, ori
 
 | Files | Raw | Gzip |
 |---|---:|---:|
-| Initial cockpit | 6,111,505 | 4,420,696 |
+| Initial cockpit | 6,117,594 | 4,423,510 |
 | Radio alone, fetched on activation | 1,410,682 | 1,388,906 |
-| Through flight including radio | 7,522,187 | 5,809,602 |
+| Through flight including radio | 7,528,276 | 5,812,416 |
 | Result HIB alone | 2,442,267 | 2,443,030 |
-| Through results | 9,964,454 | 8,252,632 |
-| Entire public/ including inspection and license | 9,971,339 | 8,255,916 |
+| Through results | 9,970,543 | 8,255,446 |
+| Entire public/ including inspection and license | 9,977,428 | 8,258,730 |
 
-The cockpit uses versioned URLs to avoid stale imports. For future incompatible changes, refresh the `?v=` values with the first ten hex digits of each target file’s SHA-256. Update the `cockpit.js` import in `surround.js` first. Refresh `cockpit.js`, `surround.js`, `chase.js` and `marker.js` in `pilot.js`, then `pilot.js` in `site.js` and `site.js` in both HTML pages. The stylesheet version is in `index.html`.
+The cockpit uses versioned URLs to avoid stale imports. For future incompatible changes, refresh the `?v=` values with the first ten hex digits of each target file’s SHA-256. Update `cockpit.js` in `surround.js` and `dust.js` in `rocks.js` first. Refresh `cockpit.js`, `surround.js`, `chase.js`, `dust.js` and `marker.js` in `pilot.js`, then `pilot.js`, `dust.js`, `sky.js` and `rocks.js` in `site.js`. Update `site.js` in both HTML pages. The stylesheet version is in `index.html`.
 
 ## Landing replay
 
