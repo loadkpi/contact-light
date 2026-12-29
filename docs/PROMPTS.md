@@ -1812,3 +1812,17 @@ Add cockpit variant D (?cab=dark). Keep A, B, C.
 ````text
 The requested module './cockpit.js' does not provide an export named 'classicTaper'
 ````
+
+## 054 · Received 2026-12-29T11:41:35+02:00
+
+````text
+Add cockpit variant E (?cab=3d). Keep A, B, C, D.
+
+1. Start from D. Replace the flat window frame with real 3D geometry near the camera: a thick window surround with depth, lit by the sun, the sight scale on the glass
+as a separate plane, and the top edge of the panel below the window.
+Not a full cabin interior.
+2. Depth comes from motion. Shift the eye point slightly with tilt and acceleration, so the frame moves against the ground. Subtle. Add an off switch (?sway=0).
+3. Keep the instrument strip from D.
+4. Keep physics, replays, collisions, radio sync and boulder visibility unchanged. Measure Iris Xe FPS at 75% and ?scale=1, before and after.
+5. Show me D and E side by side at 400 ft, 100 ft and 20 ft, level and tilted 18° aft.
+````

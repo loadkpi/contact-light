@@ -9,6 +9,7 @@ import {panel,pose,instruments,fov,baffle,windowCull,classicTaper,darkTaper} fro
 
 import {approach,duration,guidanceText} from './approach.js';
 import {plume,decay} from './dust.js';
+import {surround} from './surround.js?v=1e1f5a76bc';
 import {chasePose,chaseFov,exterior} from './chase.js';
 
 export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false,radio=null,shadow=null,withApproach=false,view={}) {
@@ -23,7 +24,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
   const update=cockpit && panel();
   const cull=cockpit && windowCull(camera,scene);
   const fit=cockpit && baffle(camera,scene);
-  let lastTaper;
+  let lastTaper,surroundView;
   const intro=cockpit && document.querySelector('#intro');
   const status=cockpit && document.querySelector('#status');
   const integrated=automatic==='integrated';
@@ -226,15 +227,17 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     const {clientWidth:w,clientHeight:h} = canvas;
     const width = Math.max(1,Math.round(w*scale)), height = Math.max(1,Math.round(h*scale));
     const lens=chase?chaseFov:cockpit?fov:55;
-    // A and D share the exact projection. Compare can change the opening without resizing.
-    const taper=cockpit && canvas.parentElement?.classList.contains('dark')?darkTaper:classicTaper;
+    // E's solid surround writes depth itself. Allow the full frustum as the eye moves.
+    const cabin=cockpit && canvas.parentElement?.classList;
+    const depth=cabin && cabin.contains('depth');
+    const taper=depth?0:cabin && cabin.contains('dark')?darkTaper:classicTaper;
     const resize=canvas.width!==width || canvas.height!==height;
     if (resize || camera.aspect!==w/h || camera.fov!==lens || taper!==lastTaper) {
       if(resize) renderer.setSize(width,height,false);
       camera.fov=lens;
       camera.aspect = w/h;
       camera.updateProjectionMatrix();
-      if(cockpit) fit(!chase,taper);
+      if(cockpit) fit(!chase && !depth,taper);
       lastTaper=taper;
     }
     stats.size=width+"×"+height;
@@ -246,6 +249,11 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
       }
       lander.update(s);
     } else pose(camera,s,cockpit);
+    if(depth && !chase) {
+      surroundView??=surround(camera,view.sun);
+      surroundView.align(s,view.sway!==false);
+    }
+    if(surroundView) surroundView.frame.visible=depth && !chase;
     if(lander) lander.body.visible=chase;
     const surface=s.tick<0?(ground.approach??ground):ground;
     ground.decorate?.(s,plume(s,surface,ending?elapsed:0),chase);

@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contact Light • Apollo 11</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./cabin.css?v=9c5a6504b2">
+<link rel="stylesheet" href="./cabin.css?v=c8b4df2922">
 <script>
 addEventListener('hashchange',()=>{ if(location.hash) location.replace('./inspect.html'+location.hash); });
 if (location.hash || new URLSearchParams(location.search).has('flight'))
@@ -12,8 +12,12 @@ if (location.hash || new URLSearchParams(location.search).has('flight'))
 </script>
 <main>
 <script>
-const cabin=new URLSearchParams(location.search).get('cab');
-document.querySelector('main').className=['inboard','split','dark'].includes(cabin)?cabin:'classic';
+const requestedCabin=new URLSearchParams(location.search).get('cab');
+const cabin=['inboard','split','dark','3d'].includes(requestedCabin)?requestedCabin:'classic';
+function setCabin(name) {
+  document.querySelector('main').className=name==='3d'?'dark depth':name;
+}
+setCabin(cabin);
 document.body.classList.toggle('original',new URLSearchParams(location.search).get('faces')==='original');
 </script>
   <canvas aria-label="View west from Eagle"></canvas>
@@ -72,6 +76,7 @@ document.body.classList.toggle('original',new URLSearchParams(location.search).g
     <button value="inboard">B · Inboard</button>
     <button value="split">C · Split</button>
     <button value="dark">D · Dark</button>
+    <button value="3d">E · 3D</button>
     <button id="faces">Switch faces</button>
     <button id="fly" disabled>Start descent</button>
   </nav>
@@ -98,23 +103,22 @@ document.body.classList.toggle('original',new URLSearchParams(location.search).g
   <div id="warning" role="alert"></div>
 </main>
 <script type="module">
-import {renderSite} from './site.js?v=63ae2d468e';
+import {renderSite} from './site.js?v=898a260998';
 const params=new URLSearchParams(location.search);
 if (!location.hash && !params.has('flight')) {
   const compare=document.querySelector('#compare');
-  const main=document.querySelector('main');
   if (params.has('compare') && !params.has('replay')) {
     document.querySelector('#intro').hidden=true;
     compare.hidden=false;
     const choices=compare.querySelectorAll('button[value]');
     function select(name) {
-      main.className=name;
+      setCabin(name);
       for(const button of choices) button.setAttribute('aria-pressed',button.value===name);
       window.dispatchEvent(new Event('resize'));
     }
     for(const button of choices) button.onclick=()=>select(button.value);
     document.querySelector('#faces').onclick=()=>document.body.classList.toggle('original');
-    select(main.className);
+    select(cabin);
   }
   renderSite(document.querySelector('canvas'),true).then(()=>{
     const fly=document.querySelector('#fly');

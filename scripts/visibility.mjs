@@ -2,6 +2,7 @@ import {ground} from './ground.mjs';
 import {plume} from '../public/dust.js';
 import {assess} from '../public/touchdown.js';
 import {run,replay,landingReplay,hz,gravity,deg,ft} from '../public/flight.js';
+import {moveEye} from '../public/surround.js';
 import {pose,fov} from '../public/cockpit.js';
 import {PerspectiveCamera, Vector3} from '../public/vendor/three/r180/three.module.js';
 import {boulders} from '../public/rocks.js';
@@ -24,11 +25,12 @@ export function avoidance(speed) {
   const delay=2+15/6, a=gravity*Math.tan(15*deg);
   return {stop:delay*speed+speed*speed/(2*a),divert:delay+Math.sqrt(2*10/a)};
 }
+// A, D and locked E share one projection. The last row uses E's moving eye.
+// Ignore extra peripheral visibility beyond the common opening.
+const layouts=[[1920,886],[1478,1037],[1920,1037],[1920,886,1]];
 export function survey() {
   const rocks=boulders(ground),results=[];
-  // A and D share the first projection. Ignore D's extra peripheral view.
-  const layouts=[[1920,886],[1478,1037],[1920,1037]];
-  for(const [w,h] of layouts) {
+  for(const [w,h,sway=0] of layouts) {
     const camera=new PerspectiveCamera(fov,w/h,.25,85000);
     for(const rock of rocks) {
       const trial=run(ground,replay);
@@ -43,6 +45,7 @@ export function survey() {
         const s=trial.state;
         if(s.x<=rock.x || plume(s,ground)) {arrival=t;break;}
         pose(camera,s);
+        if(sway) moveEye(camera,s);
         camera.updateMatrixWorld();
         const uv=points.map(p=>p.clone().project(camera));
         if(!uv.every(p=>p.z<1 && inside(.5+.5*p.x,.5-.5*p.y))) continue;
@@ -53,7 +56,7 @@ export function survey() {
         first??={w,h,x:rock.x,t,width,height,speed,range:camera.position.distanceTo(rock.centre),...avoidance(speed)};
         last=t;
       }
-      results.push({...first,x:rock.x,last,arrival,warning:arrival-first?.t});
+      results.push({...first,sway,x:rock.x,last,arrival,warning:arrival-first?.t});
     }
   }
   return results;
@@ -74,7 +77,7 @@ export function bowls() {
       maxSlope=Math.max(maxSlope,slope);
       if(slope>6) patch.push(new Vector3(i,ground(i,j),j));
     }
-    for(const [w,h] of [[1920,886],[1478,1037],[1920,1037]]) {
+    for(const [w,h,sway=0] of layouts) {
       const camera=new PerspectiveCamera(fov,w/h,.25,85000);
       const f=run(ground,replay);
       let first;
@@ -83,11 +86,12 @@ export function bowls() {
         f.advance(i*100);
         const s=f.state;
         if(s.x<=x || plume(s,ground)) {
-          rows.push({x,w,h,maxSlope,...first,until:t,warning:t-first?.t});
+          rows.push({x,w,h,sway,maxSlope,...first,until:t,warning:t-first?.t});
           break;
         }
         if(first) continue;
         pose(camera,s);
+        if(sway) moveEye(camera,s);
         camera.updateMatrixWorld();
         const uv=[];
         for(const a of patch) {

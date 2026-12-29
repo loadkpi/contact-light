@@ -173,7 +173,16 @@ test('all solid rocks clear conservative aperture, size and diversion time at re
   assert.equal(inside(.85,.25),false); // Inside the nominal outline, under the metal stroke.
   assert.equal(inside(.83,.25),true);
   const samples=survey();
-  assert.equal(samples.length,3*rocks.length);
+  assert.equal(samples.length,4*rocks.length);
+  const fixed=samples.filter(r=>r.h===886 && !r.sway);
+  const moving=samples.filter(r=>r.sway);
+  assert.equal(moving.length,rocks.length);
+  for(const [i,r] of moving.entries()) {
+    const d=fixed[i];
+    assert.deepEqual([r.x,r.t,r.last,r.warning],[d.x,d.t,d.last,d.warning]);
+    near(r.width,d.width,.001);
+    near(r.height,d.height,.001);
+  }
   for(const r of samples) {
     assert.ok(r.width*.75>=6 && r.height*.75>=3);
     assert.ok(r.warning>r.divert && r.last-r.t>=1.9);

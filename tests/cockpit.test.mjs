@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Scene,PerspectiveCamera,Vector3} from '../public/vendor/three/r180/three.module.js';
+import {DoubleSide,Group,Mesh,MeshBasicMaterial,Raycaster,Scene,PerspectiveCamera,Vector3} from '../public/vendor/three/r180/three.module.js';
 import {aperture,darkTaper,instruments,pose,fov,sightY} from '../public/cockpit.js';
 import {takeover,deg,ft,seconds,trapped,reserve} from '../public/flight.js';
 import {timings} from '../public/timing.js';
@@ -109,6 +109,84 @@ test('A to D comparison widens the depth mask without moving the eye or advancin
     assert.deepEqual(window.flight.state,initial);
     assert.deepEqual(audio,[]);
   }
+});
+
+import {eyeShift,moveEye,surroundGeometry} from '../public/surround.js';
+
+test('lean responds to tilt and acceleration, keeps the window fixed to Eagle and freezes at cutoff',()=>{
+  const camera=new PerspectiveCamera(fov,1920/886,.25,85000);
+  const s={...takeover(()=>0),pitch:-18*deg,roll:8*deg};
+  const frame=new Group();
+  camera.add(frame);
+  pose(camera,s);
+  const origin=camera.position.clone();
+  const state={...s};
+  moveEye(camera,s,frame);
+  camera.updateMatrixWorld();
+  assert.ok(frame.getWorldPosition(new Vector3()).distanceTo(origin)<1e-10);
+  assert.ok(camera.position.distanceTo(origin)>.01);
+  assert.ok(camera.position.distanceTo(origin)<.03);
+  assert.deepEqual(s,state);
+  assert.notEqual(eyeShift(s).y,eyeShift({...s,thrust:1.3*s.thrust}).y);
+  assert.deepEqual(eyeShift(s),eyeShift({...s,incomingThrust:s.thrust,thrust:0}));
+});
+
+test('rim and panel clear shared sight lines at the limits of eye travel',()=>{
+  const mesh=new Mesh(surroundGeometry(),new MeshBasicMaterial({side:DoubleSide}));
+  const ray=new Raycaster(),camera=new PerspectiveCamera(fov,1,.25,85000);
+  for(const aspect of [1024/630,1920/886,210/82]) {
+    camera.aspect=mesh.scale.x=aspect;
+    camera.updateProjectionMatrix();
+    mesh.updateMatrixWorld();
+    for(const x of [-.022,.022]) for(const y of [-.017,.017]) for(const z of [-.009,.009]) {
+      camera.position.set(x,y,z);
+      camera.updateMatrixWorld();
+      // Project the common aperture corners, plus the bottom centre over the coaming.
+      for(const v of [.12,.35,.91]) for(const side of [-1,0,1]) {
+        ray.setFromCamera({x:side*2*(.455-.461*v),y:1-2*v},camera);
+        assert.equal(ray.intersectObject(mesh).length,0);
+      }
+    }
+    camera.position.set(0,0,0);
+    camera.updateMatrixWorld();
+    for(const x of [-.95,.95]) {
+      ray.setFromCamera({x,y:0},camera);
+      assert.ok(ray.intersectObject(mesh).length>0);
+    }
+  }
+});
+
+test('E reuses one surround, hides it for chase and restores D without moving flight or radio',t=>{
+  const {handlers,canvas,scene,key,audio}=harness(t,()=>0);
+  const camera=scene.children.find(m=>m.isCamera),mask=camera.children[0];
+  const rest=camera.position.clone(),initial=structuredClone(window.flight.state);
+  const noop=()=>{};
+  document.createElement=()=>({getContext:()=>({scale:noop,translate:noop,beginPath:noop,
+    moveTo:noop,lineTo:noop,stroke:noop,strokeText:noop,fillText:noop})});
+  const select=depth=>{
+    canvas.parentElement={classList:{contains:name=>name==='dark'||(depth && name==='depth')}};
+    handlers.resize();
+  };
+  select(true);
+  const frame=camera.children[1];
+  assert.equal(frame.children.length,2);
+  assert.equal(frame.children[1].geometry.type,'PlaneGeometry');
+  assert.equal(mask.visible,false);
+  const offset=camera.position.clone();
+  assert.ok(!offset.equals(rest));
+  key('KeyV',0);
+  assert.equal(frame.visible,false);
+  key('KeyV',1);
+  assert.equal(frame.visible,true);
+  assert.ok(camera.position.equals(offset));
+  select(false);
+  assert.ok(camera.position.equals(rest));
+  assert.equal(mask.visible,true);
+  assert.equal(frame.visible,false);
+  select(true);
+  assert.equal(camera.children.length,2);
+  assert.deepEqual(window.flight.state,initial);
+  assert.deepEqual(audio,[]);
 });
 
 test('frozen intro, controlled pulses, pause, focus safety and fresh takeover',t=>{
