@@ -1769,3 +1769,22 @@ feels more 3D.
 Take a look at how the dust and the nozzle trail appear in the screenshot.
 The nozzle trail looks like a spotlight, and the dust appears too uniform. Or is that how it’s supposed to look? "tmp/Screenshot from 2026-12-29 10-07-54.png"
 ````
+
+## 050 · Received 2026-12-29T10:21:03+02:00
+
+````text
+1. Exhaust. Go with your proposal: much fainter, shorter, more diffuse, no visible edge. No white rays under the lander. In vacuum the plume is almost invisible.
+
+2. Dust. Go with your proposal: irregular bands, temporary gaps showing the ground, asymmetry from drift and tilt, softer centre, no straight radial lines.
+Keep the timing, the shadow and the ground-hugging motion. No particle simulation. Check it in both views, cockpit and chase.
+
+3. Instruments in chase view. They are too big and cover the ground under Eagle. Make them smaller and move them to the edges or one narrow strip.
+Same faces and readings, still readable. Do not change the cockpit layouts.
+
+4. Add tmp/ to .gitignore. My screenshots must not get into Git.
+
+5. Keep physics, replays, collisions, radio sync unchanged.
+Measure Iris Xe FPS in chase and cockpit, at 75% and at ?scale=1, before and after.
+
+6. Show me before and after at 100 ft, 20 ft and 10 ft in both views.
+````

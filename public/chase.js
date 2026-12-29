@@ -1,5 +1,5 @@
-import {CylinderGeometry,DoubleSide,Group,Mesh,ShaderMaterial} from './vendor/three/r180/three.module.js';
-import {deg,hz,maximum} from './flight.js';
+import {SphereGeometry,Group,Mesh,ShaderMaterial} from './vendor/three/r180/three.module.js';
+import {deg,maximum} from './flight.js';
 import {eagle,orient,skirt} from './eagle.js';
 
 export const chaseFov=54;
@@ -44,47 +44,42 @@ function hull(sun) {
   }));
 }
 
-// Faint expanding exhaust, clipped by the scene depth buffer. This is a
-// visual throttle cue. The surface sheet still comes from the flight state.
-function exhaustCone() {
-  const shape=new CylinderGeometry(.54,2.2,1,32,1,true).translate(0,-.5,0);
+// A trace at the skirt. Fade to zero at the silhouette and both ends,
+// with just one layer of translucent colour and no light on the ground.
+function exhaust() {
+  const shape=new SphereGeometry(.5,16,12).translate(0,-.5,0);
   const material=new ShaderMaterial({
-    uniforms:{power:{value:0},time:{value:0}},transparent:true,
-    side:DoubleSide,depthWrite:false,
+    uniforms:{power:{value:0}},transparent:true,depthWrite:false,
     vertexShader:`
-      varying float along,edge;
+      varying float glow;
       void main(){
         vec4 v=modelViewMatrix*vec4(position,1.);
-        edge=abs(dot(normalize(normalMatrix*normal),normalize(v.xyz)));
-        along=-position.y;
+        float facing=max(0.,dot(normalize(normalMatrix*normal),normalize(-v.xyz)));
+        glow=facing*facing*(1.+position.y);
         gl_Position=projectionMatrix*v;
       }`,
     fragmentShader:`
-      uniform float power,time;
-      varying float along,edge;
+      uniform float power;
+      varying float glow;
       void main(){
-        float fade=(1.-along)*(1.-along);
-        float flux=.94+.06*sin(31.*along-22.*time);
-        vec3 col=mix(vec3(.64,.79,1.),vec3(1.,.86,.64),fade);
-        gl_FragColor=vec4(col,flux*power*fade*smoothstep(.04,.8,edge));
+        gl_FragColor=vec4(.84,.76,.62,.09*power*glow);
       }`
   });
-  const cone=new Mesh(shape,material);
-  cone.position.y=skirt;
-  return cone;
+  const jet=new Mesh(shape,material);
+  jet.position.y=skirt;
+  return jet;
 }
 
 export function exterior(sun) {
-  const body=new Group(),jet=exhaustCone();
+  const body=new Group(),jet=exhaust();
   body.add(hull(sun),jet);
   function update(s) {
     body.position.set(s.x,s.y,s.z);
     orient(body,s);
     const power=Math.sqrt(Math.max(0,s.thrust)/maximum);
     jet.visible=power>0;
-    jet.scale.y=3+6*power;
+    jet.scale.y=.6+1.2*power;
     jet.material.uniforms.power.value=power;
-    jet.material.uniforms.time.value=s.tick/hz;
   }
   return {body,update};
 }

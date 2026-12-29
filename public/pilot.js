@@ -14,6 +14,12 @@ import {chasePose,chaseFov,exterior} from './chase.js';
 export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false,radio=null,shadow=null,withApproach=false,view={}) {
   const camera = new PerspectiveCamera(cockpit?fov:55,1,.25,85000);
   let chase=cockpit && view.chase===true,lander;
+  // Select the strip before measuring the canvas, including on paused switches.
+  function setView() {
+    canvas.setAttribute?.('data-view',chase?'chase':'cockpit');
+    canvas.setAttribute?.('aria-label',chase?'Behind Eagle, looking west':'View west from Eagle');
+  }
+  if(cockpit) setView();
   const update=cockpit && panel();
   const cull=cockpit && windowCull(camera,scene);
   const fit=cockpit && baffle(camera,scene);
@@ -105,6 +111,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
       e.preventDefault();
       if(e.type==='keydown' && !e.repeat) {
         chase=!chase;
+        setView();
         draw();
       }
       return;
@@ -224,11 +231,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
       camera.fov=lens;
       camera.aspect = w/h;
       camera.updateProjectionMatrix();
-      if(cockpit) {
-        fit(!chase);
-        canvas.setAttribute?.('data-view',chase?'chase':'cockpit');
-        canvas.setAttribute?.('aria-label',chase?'Behind Eagle, looking west':'View west from Eagle');
-      }
+      if(cockpit) fit(!chase);
     }
     stats.size=width+"×"+height;
     if(chase) {

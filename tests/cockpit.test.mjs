@@ -80,7 +80,7 @@ export function harness(t,ground,automatic=false,scale=.75,approach=false,transp
   const scene=new Scene(),canvas={clientWidth:1366,clientHeight:630};
   fly(canvas,{setSize:(width,height)=>Object.assign(canvas,{width,height}),render(){}},
     scene,ground,automatic,scale,true,transport??radio,null,approach,{chase,sun:new Vector3(1,0,0)});
-  return {handlers,nodes,audio,scene,render:ms=>frame?.(ms),key(code,timeStamp,repeat=false,type='keydown'){
+  return {handlers,nodes,audio,scene,canvas,render:ms=>frame?.(ms),key(code,timeStamp,repeat=false,type='keydown'){
     let blocked=false;
     handlers[type]({type,code,timeStamp,repeat,preventDefault(){blocked=true;}});
     assert.ok(blocked);
@@ -343,7 +343,12 @@ test('integrated landing uses unchanged replay through stalls, pauses and retry'
 });
 
 test('V switches during opening, approach, pause and held input without touching radio or state',t=>{
-  const {nodes,audio,scene,render,key}=harness(t,()=>0,false,.75,true);
+  const {nodes,audio,scene,canvas,render,key}=harness(t,()=>0,false,.75,true);
+  // Simulate the inboard cabin. Even a paused switch must resize on its first draw.
+  canvas.setAttribute=(name,value)=>{
+    if(name==='data-view') Object.assign(canvas,value==='chase'
+      ?{clientWidth:1366,clientHeight:630}:{clientWidth:1052,clientHeight:737});
+  };
   const mask=scene.children.find(m=>m.isCamera).children[0];
   const toggle=time=>{
     const f=window.flight,view=f.view;
@@ -352,6 +357,7 @@ test('V switches during opening, approach, pause and held input without touching
     key('KeyV',time,true);
     key('KeyV',time,false,'keyup');
     assert.equal(f.view,view==='cockpit'?'chase':'cockpit');
+    assert.equal(f.stats.size,f.view==='chase'?'1025×473':'789×553');
     assert.equal(mask.visible,f.view==='cockpit');
     assert.equal(scene.children.filter(m=>m.isGroup && m.visible).length,f.view==='chase'?1:0);
     assert.deepEqual([f.state,f.events,audio,f.phase,f.paused],before);

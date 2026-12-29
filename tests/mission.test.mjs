@@ -180,10 +180,24 @@ test('dust follows local clearance, movement and thrust, fades after cutoff with
   near(plume({...s,thrust:6400},flat).density,thick.density/2);
   const moving=plume({...s,x:s.x-1,vx:-1,tick:60},flat);
   assert.equal(moving.vx,-1);
-  assert.equal(moving.x,s.x-1);
+  near(moving.x,thick.x-1);
   assert.equal(moving.time,1);
   const cut={...s,thrust:0,incomingThrust:s.thrust,elapsed:100};
   near(plume(cut,flat,decay/2).density,thick.density/4);
   assert.equal(plume(cut,flat,decay),null);
   assert.equal(plume(takeover(flat),flat),null);
+});
+
+test('dust footprint follows tilt opposite thrust without altering timing or drift',()=>{
+  const ground=()=>2;
+  const s={...takeover(ground),y:5,pitch:0,roll:0};
+  const level=plume(s,ground);
+  near(level.x,s.x);
+  near(level.z,s.z);
+  for(const sign of [-1,1]) {
+    const tilted=plume({...s,pitch:sign*Math.PI/4,roll:-sign*Math.PI/4},ground);
+    near(tilted.x,s.x+sign*3);
+    near(tilted.z,s.z-sign*3*Math.SQRT2);
+    for(const k of ['time','density','vx','vz']) assert.equal(tilted[k],level[k]);
+  }
 });

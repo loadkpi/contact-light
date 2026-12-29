@@ -1,4 +1,4 @@
-import {ft,hz} from './flight.js';
+import {axis,ft,hz} from './flight.js';
 
 export const onset=100*ft, decay=2.4;
 export function plume(s,ground,after=0) {
@@ -7,8 +7,10 @@ export function plume(s,ground,after=0) {
   if(!(height<onset && strength>0 && after<decay)) return null;
   const proximity=1-height/onset;
   const density=Math.min(1,strength*(.32*proximity**2+.73*proximity**8));
+  // Intersect the exhaust axis with a horizontal plane at local ground.
+  const [ax,up,az]=axis(s);
   return {density:density*(1-after/decay)**2,time:(s.elapsed??s.tick/hz)+after,
-    x:s.x,z:s.z,vx:s.vx,vz:s.vz};
+    x:s.x-height*ax/up,z:s.z-height*az/up,vx:s.vx,vz:s.vz};
 }
 
 // Display response only. Let fine detail fade before the final few feet.
@@ -29,15 +31,20 @@ export const sheetShader=`
     // The source was behind the moving vehicle when this material left it.
     d+=jet.zw*min(.75,r/24.);
     r=max(.02,length(d));
-    float theta=atan(d.y,d.x)/6.2831853;
+    // Warp two outward moving fronts with a slow, ground-space field.
+    // Sample across each front in a different direction, avoiding angular
+    // spokes and a persistent seam. Mip 1 of the soil grain is 256².
     float t=dust.y;
-    // Repeat across the angle seam. Angular frequencies are integral.
-    float broad=textureLod(grain,vec2(theta,(r-16.*t)/300.)+vec2(.13,t*.004),3.).r;
-    float streak=textureLod(grain,vec2(theta,(r-23.*t)/1400.),2.).r;
-    float fine=textureLod(grain,vec2(2.*theta+.003*broad,(r-31.*t)/640.),0.).r;
-    float flow=clamp(.49+6.*(broad-.5)+2.4*(streak-.5)+.23*(fine-.5),0.,1.);
-    float spread=(1.-smoothstep(30.,68.,r))*smoothstep(.35,2.4,r);
-    float alpha=spread*dust.x*(.925+.075*flow);
-    float light=(.49+.14*flow)*(1.-.56*shade);
+    float warp=textureLod(grain,(.28*d+vec2(.43,-.35)*t)/256.,1.).r-.5;
+    float front=r+20.*warp;
+    vec2 band=vec2((front-12.*t)*.14,dot(d,vec2(.32,.23))+warp);
+    vec2 ripple=vec2(dot(d,vec2(-.41,.63))-warp,(front-16.*t)*.28);
+    float broad=textureLod(grain,band/256.,1.).r-.5;
+    float fine=textureLod(grain,ripple/512.,0.).r-.5;
+    float flow=smoothstep(-.19,.095,broad+.38*fine+.63*warp);
+    float centre=smoothstep(0.,6.,front);
+    float spread=(1.-smoothstep(30.,68.,r))*(.72+.28*centre);
+    float alpha=spread*dust.x*(.30+.70*flow);
+    float light=(.52+.064*flow+.21*broad+.07*fine)*(1.-.56*shade);
     return mix(base,vec3(1.,.988,.97)*light,alpha);
   }`;
