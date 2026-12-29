@@ -1870,3 +1870,11 @@ visible in cockpit and chase views, also through the dust.
 4. Keep physics, replays, collisions and radio sync unchanged.
 5. Show me the marker from 400 ft, 100 ft and 20 ft in both views.
 ````
+
+## 059 · Received 2026-12-29T17:17:46+02:00
+
+````text
+1) What is supposed to happen at 0 seconds? Check that.
+2) The surface of the moon looks a bit grainy/flickery to me.
+3) Controlling the craft from an external view is easier and more fun. Maybe we should also add camera rotation using the mouse—or is that unnecessary?
+````

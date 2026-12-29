@@ -193,9 +193,14 @@ export const vertexShader = `
 export const fragmentShader = `
   uniform sampler2D detail, region, grain;
   #ifdef LOCAL_SCATTER
+    // Soften fine texture as it recedes during flight. Leave mesh edges,
+    // boulder shading, dust and the orbital inspection views alone.
+    const float groundBias=.35, grainBias=.65;
     uniform sampler2D stones,fieldShade;
     uniform bool chase;
     ${sheetShader}
+  #else
+    const float groundBias=0., grainBias=0.;
   #endif
   #ifdef LANDER_SHADOW
     ${shadowShader}
@@ -212,16 +217,17 @@ export const fragmentShader = `
     #ifdef LOCAL_SCATTER
       // The exterior sees the top surface from above, even at contact.
       // A single ground projection keeps the unmasked view affordable.
-      if(chase) return texture2D(grain,q.xz).r-.5;
+      if(chase) return texture2D(grain,q.xz,grainBias).r-.5;
     #endif
-    return dot(w,vec3(texture2D(grain,q.zy).r,texture2D(grain,q.xz).r,texture2D(grain,q.xy).r))-.5;
+    return dot(w,vec3(texture2D(grain,q.zy,grainBias).r,texture2D(grain,q.xz,grainBias).r,
+                      texture2D(grain,q.xy,grainBias).r))-.5;
   }
   void main(){
     vec2 uv=(p.xz+vec2(512.,409.6))/vec2(1638.4,819.2);
     vec2 wide=(p.xz+vec2(3072.,2048.))/vec2(6553.6,4096.);
     float base=138./255.;
-    float albedo=mix(base,texture2D(region,vec2(wide.x,1.-wide.y)).r,edge(wide));
-    albedo=mix(albedo,texture2D(detail,vec2(uv.x,1.-uv.y)).r,edge(uv));
+    float albedo=mix(base,texture2D(region,vec2(wide.x,1.-wide.y),groundBias).r,edge(wide));
+    albedo=mix(albedo,texture2D(detail,vec2(uv.x,1.-uv.y),groundBias).r,edge(uv));
     vec3 normalDir=normalize(n);
     vec3 w=pow(abs(normalDir),vec3(4.));
     w/=dot(w,vec3(1.));
@@ -232,7 +238,9 @@ export const fragmentShader = `
     float grit=.38*soilAt(p/6.7,w)+.23*soilAt(p/1.53,w)
               +.25*soilAt(q/23.1,w)+.14*soilAt(p/64.7,w);
     #ifdef LOCAL_SCATTER
-      float relief=texture2D(stones,p.xz/32.).r-128./255.;
+      // Keep distinct stones as drift cues while calming the noise between them.
+      grit*=.68;
+      float relief=texture2D(stones,p.xz/32.,groundBias).r-128./255.;
       grit+=.82*relief*(1.-smoothstep(20.,75.,distance(cameraPosition,p)));
     #endif
     float incidence=max(0.,dot(normalDir,sun));

@@ -401,6 +401,28 @@ test('command lamp compares live rates including climb, hover and inclusive band
   }
 });
 
+test('zero on the reserve clock permits powered hover until actual exhaustion',t=>{
+  const {render,nodes,audio}=harness(t,()=>0);
+  nodes.button.onclick();
+  render(0);
+  const s=window.flight.state;
+  Object.assign(s,{pitch:0,roll:0,vx:0,vy:0,vz:0,down:0,prop:trapped+reserve+2});
+  render(1000);
+  assert.equal(nodes.fuel.textContent,'0');
+  assert.ok(s.prop<trapped+reserve && s.thrust>0);
+  assert.equal(window.flight.phase,'manual');
+  render(20000);
+  assert.equal(nodes.fuel.textContent,'0');
+  assert.ok(s.prop>trapped && s.thrust>0);
+  assert.equal(nodes['#report'].hidden,true);
+  render(22000);
+  assert.equal(s.thrust,0);
+  assert.equal(s.prop,trapped);
+  assert.equal(s.result.cause,'fuel');
+  assert.match(nodes['#report'].innerHTML,/ENGINE OUT/);
+  assert.equal(audio.at(-1),'stop');
+});
+
 test('repeat terminal resets clear controls, light and result, drift lesson only once',t=>{
   const ground=(x,z)=>Math.abs(x)<1000 && Math.abs(z)<700?0:NaN;
   const {render,key,nodes}=harness(t,ground);
