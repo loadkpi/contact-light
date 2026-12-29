@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contact Light • Apollo 11</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./cabin.css">
+<link rel="stylesheet" href="./cabin.css?v=9c5a6504b2">
 <script>
 addEventListener('hashchange',()=>{ if(location.hash) location.replace('./inspect.html'+location.hash); });
 if (location.hash || new URLSearchParams(location.search).has('flight'))
@@ -98,7 +98,7 @@ document.body.classList.toggle('original',new URLSearchParams(location.search).g
   <div id="warning" role="alert"></div>
 </main>
 <script type="module">
-import {renderSite} from './site.js';
+import {renderSite} from './site.js?v=63ae2d468e';
 const params=new URLSearchParams(location.search);
 if (!location.hash && !params.has('flight')) {
   const compare=document.querySelector('#compare');

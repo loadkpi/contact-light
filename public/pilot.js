@@ -5,7 +5,7 @@ import {report} from './report.js';
 import {assess} from './touchdown.js';
 import {timings} from "./timing.js";
 
-import {panel,pose,instruments,fov,baffle,windowCull,classicTaper,darkTaper} from './cockpit.js';
+import {panel,pose,instruments,fov,baffle,windowCull,classicTaper,darkTaper} from './cockpit.js?v=0c07c94d29';
 
 import {approach,duration,guidanceText} from './approach.js';
 import {plume,decay} from './dust.js';

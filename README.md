@@ -66,12 +66,14 @@ Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, ori
 
 | Files | Raw | Gzip |
 |---|---:|---:|
-| Initial cockpit | 6,090,100 | 4,412,284 |
+| Initial cockpit | 6,090,152 | 4,412,334 |
 | Radio alone, fetched on activation | 1,410,682 | 1,388,906 |
-| Through flight including radio | 7,500,782 | 5,801,190 |
+| Through flight including radio | 7,500,834 | 5,801,240 |
 | Result HIB alone | 2,442,267 | 2,443,030 |
-| Through results | 9,943,049 | 8,244,220 |
-| Entire public/ including inspection and license | 9,949,921 | 8,247,489 |
+| Through results | 9,943,101 | 8,244,270 |
+| Entire public/ including inspection and license | 9,949,986 | 8,247,553 |
+
+The cockpit update uses versioned URLs so an older browser cache can coexist with the wide window. For future incompatible changes, refresh the `?v=` values with the first ten hex digits of each target file’s SHA-256. Work from `cockpit.js` through `pilot.js` and `site.js` to both HTML pages. The stylesheet version is in `index.html`.
 
 ## Landing replay
 

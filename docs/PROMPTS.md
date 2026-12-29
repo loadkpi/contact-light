@@ -1806,3 +1806,9 @@ Add cockpit variant D (?cab=dark). Keep A, B, C.
 4. Keep physics, replays, collisions, radio sync and boulder visibility unchanged. Measure Iris Xe FPS at 75% and at ?scale=1, before and after.
 5. Show me A and D side by side at 400 ft, 100 ft and 20 ft.
 ````
+
+## 053 · Received 2026-12-29T11:27:13+02:00
+
+````text
+The requested module './cockpit.js' does not provide an export named 'classicTaper'
+````
