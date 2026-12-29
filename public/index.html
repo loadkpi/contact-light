@@ -128,8 +128,9 @@ document.body.classList.toggle('original',new URLSearchParams(location.search).g
   <section id="report" hidden></section>
   <div id="warning" role="alert"></div>
 </main>
+<script type="importmap">{"imports":{"./flight.js":"./flight.js?v=a64f2ff32d"}}</script>
 <script type="module">
-import {renderSite} from './site.js?v=ffcae0a05e';
+import {renderSite} from './site.js?v=0ce2134295';
 const params=new URLSearchParams(location.search);
 if (!location.hash && !params.has('flight')) {
   const compare=document.querySelector('#compare');

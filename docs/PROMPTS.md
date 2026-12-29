@@ -1922,3 +1922,10 @@ I could not find Earth or the Sun. They render, but:
 ````text
 I still can't rotate the camera using a left mouse click.
 ````
+
+## 066 · Received 2026-12-29T23:09:13+02:00
+
+````text
+1. The landing (in the replay) is still not on the marker; it’s 146 ft away from it.
+2. Why is there no sound?
+````

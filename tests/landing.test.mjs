@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Vector3} from '../public/vendor/three/r180/three.module.js';
-import {ft,deg,hz,takeover,step,run,landingReplay,trapped,reserve,replay} from '../public/flight.js';
+import {ft,deg,hz,takeover,step,run,landingReplay,offsetReplay,trapped,reserve,replay} from '../public/flight.js';
 import {assess,grade,points,crossing,radius,padRadius,warning,measures} from '../public/touchdown.js';
 import {pixel,report} from '../public/report.js';
 import {instruments} from '../public/cockpit.js';
@@ -202,13 +202,24 @@ test('projected pad baselines recover local grade even under compound tilt',()=>
   near(m.slope,Math.atan(.1)/deg);
 });
 
-test('landing replay through solid field, full step and irregular clocks agree, benchmark still airborne',()=>{
+test('landing replay stops on the marker through the solid field at both regular and irregular cadence',()=>{
   const a=run(ground,landingReplay,Infinity,assess),b=run(ground,landingReplay,Infinity,assess);
   assert.equal(a.advance(150000),'SAFE LANDING');
   for(let t=0;t<150000;t+=119) b.advance(t);
   assert.deepEqual(a.state,b.state);
+  assert.equal(a.state.tick,8137);
+  near(a.state.prop,362.402693);
+  assert.ok(Math.hypot(a.state.x,a.state.z)<.01*ft);
+  assert.ok(a.state.result.horizontal<.01);
+  assert.equal(a.state.contact,true);
+});
+
+test('offset replay preserves the previous touchdown and benchmark is still airborne at 138 s',()=>{
+  const a=run(ground,offsetReplay,Infinity,assess);
+  assert.equal(a.advance(150000),'SAFE LANDING');
   assert.equal(a.state.tick,8346);
   near(a.state.prop,348.702609);
+  near(Math.hypot(a.state.x,a.state.z)/ft,146.140044);
   const f=run(ground,replay,Infinity,assess);
   assert.equal(f.advance(138000),'');
   near(f.state.prop,353.030836);

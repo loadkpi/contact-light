@@ -391,7 +391,7 @@ export async function renderSite(canvas,cockpit=false) {
     // Limit expensive grazing-angle taps on procedural noise only.
     grain.anisotropy=Math.min(4,grain.anisotropy);
     scene.add(...blocks(grid,material,cockpit));
-    const {fly} = await import("./pilot.js?v=af8eccd8c8");
+    const {fly} = await import("./pilot.js?v=3a6aef2fc3");
     const scale=params.get("scale") ?? (cockpit?"0.75":"1");
     const ground=coreHeight(site,grid);
     if(cockpit) {
@@ -409,7 +409,7 @@ export async function renderSite(canvas,cockpit=false) {
       };
     }
     const replay=params.get('replay');
-    const automatic=cockpit && ['landing','integrated'].includes(replay)?replay:
+    const automatic=cockpit && ['landing','integrated','offset'].includes(replay)?replay:
       mode==="replay" || params.has("replay");
     const approach=cockpit && (automatic==='integrated' || (!automatic && !params.has('compare')));
     let audio=null;

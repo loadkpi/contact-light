@@ -515,7 +515,7 @@ test('natural, skipped and repeated P66 entry agree exactly through first tick',
   }
 });
 
-test('integrated landing uses unchanged replay through stalls, pauses and retry',t=>{
+test('integrated landing reaches the marker through stalls, pauses and retry',t=>{
   t.mock.method(console,'table',()=>{});
   const read=name=>readFileSync(new URL('../public/assets/'+name,import.meta.url));
   const site=JSON.parse(read('site.json'));
@@ -535,8 +535,9 @@ test('integrated landing uses unchanged replay through stalls, pauses and retry'
   key('Escape',60300);
   render(60300);
   for(const ms of [68666,69100,70001,138111,201100,208100]) render(ms);
-  assert.equal(window.flight.state.tick,8346);
-  assert.ok(Math.abs(window.flight.state.prop-348.702609)<1e-6);
+  assert.equal(window.flight.state.tick,8137);
+  assert.ok(Math.abs(window.flight.state.prop-362.402693)<1e-6);
+  assert.equal(nodes.siteRange.textContent,'0 FT · ON SITE');
   assert.equal(window.flight.phase,'landing');
   assert.ok(frames.at(-1).density>.8);
   assert.equal(scene.children.find(m=>m.isGroup).children[1].visible,false);

@@ -1,5 +1,5 @@
 import {PerspectiveCamera} from './vendor/three/r180/three.module.js';
-import {run,replay,landingReplay,endTick,hz,ft,deg,seconds,reserve,trapped} from './flight.js';
+import {run,replay,landingReplay,offsetReplay,endTick,hz,ft,deg,seconds,reserve,trapped} from './flight.js';
 
 import {marker} from './marker.js?v=a472b0bdf8';
 import {report} from './report.js';
@@ -64,7 +64,8 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
       if (ready) radio?.restart(duration+offset);
     }
     const benchmark=automatic===true;
-    flight = run(ground,benchmark?replay:automatic?landingReplay:[],benchmark?endTick:Infinity,
+    const inputs=automatic==='offset'?offsetReplay:landingReplay;
+    flight = run(ground,benchmark?replay:automatic?inputs:[],benchmark?endTick:Infinity,
       cockpit && !benchmark?assess:null);
     if(fromStart) Object.assign(flight.state,path(-duration*hz));
     stats = timings();
@@ -173,7 +174,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
   if(!ready) {
     const button=intro.querySelector('button');
     button.disabled=false;
-    button.textContent=integrated?'Start landing replay':'Start descent';
+    button.textContent=integrated?'Start replay with radio':'Start descent';
     button.onclick=()=>begin(!!path);
   }
 
@@ -293,7 +294,8 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
       } else if(chase && orbit.dragging && !paused && !reading.edge) {
         reading.message='Drag with either button　 Earth ↓ ¼ screen　 Sun ← ⅓ screen and slightly down　 Release to reset';
       } else if(!reading.edge && s.tick<5*hz) {
-        reading.message=(automatic?'P66 · Replay':'P66 · You have control')+
+        const mode=automatic && !integrated?'Silent replay':automatic?'Replay':'You have control';
+        reading.message='P66 · '+mode+
           '　 W S Pitch　 A D Roll　 Q E Less / more down　 V View　 M Marker　 Esc Pause'+
           (chase?'　 Drag with either button':'');
       }

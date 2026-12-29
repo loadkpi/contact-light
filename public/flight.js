@@ -115,6 +115,20 @@ export function run(ground,events=[],limit=Infinity,assess=null) {
   };
 }
 
-// One additional left bank and recovery arrests part of the northward drift.
-export const landingReplay=[...replay,[6000,'KeyA',true],[6060,'KeyA',false],
+// Preserve the earlier safe flight for comparing recorded measurements.
+export const offsetReplay=[...replay,[6000,'KeyA',true],[6060,'KeyA',false],
   [6060,'KeyD',true],[6120,'KeyD',false]];
+
+// Separate demonstration aimed at the mapped LM. Apply ordinary key edges
+// at 60 Hz. The final counter-tilt cancels drift before the last 9 ft.
+export const landingReplay=[
+  [0,'KeyW',true],[20,'KeyW',false],[30,'KeyA',true],[34,'KeyA',false],
+  [90,'KeyD',true],[106,'KeyD',false],
+  [960,'KeyQ',true],[1040,'KeyQ',false],
+  [1470,'KeyA',true],[1486,'KeyA',false],
+  [3187,'KeyA',true],[3193,'KeyS',true],[3203,'KeyA',false],[3253,'KeyS',false],
+  [4889,'KeyW',true],[4989,'KeyW',false],[4996,'KeyD',true],[5012,'KeyD',false],
+  [5700,'KeyQ',true],[5701,'KeyQ',false],
+  [7294,'KeyA',true],[7324,'KeyA',false],[7331,'KeyS',true],[7401,'KeyS',false],
+  [7534,'KeyD',true],[7564,'KeyD',false],[7575,'KeyW',true],[7645,'KeyW',false]
+];
