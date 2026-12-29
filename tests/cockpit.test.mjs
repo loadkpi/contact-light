@@ -80,7 +80,11 @@ export function harness(t,ground,automatic=false,scale=.75,approach=false,transp
   Object.assign(globalThis,globals);
   t.after(()=>{for(const key of Object.keys(globals)) delete globalThis[key];});
   const radio=Object.fromEntries(['activate','restart','pause','resume','stop'].map(k=>[k,()=>audio.push(k)]));
-  const scene=new Scene(),canvas={clientWidth:1366,clientHeight:630};
+  const scene=new Scene(),canvas={clientWidth:1366,clientHeight:630,
+    addEventListener:(type,fn)=>handlers[type]=fn,
+    setPointerCapture(id){this.capture=id;},
+    hasPointerCapture(id){return this.capture===id;},
+    releasePointerCapture(){this.capture=null;}};
   fly(canvas,{setSize:(width,height)=>Object.assign(canvas,{width,height}),render(){}},
     scene,ground,automatic,scale,true,transport??radio,null,approach,{chase,sun:new Vector3(1,0,0)});
   return {handlers,nodes,audio,scene,canvas,render:ms=>frame?.(ms),key(code,timeStamp,repeat=false,type='keydown'){
@@ -609,6 +613,80 @@ test('V switches during opening, approach, pause and held input without touching
   key('KeyR',3510);
   assert.equal(window.flight.view,'chase');
   assert.equal(scene.children.filter(m=>m.isGroup).length,1);
+});
+
+test('right-drag belongs to chase only and paused inspection leaves controls and radio alone',t=>{
+  const {handlers,canvas,key,nodes,scene,render,audio}=harness(t,()=>0);
+  const camera=scene.children.find(m=>m.isCamera);
+  function pointer(type,x=600,button=2) {
+    let prevented=false;
+    handlers[type]({pointerId:7,clientX:x,clientY:240,button,buttons:2,
+      preventDefault(){prevented=true;}});
+    return prevented;
+  }
+  assert.equal(pointer('contextmenu'),false);
+  assert.equal(pointer('pointerdown'),false);
+  nodes.button.onclick();
+  render(0);
+  key('KeyV',1);
+  key('Escape',2);
+  const home=camera.position.clone();
+  const snapshot=()=>structuredClone([window.flight.state,window.flight.events,audio]);
+  const before=snapshot();
+  assert.equal(pointer('contextmenu'),true);
+  assert.equal(pointer('pointerdown',600,0),false);
+  assert.equal(pointer('pointerdown'),true);
+  assert.equal(canvas.capture,7);
+  pointer('pointermove',1283); // 150 degrees around the lander.
+  const turned=camera.position.clone();
+  assert.ok(home.distanceTo(turned)>35);
+  pointer('pointerup');
+  assert.equal(canvas.capture,null);
+  pointer('pointermove',800);
+  assert.ok(camera.position.equals(turned));
+  assert.deepEqual(snapshot(),before);
+  pointer('pointerdown');
+  key('KeyV',3);
+  assert.equal(canvas.capture,null);
+  assert.equal(pointer('contextmenu'),false);
+  key('KeyV',4);
+  assert.ok(camera.position.equals(home));
+});
+
+test('in-flight orbit is limited, eases home after capture loss and leaves replay intact',t=>{
+  const ground=()=>0;
+  const {handlers,scene,canvas,render}=harness(t,ground,true,.75,false,null,true);
+  const camera=scene.children.find(m=>m.isCamera);
+  render(0);
+  const home=camera.quaternion.clone();
+  handlers.pointerdown({pointerId:2,button:2,clientX:700,clientY:300,preventDefault(){}});
+  handlers.pointermove({pointerId:2,buttons:2,clientX:0,clientY:300});
+  render(50);
+  assert.ok(Math.abs(camera.quaternion.angleTo(home)-70*deg)<1e-8);
+  handlers.lostpointercapture({pointerId:2});
+  assert.equal(canvas.capture,null);
+  render(100);
+  render(325);
+  assert.ok(Math.abs(camera.quaternion.angleTo(home)-35*deg)<1e-8);
+  render(550);
+  assert.ok(camera.quaternion.equals(home));
+  const original=run(ground,replay,endTick);
+  original.advance(550);
+  assert.deepEqual(window.flight.state,original.state);
+});
+
+test('orbit keeps the pivot in the same place on screen and the camera above the landing plane',()=>{
+  const s=takeover(()=>0), camera=new PerspectiveCamera(chaseFov,2,.25,85000);
+  const pivot=new Vector3(s.x,s.y+3,s.z);
+  chasePose(camera,s);
+  camera.updateMatrixWorld();
+  const screen=pivot.clone().project(camera);
+  for(const yaw of [-180,-70,0,70,180]) for(const lift of [-12,0,42]) {
+    chasePose(camera,s,{yaw,lift});
+    camera.updateMatrixWorld();
+    assert.ok(camera.position.y>s.y+7);
+    assert.ok(pivot.clone().project(camera).distanceTo(screen)<1e-10);
+  }
 });
 
 test('level chase tracks a tilted Eagle, with nozzle and feet on their physical axes',()=>{

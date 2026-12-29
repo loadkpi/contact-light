@@ -1,12 +1,69 @@
-import {SphereGeometry,Group,Mesh,ShaderMaterial} from './vendor/three/r180/three.module.js';
+import {Euler,Vector3,SphereGeometry,Group,Mesh,ShaderMaterial} from './vendor/three/r180/three.module.js';
 import {deg,maximum} from './flight.js';
 import {eagle,orient,skirt} from './eagle.js';
 
 export const chaseFov=54;
-export function chasePose(camera,s) {
+// Preserve the original off-centre framing. Express the boom from a pivot
+// 3 m above the flight datum in the resting camera's local coordinates.
+const boom=new Vector3(16.8,9.6,-10.5).applyEuler(new Euler(18.5*deg,-108*deg,0,'ZXY'));
+export function chasePose(camera,s,{yaw=0,lift=0}={}) {
   // East and north of the fixed westbound heading. Keep the horizon stable.
-  camera.position.set(s.x+16.8,s.y+12.6,s.z-10.5);
-  camera.rotation.set(-18.5*deg,108*deg,0,'YXZ');
+  camera.rotation.set((-18.5-lift)*deg,(108+yaw)*deg,0,'YXZ');
+  if(!yaw && !lift) camera.position.set(s.x+16.8,s.y+12.6,s.z-10.5);
+  else camera.position.set(s.x,s.y+3,s.z).add(boom.clone().applyQuaternion(camera.quaternion));
+}
+
+export function chaseOrbit(canvas,enabled,frozen,draw) {
+  let drag,home;
+  const orbit={yaw:0,lift:0,release,reset,advance};
+  function release() {
+    home=null;
+    if(!drag) return;
+    const {id}=drag;
+    drag=null;
+    if(canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+  }
+  function reset() {
+    release();
+    orbit.yaw=orbit.lift=0;
+  }
+  // Use the existing display loop. Inspection while paused never advances
+  // a simulation tick or starts a second animation clock.
+  function advance(now) {
+    if(drag) return true;
+    if(!orbit.yaw && !orbit.lift) return false;
+    home??={start:now,yaw:orbit.yaw,lift:orbit.lift};
+    const t=Math.min(1,(now-home.start)/450);
+    const k=1-t*t*(3-2*t);
+    orbit.yaw=home.yaw*k;
+    orbit.lift=home.lift*k;
+    if(t===1) reset();
+    return true;
+  }
+  canvas.addEventListener('contextmenu',e=>{
+    if(enabled()) e.preventDefault();
+  });
+  canvas.addEventListener('pointerdown',e=>{
+    if(!enabled() || e.button!==2 || drag) return;
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+    home=null;
+  });
+  canvas.addEventListener('pointermove',e=>{
+    if(!drag || drag.id!==e.pointerId) return;
+    if(!(e.buttons&2)) return release();
+    const yaw=orbit.yaw+(drag.x-e.clientX)*300/canvas.clientWidth;
+    orbit.yaw=frozen() ? (yaw%360+540)%360-180 : Math.max(-70,Math.min(70,yaw));
+    orbit.lift=Math.max(-12,Math.min(42,orbit.lift+(drag.y-e.clientY)*100/canvas.clientHeight));
+    drag.x=e.clientX;
+    drag.y=e.clientY;
+    if(frozen()) draw();
+  });
+  for(const name of ['pointerup','pointercancel','lostpointercapture']) {
+    canvas.addEventListener(name,e=>{if(drag?.id===e.pointerId) release();});
+  }
+  return orbit;
 }
 
 // Display-referred materials, with fixed local folds in the gold insulation.

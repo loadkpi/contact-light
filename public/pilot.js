@@ -11,7 +11,7 @@ import {panel,pose,instruments,fov,baffle,windowCull,classicTaper,darkTaper} fro
 import {approach,duration,guidanceText} from './approach.js';
 import {plume,decay} from './dust.js';
 import {surround} from './surround.js?v=18691a5535';
-import {chasePose,chaseFov,exterior} from './chase.js';
+import {chasePose,chaseFov,chaseOrbit,exterior} from './chase.js?v=7aa77e8406';
 
 export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false,radio=null,shadow=null,withApproach=false,view={}) {
   const camera = new PerspectiveCamera(cockpit?fov:55,1,.25,85000);
@@ -19,7 +19,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
   // Select the strip before measuring the canvas, including on paused switches.
   function setView() {
     canvas.setAttribute?.('data-view',chase?'chase':'cockpit');
-    canvas.setAttribute?.('aria-label',chase?'Behind Eagle, looking west':'View west from Eagle');
+    canvas.setAttribute?.('aria-label',chase?'Chase view. Right-drag to look around Eagle.':'View west from Eagle');
   }
   if(cockpit) setView();
   const update=cockpit && panel();
@@ -37,6 +37,8 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
   // Elapsed is relative to the most recent start, skip, retry or contact.
   // With sound the audio device is the clock. Silent runs use RAF time.
   const sheet=cockpit && document.querySelector('#report');
+  const orbit=cockpit ? chaseOrbit(canvas,()=>chase && sheet.hidden,
+    ()=>!ready || paused || (!!stop && !ending),draw) : null;
   let hud,taught=false;
   if (!cockpit) {
     document.body.classList.add('flight');
@@ -47,6 +49,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
   const held = new Map();
   let flight,stats,start,last,raf;
   function reset(fromStart=false) {
+    orbit?.reset();
     ending=elapsed=0;
     offset=fromStart?-duration:0;
     cancelAnimationFrame(raf);
@@ -73,6 +76,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     else draw();
   }
   function pause(value) {
+    orbit?.release();
     if (!ready || (stop && !ending) || paused===value) return;
     paused=value;
     cancelAnimationFrame(raf);
@@ -117,6 +121,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
       if(e.type==='keydown' && !e.repeat) {
         if(e.code==='KeyM') showMarker=!showMarker;
         else {
+          orbit.reset();
           chase=!chase;
           setView();
         }
@@ -173,6 +178,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
   }
 
   function results() {
+    orbit.reset();
     cancelAnimationFrame(raf);
     ending=0;
     radio?.stop();
@@ -187,8 +193,9 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     start ??= now-elapsed*1000;
     const previous=elapsed;
     elapsed=radio?.elapsed?.()??Math.max(elapsed,(now-start)/1000);
+    const looking=chase && orbit.advance(now);
     if(ending) {
-      if(previous<decay) draw();
+      if(previous<decay || looking) draw();
       if(elapsed>=ending) results();
       else raf=requestAnimationFrame(frame);
       return;
@@ -248,7 +255,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     }
     stats.size=width+"×"+height;
     if(chase) {
-      chasePose(camera,s);
+      chasePose(camera,s,orbit);
       if(!lander) {
         lander=exterior(view.sun);
         scene.add(lander.body);
@@ -284,7 +291,8 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
         reading.message='Pad contact · Engine off · Controls locked　 Space · See results';
       } else if(!reading.edge && s.tick<5*hz) {
         reading.message=(automatic?'P66 · Replay':'P66 · You have control')+
-          '　 W S Pitch　 A D Roll　 Q E Less / more down　 V View　 M Marker　 Esc Pause';
+          '　 W S Pitch　 A D Roll　 Q E Less / more down　 V View　 M Marker　 Esc Pause'+
+          (chase?'　 Right-drag to look around':'');
       }
       return update(reading);
     }

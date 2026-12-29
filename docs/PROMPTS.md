@@ -1878,3 +1878,9 @@ visible in cockpit and chase views, also through the dust.
 2) The surface of the moon looks a bit grainy/flickery to me.
 3) Controlling the craft from an external view is easier and more fun. Maybe we should also add camera rotation using the mouse—or is that unnecessary?
 ````
+
+## 060 · Received 2026-12-29T17:29:50+02:00
+
+````text
+When I right-click, I see the browser's context menu.
+````
