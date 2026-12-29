@@ -11,6 +11,7 @@ From the repository root, use a current desktop browser with WebGL 2 and Decompr
 Open [Contact Light](http://localhost:8000/). The scene is frozen until **Start descent**. The click enables NASA radio and starts the 47-second approach at mission time 102:42:35. The **AUTO** countdown shows how long until you can steer. Press **Space** to take control immediately with the radio at the matching cue. The amber strip below the instruments gives flying tips. The crew faced a boulder field beyond West Crater. Fly over it and pick level ground. The view and instruments follow a reconstruction up to 102:43:22. At **P66 · You have control**, Eagle is 410 ft above the local surface, moving forward at 50 ft/s and descending at 10 ft/s. Release and press keys again at takeover.
 
 - Press **V** to switch between the default cockpit and the [chase camera](http://localhost:8000/?view=chase). Try this on the opening screen, during flight, or while paused. The camera follows from above and behind Eagle's right side. Watch the legs and body tilt against the level horizon when you brake. Exhaust is barely visible at the nozzle. The same gauges read in vehicle axes in a strip below the terrain, with the contact lamp at upper right. The view persists through a retry. Reloading uses the URL setting.
+- Press **M** at any time to toggle Armstrong's landing marker. It starts on and stays set through retries. [Start with the marker hidden](http://localhost:8000/?marker=0). The cyan ring stays visible through dust and marks the same spot as the white circle on the result map. When it leaves the view, follow the edge arrow. The instrument readout shows horizontal distance in feet and direction from straight ahead (west). For example, 90° RIGHT means due north. This is a practice aid and has no effect on scoring.
 - W/S or ↑/↓ pitch, A/D or ←/→ roll. Release to hold. Tilt against motion to brake and level to coast. Q reduces descent and E increases it, each by 1 ft/s.
 - Space skips to P66, dismisses a safe landing sequence or retries from results. R restarts immediately at P66 in manual play. Esc pauses or resumes the cockpit, effects and radio. Losing focus or hiding the tab pauses the game. Resume explicitly.
 - Clearance reads feet directly below the simulation point. Vertical is actual speed and Command is selected speed in ft/s. The left dot shows motion relative to the centre, forward up, right to the right. Scale expands near zero. Read the two components underneath. The right ball shows tilt against a fixed amber index. FWD/AFT is pitch, L/R roll. The window ticks show body-relative look angles.
@@ -67,14 +68,14 @@ Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, ori
 
 | Files | Raw | Gzip |
 |---|---:|---:|
-| Initial cockpit | 6,102,757 | 4,417,310 |
+| Initial cockpit | 6,108,327 | 4,419,503 |
 | Radio alone, fetched on activation | 1,410,682 | 1,388,906 |
-| Through flight including radio | 7,513,439 | 5,806,216 |
+| Through flight including radio | 7,519,009 | 5,808,409 |
 | Result HIB alone | 2,442,267 | 2,443,030 |
-| Through results | 9,955,706 | 8,249,246 |
-| Entire public/ including inspection and license | 9,962,591 | 8,252,527 |
+| Through results | 9,961,276 | 8,251,439 |
+| Entire public/ including inspection and license | 9,968,161 | 8,254,722 |
 
-The cockpit update uses versioned URLs so an older browser cache can coexist with the wide window. For future incompatible changes, refresh the `?v=` values with the first ten hex digits of each target file’s SHA-256. Work from `cockpit.js` through `surround.js` (both imported by `pilot.js`), then `pilot.js` and `site.js` to both HTML pages. The stylesheet version is in `index.html`.
+The cockpit uses versioned URLs to avoid stale imports. For future incompatible changes, refresh the `?v=` values with the first ten hex digits of each target file’s SHA-256. Update the `cockpit.js` import in `surround.js` first. Refresh `cockpit.js`, `surround.js` and `marker.js` in `pilot.js`, then `pilot.js` in `site.js` and `site.js` in both HTML pages. The stylesheet version is in `index.html`.
 
 ## Landing replay
 
