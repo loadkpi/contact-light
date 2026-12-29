@@ -22,7 +22,7 @@ CMD compares actual with requested vertical speed. MATCH is within 0.5 ft/s. FAS
 
 The recording is NASA air-to-ground via DVIDS 32156, left channel. Calls describe Apollo 11, including its 60 and 30 second warnings. **Fly the instruments** when the calls disagree. The radio runs at original speed. Skip and retry use clip second 47. If the device or recording is unavailable a message appears and flight runs silently.
 
-Dust begins faintly below 100 ft. Thrust drives broken bands of dust across the terrain. Tilt shifts the centre and drift leaves dust behind Eagle. Gaps briefly reveal surface detail as you descend. The lander shadow can remain visible through the dust. Use the gauges for drift and descent. First pad contact lights the blue lens, ends control and cuts the engine automatically. It can also happen on a crash. The final readings freeze at impact. Separate probe timing and mechanical settling remain open.
+Dust begins faintly below 100 ft. Thrust drives broken bands of dust across the terrain. Tilt shifts the centre and drift leaves dust behind Eagle. Gaps briefly reveal surface detail as you descend. The lander's shadow softens under thicker bands and becomes sharper through gaps. Use the gauges for drift and descent. First pad contact lights the blue lens, ends control and cuts the engine automatically. It can also happen on a crash. The final readings freeze at impact. Separate probe timing and mechanical settling remain open.
 
 Only **SAFE LANDING** unlocks the historical contact and report. On early success the game looks for a quiet break to advance to clip second 183. On late flight the recording stops there until success. A safe landing leaves the cockpit visible while dust clears and the exchange plays through 210.8 s, about 28 seconds including the pause before the report. Space shows results immediately. A silent run holds the view for four seconds. Damage, crashes, exhaustion and boundary exit silence the radio and go straight to results.
 
@@ -65,12 +65,12 @@ Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, ori
 
 | Files | Raw | Gzip |
 |---|---:|---:|
-| Initial cockpit | 6,087,938 | 4,411,560 |
+| Initial cockpit | 6,088,419 | 4,411,764 |
 | Radio alone, fetched on activation | 1,410,682 | 1,388,906 |
-| Through flight including radio | 7,498,620 | 5,800,466 |
+| Through flight including radio | 7,499,101 | 5,800,670 |
 | Result HIB alone | 2,442,267 | 2,443,030 |
-| Through results | 9,940,887 | 8,243,496 |
-| Entire public/ including inspection and license | 9,947,759 | 8,246,765 |
+| Through results | 9,941,368 | 8,243,700 |
+| Entire public/ including inspection and license | 9,948,240 | 8,246,969 |
 
 ## Landing replay
 
@@ -128,6 +128,8 @@ Altitude columns give first / second FPS. Pooled FPS uses all counted intervals 
 | Cockpit 100% | after | 36.3 / 59.7 | 51.4 / 60.0 | 49.5 / 60.0 | 52.78 | 48 / 958 | 33.5 |
 
 At 75% both views held about 60 FPS in the new 20 and 10 ft samples. The cockpit ran slower near 100 ft in both passes. At full resolution the first new cockpit run slowed at all three heights and the repeat nearly reached 60 throughout. The samples do not establish a sustained rate or isolate the cost of the new shader. Keep the 75% default and check a continuous foreground flight before drawing a conclusion about frame pacing.
+
+The subsequent dust shadow check used the same setup at 75% only. Both fb78c03 and c814e6e averaged 60.00 FPS in each of the 20 and 10 ft windows in both views. One pass per build, no slow intervals, maximum 16.8 ms. Full scale and sustained performance remain unchecked for the shadow change.
 
 ### Chase camera performance check
 
