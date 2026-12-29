@@ -1794,3 +1794,15 @@ Measure Iris Xe FPS in chase and cockpit, at 75% and at ?scale=1, before and aft
 ````text
 The dust looks better. But when the shadow of the craft falls onto the field of dust, it appears very sharp—as if it shouldn't look that way.
 ````
+
+## 052 · Received 2026-12-29T11:16:43+02:00
+
+````text
+Add cockpit variant D (?cab=dark). Keep A, B, C.
+
+1. Dark cabin: almost black interior, no bright grey gradients, bevels or screws. Only the Moon and the instrument markings glow.
+2. Bigger window, thinner frame. The 3D view should fill most of the screen.
+3. Reuse the narrow instrument strip from chase view. Make sure it stays readable.
+4. Keep physics, replays, collisions, radio sync and boulder visibility unchanged. Measure Iris Xe FPS at 75% and at ?scale=1, before and after.
+5. Show me A and D side by side at 400 ft, 100 ft and 20 ft.
+````

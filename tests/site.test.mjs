@@ -195,7 +195,7 @@ test('restart and cadence-independent checkpoints over rendered terrain',()=>{
 });
 
 import {blocks} from '../public/site.js';
-import {pose,fov,windowCull} from '../public/cockpit.js';
+import {pose,fov,windowCull,darkTaper} from '../public/cockpit.js';
 import {PerspectiveCamera,Scene,Frustum,Matrix4} from '../public/vendor/three/r180/three.module.js';
 
 test('shared contiguous blocks, visible West and continuous cockpit replay sight lines',()=>{
@@ -225,12 +225,17 @@ test('shared contiguous blocks, visible West and continuous cockpit replay sight
       const west=new Vector3(550,ground(550,104),104).project(c);
       assert.ok(Math.abs(west.x)<.2 && Math.abs(west.y)<.8 && west.z<1);
     }
-    for(const [x,y] of [[0,0],[.2,-.4],[-.2,-.4],[0,-.8]]) {
+    function checkGround(x,y,meshes) {
       const ray=new Raycaster();
       ray.setFromCamera(new Vector2(x,y),c);
-      const candidates=visible.filter(m=>ray.ray.intersectsBox(m.geometry.boundingBox));
+      const candidates=meshes.filter(m=>ray.ray.intersectsBox(m.geometry.boundingBox));
       assert.ok(ray.intersectObjects(candidates,false).length>0);
     }
+    for(const [x,y] of [[0,0],[.2,-.4],[-.2,-.4],[0,-.8]]) checkGround(x,y,visible);
+    cull(false,darkTaper);
+    const wide=tiles.filter(m=>m.visible && fr.intersectsObject(m));
+    assert.ok(visible.every(m=>m.visible));
+    for(const x of [-.78,.78]) checkGround(x,-.75,wide);
   }
 });
 

@@ -5,7 +5,7 @@ import {report} from './report.js';
 import {assess} from './touchdown.js';
 import {timings} from "./timing.js";
 
-import {panel,pose,instruments,fov,baffle,windowCull} from './cockpit.js';
+import {panel,pose,instruments,fov,baffle,windowCull,classicTaper,darkTaper} from './cockpit.js';
 
 import {approach,duration,guidanceText} from './approach.js';
 import {plume,decay} from './dust.js';
@@ -23,6 +23,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
   const update=cockpit && panel();
   const cull=cockpit && windowCull(camera,scene);
   const fit=cockpit && baffle(camera,scene);
+  let lastTaper;
   const intro=cockpit && document.querySelector('#intro');
   const status=cockpit && document.querySelector('#status');
   const integrated=automatic==='integrated';
@@ -225,13 +226,16 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     const {clientWidth:w,clientHeight:h} = canvas;
     const width = Math.max(1,Math.round(w*scale)), height = Math.max(1,Math.round(h*scale));
     const lens=chase?chaseFov:cockpit?fov:55;
+    // A and D share the exact projection. Compare can change the opening without resizing.
+    const taper=cockpit && canvas.parentElement?.classList.contains('dark')?darkTaper:classicTaper;
     const resize=canvas.width!==width || canvas.height!==height;
-    if (resize || camera.aspect!==w/h || camera.fov!==lens) {
+    if (resize || camera.aspect!==w/h || camera.fov!==lens || taper!==lastTaper) {
       if(resize) renderer.setSize(width,height,false);
       camera.fov=lens;
       camera.aspect = w/h;
       camera.updateProjectionMatrix();
-      if(cockpit) fit(!chase);
+      if(cockpit) fit(!chase,taper);
+      lastTaper=taper;
     }
     stats.size=width+"×"+height;
     if(chase) {
@@ -245,7 +249,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     if(lander) lander.body.visible=chase;
     const surface=s.tick<0?(ground.approach??ground):ground;
     ground.decorate?.(s,plume(s,surface,ending?elapsed:0),chase);
-    if(cockpit) cull(chase);
+    if(cockpit) cull(chase,taper);
     if(shadow) {
       renderer.info.reset();
       shadow(s);

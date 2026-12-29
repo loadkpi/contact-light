@@ -14,8 +14,8 @@ export function pose(camera,s,cockpit=true) {
 }
 
 // Conservative envelope around the curved opening in normalized canvas coordinates.
-const taper=.46;
-export function aperture(y) {
+export const darkTaper=.085, classicTaper=.46;
+export function aperture(y,taper=classicTaper) {
   return .5-taper*y;
 }
 
@@ -26,7 +26,7 @@ export function windowCull(camera,scene) {
   const planes=[new Plane(),new Plane()];
   const frustum=new Frustum(),clip=new Matrix4();
   const slope=Math.tan(fov*deg/2);
-  return (chase=false)=>{
+  return (chase=false,taper=classicTaper)=>{
     camera.updateMatrixWorld();
     if(chase) {
       frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
@@ -66,13 +66,13 @@ export function baffle(camera,scene) {
   mesh.renderOrder=-1;
   camera.add(mesh);
   scene.add(camera);
-  return (enabled=true)=>{
+  return (enabled=true,taper=classicTaper)=>{
     mesh.visible=enabled;
     if(!enabled) return;
     const h=Math.tan(fov*deg/2)*.5,w=h*camera.aspect;
     const vertices=[];
     for(const x of [-w,w]) {
-      const a=2*x*aperture(0),b=2*x*aperture(1);
+      const a=2*x*aperture(0,taper),b=2*x*aperture(1,taper);
       vertices.push(x,h,-.5,a,h,-.5,b,-h,-.5,x,h,-.5,b,-h,-.5,x,-h,-.5);
     }
     position.array.set(vertices);
@@ -146,11 +146,15 @@ export function panel(doc=document) {
         <path stroke="#000" opacity=".14" stroke-width="2" d="M0 0V12"/>
       </pattern>
     </defs>
-    <path d="M0 0H1000V1000H0Z ${outline}" fill="url(#metal)" fill-rule="evenodd"/>
-    <path d="M0 0H1000V1000H0Z ${outline}" fill="url(#rib)" fill-rule="evenodd"/>
-    <g class="bracing"><use href="#web"/><use href="#web" transform="translate(1000 0) scale(-1 1)"/></g>
-    ${strokes.map((color,i)=>`<path d="${outline}" fill="none" stroke="${color}" stroke-width="${[69,65,58,43,32,28,12][i]}"/>`).join('')}
-    <path d="${outline}" fill="none" stroke="#82837a" stroke-dasharray="2 53" stroke-width="4" stroke-linecap="round"/>
+    <g class="metal-frame">
+      <path d="M0 0H1000V1000H0Z ${outline}" fill="url(#metal)" fill-rule="evenodd"/>
+      <path d="M0 0H1000V1000H0Z ${outline}" fill="url(#rib)" fill-rule="evenodd"/>
+      <g class="bracing"><use href="#web"/><use href="#web" transform="translate(1000 0) scale(-1 1)"/></g>
+      ${strokes.map((color,i)=>`<path d="${outline}" fill="none" stroke="${color}" stroke-width="${[69,65,58,43,32,28,12][i]}"/>`).join('')}
+      <path d="${outline}" fill="none" stroke="#82837a" stroke-dasharray="2 53" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <path class="dark-frame" fill="#060809" fill-rule="evenodd"
+      d="M0 0H1000V1002H0Z M38 14H962 Q992 14 988 60 L910 932 Q905 986 875 986 H125 Q95 986 90 932 L12 60 Q8 14 38 14Z"/>
     <g stroke="#191913" stroke-width="1.25" fill="none" opacity=".83" style="filter:drop-shadow(0 1px 1px #fffa)">
       <path d="M500 ${1000*sightY(-2)}V${1000*sightY(61)}"/>${marks}
     </g></svg>`;

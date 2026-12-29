@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Scene,PerspectiveCamera,Vector3} from '../public/vendor/three/r180/three.module.js';
-import {aperture,instruments,pose,fov,sightY} from '../public/cockpit.js';
+import {aperture,darkTaper,instruments,pose,fov,sightY} from '../public/cockpit.js';
 import {takeover,deg,ft,seconds,trapped,reserve} from '../public/flight.js';
 import {timings} from '../public/timing.js';
 import {fly} from '../public/pilot.js';
@@ -45,6 +45,8 @@ test('culling envelope contains the full SVG window including curved corners',()
   // contain its two endpoints and its control point. Left side mirrors right.
   for(const [x,y] of [[930,45],[975,45],[944,116],[573,921],[555,960],[528,960]])
     assert.ok(x/1000-.5<aperture(y/1000));
+  for(const [x,y] of [[962,14],[992,14],[988,60],[910,932],[905,986],[875,986]])
+    assert.ok(x/1000-.5<aperture(y/1000,darkTaper));
 });
 
 test('LPD degrees project from fixed eye at level',()=>{
@@ -86,6 +88,28 @@ export function harness(t,ground,automatic=false,scale=.75,approach=false,transp
     assert.ok(blocked);
   }};
 }
+
+test('A to D comparison widens the depth mask without moving the eye or advancing flight',t=>{
+  const {handlers,canvas,scene,key,audio}=harness(t,()=>0);
+  const camera=scene.children.find(m=>m.isCamera),mask=camera.children[0];
+  const projection=camera.projectionMatrix.clone(),eye=camera.matrixWorld.clone();
+  const initial=structuredClone(window.flight.state);
+  const bottomEdge=()=>Math.abs(mask.geometry.attributes.position.getX(2) /
+    mask.geometry.attributes.position.getX(0));
+  for(const dark of [true,false,true]) {
+    canvas.parentElement={classList:{contains:name=>dark && name==='dark'}};
+    handlers.resize();
+    assert.ok(Math.abs(bottomEdge()-2*aperture(1,dark?darkTaper:undefined))<1e-6);
+    key('KeyV',0);
+    assert.equal(mask.visible,false);
+    key('KeyV',1);
+    assert.equal(mask.visible,true);
+    assert.ok(camera.projectionMatrix.equals(projection));
+    assert.ok(camera.matrixWorld.equals(eye));
+    assert.deepEqual(window.flight.state,initial);
+    assert.deepEqual(audio,[]);
+  }
+});
 
 test('frozen intro, controlled pulses, pause, focus safety and fresh takeover',t=>{
   const {handlers,nodes,audio,render,key}=harness(t,()=>0);

@@ -13,7 +13,7 @@ if (location.hash || new URLSearchParams(location.search).has('flight'))
 <main>
 <script>
 const cabin=new URLSearchParams(location.search).get('cab');
-document.querySelector('main').className=['inboard','split'].includes(cabin)?cabin:'classic';
+document.querySelector('main').className=['inboard','split','dark'].includes(cabin)?cabin:'classic';
 document.body.classList.toggle('original',new URLSearchParams(location.search).get('faces')==='original');
 </script>
   <canvas aria-label="View west from Eagle"></canvas>
@@ -71,6 +71,7 @@ document.body.classList.toggle('original',new URLSearchParams(location.search).g
     <button value="classic">A · Classic</button>
     <button value="inboard">B · Inboard</button>
     <button value="split">C · Split</button>
+    <button value="dark">D · Dark</button>
     <button id="faces">Switch faces</button>
     <button id="fly" disabled>Start descent</button>
   </nav>

@@ -50,20 +50,20 @@ main:has(#intro:not([hidden])) canvas[data-view="chase"] ~ :is(.right,#lamp),
 main:has(#intro:not([hidden])) canvas[data-view="chase"] ~ #bank article:nth-child(n+3) {visibility:hidden}
 
 /* Two alternatives keep the same instruments and body-relative sight. */
-main:not(.classic) {background:#17191a}
-main:not(.classic) :is(canvas:not([data-view="chase"]),#frame) {height:96%}
-main:not(.classic) :is(.dial,article,#lamp) {
+main:is(.inboard,.split) {background:#17191a}
+main:is(.inboard,.split) :is(canvas:not([data-view="chase"]),#frame) {height:96%}
+main:is(.inboard,.split) :is(.dial,article,#lamp) {
   border-radius:2px;background:#373c3d;
   box-shadow:inset 1px 1px #747875,inset -2px -2px #151719,0 0 0 3px #111314
 }
-main:not(.classic) article output {background:#101212;border:2px solid #050607;box-shadow:0 1px #686964}
-main:not(.classic) .dial svg {box-shadow:0 0 0 .45vh #131515,0 0 0 .7vh #747774,0 0 0 1vh #171a1a}
-main:not(.classic) .dial {padding:1.55vh .3vw}
-main:not(.classic) .dial svg {height:22vh}
-main:not(.classic) #frame path[fill="url(#rib)"] {display:none}
-main:not(.classic) #frame path[stroke-dasharray] {stroke-dasharray:1 82;stroke:#252321}
-main:not(.classic) #frame #metal stop:nth-child(2) {stop-color:#535653}
-main:not(.classic) #frame #metal stop:last-child {stop-color:#151718}
+main:is(.inboard,.split) article output {background:#101212;border:2px solid #050607;box-shadow:0 1px #686964}
+main:is(.inboard,.split) .dial svg {box-shadow:0 0 0 .45vh #131515,0 0 0 .7vh #747774,0 0 0 1vh #171a1a}
+main:is(.inboard,.split) .dial {padding:1.55vh .3vw}
+main:is(.inboard,.split) .dial svg {height:22vh}
+main:is(.inboard,.split) #frame path[fill="url(#rib)"] {display:none}
+main:is(.inboard,.split) #frame path[stroke-dasharray] {stroke-dasharray:1 82;stroke:#252321}
+main:is(.inboard,.split) #frame #metal stop:nth-child(2) {stop-color:#535653}
+main:is(.inboard,.split) #frame #metal stop:last-child {stop-color:#151718}
 .inboard :is(canvas:not([data-view="chase"]),#frame) {width:77%}
 .inboard #bank {width:22%;right:.5%;height:48%;bottom:5%;flex-direction:column;padding:0;gap:.55vh}
 .inboard #lamp {right:.5%;width:22%;top:1%;bottom:auto;height:8%;justify-content:center}
@@ -84,7 +84,7 @@ main.inboard .right svg {height:29vh}
 .split #lamp {bottom:59%;right:1.3%}
 .split #bank article {background:#212524}
 .split #frame #metal stop:nth-child(2) {stop-color:#272a2a}
-.split:has(#intro:not([hidden])) canvas:not([data-view="chase"]) ~ .left {visibility:hidden}
+:is(.split,.dark):has(#intro:not([hidden])) canvas:not([data-view="chase"]) ~ .left {visibility:hidden}
 .classic .bracing {display:none}
 main.split .dial svg {height:19vh}
 main.inboard .left svg {height:20vh}
@@ -180,8 +180,8 @@ main:has(#report:not([hidden])) #lamp[data-on="true"] {
 #auto span+span {font-size:.76em;color:#eee9dc}
 #auto kbd {font:inherit;background:#eee9dc;color:#101314;padding:.1em .45em;border-radius:.16em}
 
-/* Chase uses one instrument strip below the terrain for every cabin. */
-main:has(canvas[data-view="chase"]) {
+/* The wide cockpit and chase share one strip below the terrain. */
+main.dark,main:has(canvas[data-view="chase"]) {
   #status,#auto {left:50%}
   .dial,#bank {top:auto;bottom:4.7%;height:13%;padding:0}
   .dial {
@@ -204,4 +204,27 @@ main:has(canvas[data-view="chase"]) {
   #bank article {gap:.8vh}
   #bank article output {font-size:min(1.48vw,2.7vh)}
   .dial:before,.dial:after,#bank article:before,#bank article:after {display:none}
+}
+
+main:not(.dark) .dark-frame,.dark .metal-frame {display:none}
+main.dark {
+  background:#060809;
+  .dial,#bank article,#lamp,.dial :is(#velocity,#attitude),#bank output,.tape {
+    background:none;border:0;border-radius:0;box-shadow:none
+  }
+  #bank article {border-left:1px solid #252828}
+  #bank article:last-child {border-right:1px solid #252828}
+  #bank {font-size:.87em}
+  h2 {letter-spacing:.065em;color:#d7d4c6}
+  output {text-shadow:0 0 .45em #ffc27926}
+  .tape {width:23%;right:2.5%}
+  .tape text,#velocity text {font-size:16px}
+  #horizon text {font-size:15px}
+  #lower {fill:#383831}
+  #horizon path.dark {stroke:#e2deca}
+  #horizon text.dark {fill:#e2deca}
+  #keys {background:none;color:#b9b8ab}
+  #keys[data-alert="true"] {color:#ffca72}
+  #lamp {background:#060809;border-radius:0 0 0 .6em;top:0;right:0;padding:1em}
+  #lamp:not([data-on="true"]) i {background:#101a21;box-shadow:none;border:1px solid #36434a}
 }
