@@ -15,7 +15,7 @@ Open [Contact Light](http://localhost:8000/). The scene is frozen until **Start 
 - W/S or ↑/↓ pitch, A/D or ←/→ roll. Release to hold. Tilt against motion to brake and level to coast. Q reduces descent and E increases it, each by 1 ft/s.
 - Space skips to P66, dismisses a safe landing sequence or retries from results. R restarts immediately at P66 in manual play. Esc pauses or resumes the cockpit, effects and radio. Losing focus or hiding the tab pauses the game. Resume explicitly.
 - Clearance reads feet directly below the simulation point. Vertical is actual speed and Command is selected speed in ft/s. The left dot shows motion relative to the centre, forward up, right to the right. Scale expands near zero. Read the two components underneath. The right ball shows tilt against a fixed amber index. FWD/AFT is pitch, L/R roll. The window ticks show body-relative look angles.
-- Est. to reserve gives level-hover seconds before the operating reserve, excluding trapped fuel. Tilt and throttle change consumption. Zero can still leave propellant. See [evidence and reconstruction](SOURCES.md).
+- Est. to reserve gives level-hover seconds before the operating reserve, excluding trapped fuel. Tilt and throttle change consumption. The display rounds down, so 0 can appear just under one second before reserve. You can still fly on reserve for about 20 seconds in a level hover. Land promptly. Burning the last usable propellant in flight ends the attempt with ENGINE OUT. See [evidence and reconstruction](SOURCES.md).
 
 CMD compares actual with requested vertical speed. MATCH is within 0.5 ft/s. FAST and SLOW refer to the commanded direction. At zero command the label gives UP or DOWN. At 100 ft or below, **Vertical** checks actual speed alone. OK (green) through 4 ft/s, HARD (yellow) through 10 and FAST (red) above. A matching command can still be dangerous.
 
@@ -68,12 +68,12 @@ Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, ori
 
 | Files | Raw | Gzip |
 |---|---:|---:|
-| Initial cockpit | 6,108,327 | 4,419,503 |
+| Initial cockpit | 6,108,765 | 4,419,656 |
 | Radio alone, fetched on activation | 1,410,682 | 1,388,906 |
-| Through flight including radio | 7,519,009 | 5,808,409 |
+| Through flight including radio | 7,519,447 | 5,808,562 |
 | Result HIB alone | 2,442,267 | 2,443,030 |
-| Through results | 9,961,276 | 8,251,439 |
-| Entire public/ including inspection and license | 9,968,161 | 8,254,722 |
+| Through results | 9,961,714 | 8,251,592 |
+| Entire public/ including inspection and license | 9,968,599 | 8,254,875 |
 
 The cockpit uses versioned URLs to avoid stale imports. For future incompatible changes, refresh the `?v=` values with the first ten hex digits of each target file’s SHA-256. Update the `cockpit.js` import in `surround.js` first. Refresh `cockpit.js`, `surround.js` and `marker.js` in `pilot.js`, then `pilot.js` in `site.js` and `site.js` in both HTML pages. The stylesheet version is in `index.html`.
 
