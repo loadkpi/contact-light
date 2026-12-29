@@ -1884,3 +1884,9 @@ visible in cockpit and chase views, also through the dust.
 ````text
 When I right-click, I see the browser's context menu.
 ````
+
+## 061 · Received 2026-12-29T17:40:05+02:00
+
+````text
+Why the right one specifically? Could it be the left one, or any mouse button?
+````
