@@ -10,7 +10,7 @@ From the repository root, use a current desktop browser with WebGL 2 and Decompr
 
 Open [Contact Light](http://localhost:8000/). The scene is frozen until **Start descent**. The click enables NASA radio and starts the 47-second approach at mission time 102:42:35. The **AUTO** countdown shows how long until you can steer. Press **Space** to take control immediately with the radio at the matching cue. The amber strip below the instruments gives flying tips. The crew faced a boulder field beyond West Crater. Fly over it and pick level ground. The view and instruments follow a reconstruction up to 102:43:22. At **P66 · You have control**, Eagle is 410 ft above the local surface, moving forward at 50 ft/s and descending at 10 ft/s. Release and press keys again at takeover.
 
-- Press **V** to switch between the default cockpit and the [chase camera](http://localhost:8000/?view=chase). Try this on the opening screen, during flight, or while paused. The camera follows from above and behind Eagle's right side. Watch the legs and exhaust tilt against the level horizon when you brake. The gauges still read in vehicle axes. The view persists through a retry. Reloading uses the URL setting.
+- Press **V** to switch between the default cockpit and the [chase camera](http://localhost:8000/?view=chase). Try this on the opening screen, during flight, or while paused. The camera follows from above and behind Eagle's right side. Watch the legs and body tilt against the level horizon when you brake. Exhaust is barely visible at the nozzle. The same gauges read in vehicle axes in a strip below the terrain, with the contact lamp at upper right. The view persists through a retry. Reloading uses the URL setting.
 - W/S or ↑/↓ pitch, A/D or ←/→ roll. Release to hold. Tilt against motion to brake and level to coast. Q reduces descent and E increases it, each by 1 ft/s.
 - Space skips to P66, dismisses a safe landing sequence or retries from results. R restarts immediately at P66 in manual play. Esc pauses or resumes the cockpit, effects and radio. Losing focus or hiding the tab pauses the game. Resume explicitly.
 - Clearance reads feet directly below the simulation point. Vertical is actual speed and Command is selected speed in ft/s. The left dot shows motion relative to the centre, forward up, right to the right. Scale expands near zero. Read the two components underneath. The right ball shows tilt against a fixed amber index. FWD/AFT is pitch, L/R roll. The window ticks show body-relative look angles.
@@ -22,7 +22,7 @@ CMD compares actual with requested vertical speed. MATCH is within 0.5 ft/s. FAS
 
 The recording is NASA air-to-ground via DVIDS 32156, left channel. Calls describe Apollo 11, including its 60 and 30 second warnings. **Fly the instruments** when the calls disagree. The radio runs at original speed. Skip and retry use clip second 47. If the device or recording is unavailable a message appears and flight runs silently.
 
-Dust begins faintly below 100 ft. Thrust drives shallow radial sheets across the terrain. Fine surface detail fades as you descend. The lander shadow can remain visible through the dust. Use the gauges for drift and descent. First pad contact lights the blue lens, ends control and cuts the engine automatically. It can also happen on a crash. The final readings freeze at impact. Separate probe timing and mechanical settling remain open.
+Dust begins faintly below 100 ft. Thrust drives broken bands of dust across the terrain. Tilt shifts the centre and drift leaves dust behind Eagle. Gaps briefly reveal surface detail as you descend. The lander shadow can remain visible through the dust. Use the gauges for drift and descent. First pad contact lights the blue lens, ends control and cuts the engine automatically. It can also happen on a crash. The final readings freeze at impact. Separate probe timing and mechanical settling remain open.
 
 Only **SAFE LANDING** unlocks the historical contact and report. On early success the game looks for a quiet break to advance to clip second 183. On late flight the recording stops there until success. A safe landing leaves the cockpit visible while dust clears and the exchange plays through 210.8 s, about 28 seconds including the pause before the report. Space shows results immediately. A silent run holds the view for four seconds. Damage, crashes, exhaustion and boundary exit silence the radio and go straight to results.
 
@@ -65,12 +65,12 @@ Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, ori
 
 | Files | Raw | Gzip |
 |---|---:|---:|
-| Initial cockpit | 6,086,688 | 4,411,127 |
+| Initial cockpit | 6,087,938 | 4,411,560 |
 | Radio alone, fetched on activation | 1,410,682 | 1,388,906 |
-| Through flight including radio | 7,497,370 | 5,800,033 |
+| Through flight including radio | 7,498,620 | 5,800,466 |
 | Result HIB alone | 2,442,267 | 2,443,030 |
-| Through results | 9,939,637 | 8,243,063 |
-| Entire public/ including inspection and license | 9,946,509 | 8,246,332 |
+| Through results | 9,940,887 | 8,243,496 |
+| Entire public/ including inspection and license | 9,947,759 | 8,246,765 |
 
 ## Landing replay
 
@@ -107,6 +107,27 @@ The original 138 s benchmark remains independent of gear assessment. With the ne
 The integrated replay uses negative approach ticks from −2820 and a separate approach timing row. Manual tick zero is always P66. Events are [tick, key code, pressed] before integration. Checkpoints every 30 s plus final include east/up/south position, velocity, radians, total DPS kg and thrust N. At tick 8280 expect (13.037939, −0.241576, 36.974657) m, (−0.677586, −0.304800, −0.615557) m/s and 353.030836 kg. Compare the same tick across runs. Node requires exact equality within one runtime at 30/60/144 Hz and irregular intervals, plus 0.000001 m or kg tolerance against rounded checkpoints. This precision is for regression only.
 
 Each row reports FPS, interval count, slow count and percentage, mean/max and nearest-rank p50/p95/p99 in ms, mean draw calls and submitted triangles. FPS uses animation-frame intervals excluding load and pauses, grouped by the simulation time at interval start. Slow means over 33⅓ ms. Worst means highest mean interval. A stalled last frame can overshoot 138 s in wall time. Report browser, GPU, canvas size and phase table for two runs.
+
+### Dust and chase strip performance
+
+Compared d9435a3 (before) and c5edefb (after) in Linux headless Chrome 159, ANGLE Mesa Intel Iris Xe ADL GT2, OpenGL 4.6, on AC power. Classic 1920 × 1080 viewport, default antialiasing. Terrain buffers were 1440 × 665 at 75% and 1920 × 886 with `?scale=1`.
+
+Use the silent landing replay. Start at time zero. For each of ticks 4120, 7116 and 7725, jump to 2.2 s before the tick. Drive the game with native animation-frame timestamp offsets for 3.7 s, counting intervals ending after the first 0.7 s. Exclude seeks and screenshots. Test chase then cockpit, 75% then full in each. First pass ran the baseline suite followed by the new build. Second pass paired the new build then baseline for each setting.
+
+Altitude columns give first / second FPS. Pooled FPS uses all counted intervals divided by their total duration, about 18 seconds per row. Slow intervals exceed 33⅓ ms. Results reflect short samples around the indicated clearances.
+
+| Camera and scale | Build | 100 ft | 20 ft | 10 ft | Pooled FPS | Slow / intervals | Max ms |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Chase 75% | before | 48.4 / 58.7 | 60.0 / 60.0 | 60.0 / 60.0 | 57.85 | 16 / 1047 | 33.4 |
+| Chase 75% | after | 60.0 / 59.7 | 60.0 / 60.0 | 60.0 / 60.0 | 59.95 | 0 / 1085 | 33.3 |
+| Chase 100% | before | 41.5 / 42.1 | 60.0 / 58.3 | 60.0 / 59.7 | 53.61 | 50 / 972 | 50.0 |
+| Chase 100% | after | 52.7 / 41.9 | 60.0 / 60.0 | 60.0 / 58.7 | 55.53 | 28 / 1006 | 33.4 |
+| Cockpit 75% | before | 59.0 / 57.4 | 60.0 / 60.0 | 60.0 / 59.3 | 59.29 | 6 / 1075 | 33.4 |
+| Cockpit 75% | after | 55.4 / 55.0 | 60.0 / 60.0 | 60.0 / 60.0 | 58.40 | 11 / 1058 | 33.4 |
+| Cockpit 100% | before | 46.4 / 43.8 | 60.0 / 59.3 | 60.0 / 60.0 | 54.92 | 38 / 995 | 33.4 |
+| Cockpit 100% | after | 36.3 / 59.7 | 51.4 / 60.0 | 49.5 / 60.0 | 52.78 | 48 / 958 | 33.5 |
+
+At 75% both views held about 60 FPS in the new 20 and 10 ft samples. The cockpit ran slower near 100 ft in both passes. At full resolution the first new cockpit run slowed at all three heights and the repeat nearly reached 60 throughout. The samples do not establish a sustained rate or isolate the cost of the new shader. Keep the 75% default and check a continuous foreground flight before drawing a conclusion about frame pacing.
 
 ### Chase camera performance check
 
