@@ -7,6 +7,8 @@ import {timings} from '../public/timing.js';
 import {fly} from '../public/pilot.js';
 import {chasePose,chaseFov,exterior} from '../public/chase.js';
 import {bearing,projectSite} from '../public/marker.js';
+import {sunVector} from '../public/site.js';
+import {sky} from '../public/sky.js';
 import {axis} from '../public/flight.js';
 import {points,radius} from '../public/touchdown.js';
 
@@ -552,6 +554,9 @@ test('integrated landing uses unchanged replay through stalls, pauses and retry'
   render(311000);
   assert.deepEqual(frames.at(-1),atPause);
   render(313000);
+  assert.equal(frames.at(-1).density,0);
+  assert.ok(frames.at(-1).residual>0);
+  render(314400);
   assert.equal(frames.at(-1),null);
   render(315000);
   assert.equal(window.flight.phase,'results');
@@ -687,6 +692,52 @@ test('orbit keeps the pivot in the same place on screen and the camera above the
     assert.ok(camera.position.y>s.y+7);
     assert.ok(pivot.clone().project(camera).distanceTo(screen)<1e-10);
   }
+});
+
+test('paused sky drag pans upward from a fixed safe eye and returns on resume',t=>{
+  const {handlers,key,scene,render}=harness(t,()=>0,true,.75,false,null,true);
+  const camera=scene.children.find(m=>m.isCamera);
+  render(0);
+  const home=camera.quaternion.clone();
+  const drag=y=>{
+    handlers.pointerdown({pointerId:1,button:2,clientX:600,clientY:0,preventDefault(){}});
+    handlers.pointermove({pointerId:1,buttons:2,clientX:600,clientY:y});
+    handlers.pointerup({pointerId:1});
+  };
+  key('Escape',1);
+  drag(76);
+  const low=camera.position.clone();
+  drag(420);
+  assert.ok(low.equals(camera.position));
+  const globe=sunVector([59.224389,272.195209]).multiplyScalar(1000).add(low).project(camera);
+  assert.ok(Math.abs(globe.x)<1 && Math.abs(globe.y)<1 && globe.z<1);
+  assert.equal(window.flight.state.tick,0);
+  key('Escape',2);
+  render(10);
+  render(460);
+  assert.ok(camera.quaternion.equals(home));
+});
+
+test('landing sky projects the Horizons directions and angular sizes independent of eye position',()=>{
+  const scene=new Scene(),camera=new PerspectiveCamera(chaseFov,2,.25,85000);
+  const track=sky(scene,sunVector);
+  assert.equal(scene.children.length,2);
+  for(const x of [0,800]) {
+    camera.position.set(x,130,100);
+    track(camera);
+    for(const [index,el,az,diam] of [[0,10.703172,88.805494,1889.744],[1,59.224389,272.195209,6782.707]]) {
+      const mesh=scene.children[index];
+      assert.equal(mesh.material.depthWrite,false);
+      assert.ok(mesh.position.clone().sub(camera.position).normalize().distanceTo(sunVector([el,az]))<1e-8);
+      const limb=sign=>mesh.localToWorld(new Vector3(sign*mesh.geometry.parameters.width/2.5,0,0))
+        .sub(camera.position);
+      assert.ok(Math.abs(limb(1).angleTo(limb(-1))/deg*3600-diam)<.01);
+    }
+  }
+  const {data,width}=scene.children[1].material.uniforms.globe.value.image;
+  let lit=0;
+  for(let i=3;i<data.length;i+=4) if(data[i]) lit++;
+  assert.ok(Math.abs(lit/(Math.PI*(width/2)**2)-.6723)<.01);
 });
 
 test('level chase tracks a tilted Eagle, with nozzle and feet on their physical axes',()=>{

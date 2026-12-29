@@ -1896,3 +1896,14 @@ Why the right one specifically? Could it be the left one, or any mouse button?
 ````text
 1. When moving the mouse, the stars, the sun, and the Earth are not visible—is this realistic, and is it supposed to be this way? 2. When moving the mouse, the stars, the sun, and the Earth are not visible—is this realistic, and is it supposed to be this way? 3. Doesn't the dust from the nozzle disperse rather slowly upon landing?
 ````
+
+## 063 · Received 2026-12-29T17:49:29+02:00
+
+````text
+Go with both proposals.
+
+1. Sky. Keep it starless. Add the Sun disc at its real position and the Earth at its real position and size. Allow more vertical camera rotation while paused so I can see the Earth. The Sun must not blind the view or change the terrain lighting.
+2. Dust after cutoff. Main sheet gone within about 0.5 s. Faint uneven residual patches moving outward for a few more seconds.
+3. Keep physics, replays, collisions and radio sync unchanged.
+4. Show me the Sun, the Earth, and the dust at 0.5 s, 1 s and 3 s after cutoff.
+````

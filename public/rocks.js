@@ -1,5 +1,5 @@
 import {shadowShader} from './shadow.js';
-import {sheetShader} from './dust.js';
+import {sheetShader} from './dust.js?v=f3ab31583a';
 import {Vector3, BufferGeometry, Float32BufferAttribute, Mesh, MeshBasicMaterial, DoubleSide, Ray, Triangle,
   DataTexture, RedFormat, LinearFilter, LinearMipmapLinearFilter, ShaderMaterial} from './vendor/three/r180/three.module.js';
 
@@ -251,7 +251,7 @@ export function scenery(scene,ground,uniforms) {
     shader.fragmentShader='varying vec3 soilPoint; uniform sampler2D grain;\n'+sheetShader+
       (landerMap?shadowShader:'vec2 blocked(vec3 p,float opacity){return vec2(0.);}\n')+
       shader.fragmentShader.replace('#include <colorspace_fragment>',
-        '#include <colorspace_fragment>\ngl_FragColor.rgb=sheet(gl_FragColor.rgb,soilPoint,dust.x>0.?blocked(soilPoint,dust.x):vec2(0.));');
+        '#include <colorspace_fragment>\nfloat veil=dust.x+dust.z;\ngl_FragColor.rgb=sheet(gl_FragColor.rgb,soilPoint,veil>0.?blocked(soilPoint,veil):vec2(0.));');
   };
   const rocks=boulders(ground);
   const sun=uniforms.sun.value;

@@ -6,7 +6,7 @@ import {ft,hz,minimum,maximum,exhaust,seconds,reserve,trapped,takeover,
   mass,axis,gravity,run,landingReplay} from '../public/flight.js';
 import {instruments} from '../public/cockpit.js';
 import {radio,hold,end} from '../public/radio.js';
-import {plume,onset,decay,sheetOpacity} from '../public/dust.js';
+import {plume,onset,cutoff,decay,sheetOpacity} from '../public/dust.js';
 
 const near=(a,b,tol=1e-8)=>assert.ok(Math.abs(a-b)<tol,a+' vs '+b);
 test('registered approach crosses the east join, burns continuously and ends at exact takeover',()=>{
@@ -183,9 +183,28 @@ test('dust follows local clearance, movement and thrust, fades after cutoff with
   near(moving.x,thick.x-1);
   assert.equal(moving.time,1);
   const cut={...s,thrust:0,incomingThrust:s.thrust,elapsed:100};
-  near(plume(cut,flat,decay/2).density,thick.density/4);
+  near(plume(cut,flat,cutoff/2).density,thick.density/16);
   assert.equal(plume(cut,flat,decay),null);
   assert.equal(plume(takeover(flat),flat),null);
+});
+
+test('cutoff clears the powered sheet by half a second and leaves a fading tail for three seconds',()=>{
+  const flat=()=>0;
+  const s={...takeover(flat),y:.1,thrust:0,incomingThrust:12000,elapsed:100};
+  const before=structuredClone(s);
+  const at=t=>plume(s,flat,t);
+  assert.equal(at(0).residual,0);
+  assert.ok(at(.25).density>0 && at(.25).density<.1);
+  for(const time of [.5,1,3]) {
+    const flow=at(time);
+    assert.equal(flow.density,0);
+    assert.ok(flow.residual>0 && flow.residual<.27);
+    assert.equal(flow.after,time);
+    assert.equal(flow.time,100+time);
+  }
+  assert.ok(at(.5).residual>at(1).residual && at(1).residual>at(3).residual);
+  assert.equal(at(3.9),null);
+  assert.deepEqual(s,before);
 });
 
 test('dust footprint follows tilt opposite thrust without altering timing or drift',()=>{

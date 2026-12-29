@@ -208,6 +208,12 @@ main.dark,main:has(canvas[data-view="chase"]) {
   #bank article output {font-size:min(1.48vw,2.7vh)}
   .dial:before,.dial:after,#bank article:before,#bank article:after {display:none}
 }
+canvas[data-view="chase"] ~ #status {
+  top:auto;bottom:19.2%;padding:.52em 1em;font-size:1em
+}
+canvas[data-view="chase"] ~ #status::after {
+  content:"　 Right-drag down to look up";color:#eee9dc;font-weight:normal
+}
 
 main:not(.dark) .dark-frame,.dark .metal-frame {display:none}
 main.dark {

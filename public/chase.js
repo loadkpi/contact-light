@@ -8,9 +8,13 @@ export const chaseFov=54;
 const boom=new Vector3(16.8,9.6,-10.5).applyEuler(new Euler(18.5*deg,-108*deg,0,'ZXY'));
 export function chasePose(camera,s,{yaw=0,lift=0}={}) {
   // East and north of the fixed westbound heading. Keep the horizon stable.
-  camera.rotation.set((-18.5-lift)*deg,(108+yaw)*deg,0,'YXZ');
+  // At the lower end of the boom travel, pan up in place. Continuing
+  // the orbit through the ground would put the eye below the lander.
+  const travel=Math.max(-12,lift);
+  camera.rotation.set((-18.5-travel)*deg,(108+yaw)*deg,0,'YXZ');
   if(!yaw && !lift) camera.position.set(s.x+16.8,s.y+12.6,s.z-10.5);
   else camera.position.set(s.x,s.y+3,s.z).add(boom.clone().applyQuaternion(camera.quaternion));
+  if(lift<travel) camera.rotation.x=(-18.5-lift)*deg;
 }
 
 export function chaseOrbit(canvas,enabled,frozen,draw) {
@@ -55,7 +59,7 @@ export function chaseOrbit(canvas,enabled,frozen,draw) {
     if(!(e.buttons&2)) return release();
     const yaw=orbit.yaw+(drag.x-e.clientX)*300/canvas.clientWidth;
     orbit.yaw=frozen() ? (yaw%360+540)%360-180 : Math.max(-70,Math.min(70,yaw));
-    orbit.lift=Math.max(-12,Math.min(42,orbit.lift+(drag.y-e.clientY)*100/canvas.clientHeight));
+    orbit.lift=Math.max(frozen() ? -86 : -12,Math.min(42,orbit.lift+(drag.y-e.clientY)*100/canvas.clientHeight));
     drag.x=e.clientX;
     drag.y=e.clientY;
     if(frozen()) draw();

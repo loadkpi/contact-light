@@ -9,9 +9,9 @@ import {timings} from "./timing.js";
 import {panel,pose,instruments,fov,baffle,windowCull,classicTaper,darkTaper} from './cockpit.js?v=825454aa7a';
 
 import {approach,duration,guidanceText} from './approach.js';
-import {plume,decay} from './dust.js';
+import {plume,decay} from './dust.js?v=f3ab31583a';
 import {surround} from './surround.js?v=18691a5535';
-import {chasePose,chaseFov,chaseOrbit,exterior} from './chase.js?v=7aa77e8406';
+import {chasePose,chaseFov,chaseOrbit,exterior} from './chase.js?v=8c8d269062';
 
 export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false,radio=null,shadow=null,withApproach=false,view={}) {
   const camera = new PerspectiveCamera(cockpit?fov:55,1,.25,85000);
@@ -267,6 +267,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
       surroundView.align(s,view.sway!==false);
     }
     if(surroundView) surroundView.frame.visible=depth && !chase;
+    view.sky?.(camera);
     if(lander) lander.body.visible=chase;
     const surface=s.tick<0?(ground.approach??ground):ground;
     ground.decorate?.(s,plume(s,surface,ending?elapsed:0),chase);

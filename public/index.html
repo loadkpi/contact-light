@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contact Light • Apollo 11</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./cabin.css?v=036e2390e5">
+<link rel="stylesheet" href="./cabin.css?v=4d37e356d6">
 <script>
 addEventListener('hashchange',()=>{ if(location.hash) location.replace('./inspect.html'+location.hash); });
 if (location.hash || new URLSearchParams(location.search).has('flight'))
@@ -123,13 +123,13 @@ document.body.classList.toggle('original',new URLSearchParams(location.search).g
     <p>Tilt to accelerate. Release to hold that angle. To brake forward drift, tilt AFT with S. Start levelling with W <b>before</b> FWD reaches zero. Level flight preserves drift.</p>
     <p class="note">Pass the boulders beyond West. Aim for level ground, ≤4 ft/s vertical, ≤3 ft/s drift and ≤6° tilt. Green checks vertical speed only. Blue means pad contact and auto cutoff.</p>
     <p class="note">Hover time excludes reserve and trapped fuel. NASA radio follows Apollo 11. Trust your instruments when calls differ.</p>
-    <div class="credits">LROC · NASA / GSFC / Arizona State University<br>LOLA · NASA / GSFC / MIT · PDS　 Radio · NASA / DVIDS 32156<br>Flight &amp; cockpit references · NASA / Grumman<br><a href="./vendor/three/r180/LICENSE">Three.js r180</a>　 Not affiliated with NASA.</div>
+    <div class="credits">LROC · NASA / GSFC / Arizona State University<br>LOLA · NASA / GSFC / MIT · PDS　 Radio · NASA / DVIDS 32156<br>Flight &amp; cockpit · NASA / Grumman　 Sky · JPL Horizons<br><a href="./vendor/three/r180/LICENSE">Three.js r180</a>　 Not affiliated with NASA.</div>
   </div>
   <section id="report" hidden></section>
   <div id="warning" role="alert"></div>
 </main>
 <script type="module">
-import {renderSite} from './site.js?v=2b36fd2225';
+import {renderSite} from './site.js?v=6278db08c5';
 const params=new URLSearchParams(location.search);
 if (!location.hash && !params.has('flight')) {
   const compare=document.querySelector('#compare');

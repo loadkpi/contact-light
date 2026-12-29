@@ -1,4 +1,5 @@
-import {sheetOpacity,sheetShader} from './dust.js';
+import {sheetOpacity,sheetShader} from './dust.js?v=f3ab31583a';
+import {sky} from './sky.js?v=66da5894be';
 import {landerShadow,shadowShader} from './shadow.js';
 import {scatter} from './surface.js';
 import * as THREE from './vendor/three/r180/three.module.js';
@@ -253,7 +254,7 @@ export const fragmentShader = `
     #endif
     vec2 shade=vec2(0.);
     #ifdef LANDER_SHADOW
-      shade=blocked(p,dust.x);
+      shade=blocked(p,dust.x+dust.z);
       daylight*=1.-shade.x;
     #endif
     albedo=mix(albedo,base,.44*filtered.y);
@@ -390,18 +391,19 @@ export async function renderSite(canvas,cockpit=false) {
     // Limit expensive grazing-angle taps on procedural noise only.
     grain.anisotropy=Math.min(4,grain.anisotropy);
     scene.add(...blocks(grid,material,cockpit));
-    const {fly} = await import("./pilot.js?v=bd0cd2e295");
+    const {fly} = await import("./pilot.js?v=669aa74b3c");
     const scale=params.get("scale") ?? (cockpit?"0.75":"1");
     const ground=coreHeight(site,grid);
     if(cockpit) {
-      const {scenery}=await import('./rocks.js');
+      const {scenery}=await import('./rocks.js?v=30dce00cba');
       uniforms.jet={value:new THREE.Vector4()};
-      uniforms.dust={value:new THREE.Vector2()};
+      uniforms.dust={value:new THREE.Vector4()};
       uniforms.chase={value:false};
       const decorate=scenery(scene,ground,uniforms);
       ground.decorate=(s,flow,chase)=>{
         uniforms.chase.value=chase;
-        uniforms.dust.value.set(sheetOpacity(flow?.density??0),flow?.time??0);
+        uniforms.dust.value.set(sheetOpacity(flow?.density??0),flow?.time??0,
+          flow?.residual??0,flow?.after??0);
         if(flow) uniforms.jet.value.set(flow.x,flow.z,flow.vx,flow.vz);
         decorate(s);
       };
@@ -417,7 +419,7 @@ export async function renderSite(canvas,cockpit=false) {
     }
     fly(canvas,renderer,scene,ground,automatic,scale==="0.75" ? .75 : 1,cockpit,audio,shadow,approach,
       {chase:params.get('view')==='chase',sway:params.get('sway')!=='0',
-        marker:params.get('marker')!=='0',sun:uniforms.sun.value});
+        marker:params.get('marker')!=='0',sun:uniforms.sun.value,sky:cockpit ? sky(scene,sunVector) : null});
     canvas.dataset.ready="true";
     return;
   }
