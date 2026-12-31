@@ -1977,3 +1977,9 @@ The big boulders still look rough and alike. From the cockpit each one is a long
 3. The rock itself must read, not only its shadow. Give it visible faces lit by the Sun.
 4. Same rules: positions stay, collisions follow shapes, replays give the same results.
 ````
+
+## 073 · Received 2026-12-31T15:04:20+02:00
+
+````text
+The boulders got worse: now they look man-made, like cut gems placed on a photo. They must look like a natural part of the lunar ground around them — worn, irregular, same grain as the soil, sunk into it. Positions, collisions and replays stay the same.
+````

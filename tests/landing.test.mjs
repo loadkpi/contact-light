@@ -5,7 +5,7 @@ import {ft,deg,hz,takeover,step,run,landingReplay,offsetReplay,trapped,reserve,r
 import {assess,grade,points,crossing,radius,padRadius,warning,measures} from '../public/touchdown.js';
 import {pixel,report} from '../public/report.js';
 import {instruments} from '../public/cockpit.js';
-import {sunVector} from '../public/site.js';
+import {sunVector,vertexShader,fragmentShader} from '../public/site.js';
 import {boulders,obstacleGround,scenery,fieldShade,stone} from '../public/rocks.js';
 import {ground,site} from '../scripts/ground.mjs';
 import {survey,inside,bowls} from '../scripts/visibility.mjs';
@@ -78,13 +78,35 @@ test('rendered facets and edge crossings are solid, decorative clusters never en
   assert.equal(assess(fall(centre.y+1),fall(centre.y-1),ground).cause,'rock');
   const tiles=new Set();
   const g=()=>0;
-  const decorate=scenery({add:m=>tiles.add(m),remove:m=>tiles.delete(m)},g,{sun:{value:new Vector3(.982,.186,-.021)}});
+  const terrain={vertexShader,fragmentShader,defines:{LOCAL_SCATTER:1},uniforms:{sun:{value:sunVector(site.sun)}}};
+  const decorate=scenery({add:m=>tiles.add(m),remove:m=>tiles.delete(m)},g,terrain);
   decorate({...level,y:1});
   assert.equal(tiles.size,26);
   assert.equal(g.obstacles(0,0),0);
   decorate(level);
   assert.equal(tiles.size,1);
   assert.deepEqual(boulders(ground)[0].faces,rock.faces);
+});
+
+test('weathered boulders share soil shading and retain every collision triangle',()=>{
+  const terrain={vertexShader,fragmentShader,defines:{LOCAL_SCATTER:1},uniforms:{sun:{value:sunVector(site.sun)}}};
+  const meshes=[];
+  scenery({add:m=>meshes.push(m)},(x,z)=>ground(x,z),terrain);
+  const [{geometry,material}]=meshes;
+  assert.equal(material.uniforms,terrain.uniforms);
+  assert.equal(material.fragmentShader,fragmentShader);
+  assert.equal(material.defines.WEST_ROCK,1);
+  assert.equal(terrain.defines.WEST_ROCK,undefined);
+  const {position,normal,bed}=geometry.attributes;
+  const vertices=rocks.flatMap(r=>r.faces.flatMap(t=>[t.a,t.b,t.c]));
+  assert.equal(geometry.index.count,vertices.length);
+  assert.equal(position.count,new Set(vertices).size);
+  for(const [i,p] of vertices.entries()) {
+    const k=geometry.index.getX(i);
+    assert.deepEqual(new Vector3().fromBufferAttribute(position,k).toArray(),p.toArray().map(Math.fround));
+    near(bed.getZ(k),p.y-ground(p.x,p.z));
+    near(new Vector3().fromBufferAttribute(normal,k).length(),1);
+  }
 });
 
 test('decorative stones favour small fragments with varied outlines, rotation and burial',()=>{

@@ -182,20 +182,31 @@ export function soil() {
 }
 
 export const vertexShader = `
-  attribute float visibility;
-  attribute vec2 westLight;
+  #ifdef WEST_ROCK
+    attribute vec3 bed;
+    varying vec3 soilBed;
+  #else
+    attribute float visibility;
+    attribute vec2 westLight;
+  #endif
   varying vec3 p, n;
   varying float lit;
   varying vec2 filtered;
   void main(){
-    p=position; n=normal; lit=visibility; filtered=westLight;
+    p=position; n=normal;
+    #ifdef WEST_ROCK
+      soilBed=bed;
+      lit=1.;
+      filtered=vec2(0.);
+    #else
+      lit=visibility; filtered=westLight;
+    #endif
     gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
   }`;
 export const fragmentShader = `
   uniform sampler2D detail, region, grain;
   #ifdef LOCAL_SCATTER
-    // Soften fine texture as it recedes during flight. Leave mesh edges,
-    // boulder shading, dust and the orbital inspection views alone.
+    // Soften fine texture as it recedes during flight.
     const float groundBias=.35, grainBias=.65;
     uniform sampler2D stones,fieldShade;
     uniform bool chase;
@@ -210,6 +221,15 @@ export const fragmentShader = `
   varying vec3 p, n;
   varying float lit;
   varying vec2 filtered;
+  #ifdef WEST_ROCK
+    varying vec3 soilBed;
+    // Sample the same regolith at broader scales to break up highlights.
+    // These world-space variations affect light only, never the silhouette.
+    vec3 wear(vec3 q) {
+      return vec3(texture2D(grain,q.zy).r,texture2D(grain,q.xz).r,
+                  texture2D(grain,q.xy).r)-.5;
+    }
+  #endif
   float edge(vec2 uv) {
     vec2 d=min(uv,1.-uv);
     return smoothstep(.0,.08,min(d.x,d.y));
@@ -218,7 +238,9 @@ export const fragmentShader = `
     #ifdef LOCAL_SCATTER
       // The exterior sees the top surface from above, even at contact.
       // A single ground projection keeps the unmasked view affordable.
-      if(chase) return texture2D(grain,q.xz,grainBias).r-.5;
+      #ifndef WEST_ROCK
+        if(chase) return texture2D(grain,q.xz,grainBias).r-.5;
+      #endif
     #endif
     return dot(w,vec3(texture2D(grain,q.zy,grainBias).r,texture2D(grain,q.xz,grainBias).r,
                       texture2D(grain,q.xy,grainBias).r))-.5;
@@ -230,6 +252,13 @@ export const fragmentShader = `
     float albedo=mix(base,texture2D(region,vec2(wide.x,1.-wide.y),groundBias).r,edge(wide));
     albedo=mix(albedo,texture2D(detail,vec2(uv.x,1.-uv.y),groundBias).r,edge(uv));
     vec3 normalDir=normalize(n);
+    #ifdef WEST_ROCK
+      vec3 rock=vec3(p.x+.57*p.y,p.y-.37*p.z,p.z+.59*p.x-.72*p.y);
+      vec3 flakes=wear(rock/390.)+.65*wear(rock/124.)+.32*wear(rock/36.);
+      vec3 slope=normalize(vec3(soilBed.x,1.,soilBed.y));
+      float exposed=smoothstep(.04,.67,soilBed.z+.88*flakes.y);
+      normalDir=normalize(normalDir+.72*flakes);
+    #endif
     vec3 w=pow(abs(normalDir),vec3(4.));
     w/=dot(w,vec3(1.));
     // Reduce the orbital contrast at magnifications above source resolution.
@@ -242,6 +271,10 @@ export const fragmentShader = `
       // Keep distinct stones as drift cues while calming the noise between them.
       grit*=.68;
       float relief=texture2D(stones,p.xz/32.,groundBias).r-128./255.;
+      #ifdef WEST_ROCK
+        relief*=1.-smoothstep(.0,.22,soilBed.z);
+        grit+=exposed*(.21*flakes.z-.017);
+      #endif
       grit+=.82*relief*(1.-smoothstep(20.,75.,distance(cameraPosition,p)));
     #endif
     float incidence=max(0.,dot(normalDir,sun));
@@ -250,7 +283,16 @@ export const fragmentShader = `
     #ifdef LOCAL_SCATTER
       vec2 field=p.xz-vec2(310.,10.);
       field.y-=field.x*sun.z/sun.x;
-      daylight*=1.-.60*texture2D(fieldShade,field/160.).r;
+      float shadow=.60*texture2D(fieldShade,field/160.).r;
+      #ifdef WEST_ROCK
+        // Blend light at the dusty foot rather than bending the rock
+        // normal into the soil, which would add a bright rim.
+        float groundLight=max(0.,dot(slope,sun));
+        groundLight=groundLight/(groundLight+.18)*(1.-shadow);
+        daylight=mix(groundLight,.22+.56*pow(incidence,.81),exposed);
+      #else
+        daylight*=1.-shadow;
+      #endif
     #endif
     vec2 shade=vec2(0.);
     #ifdef LANDER_SHADOW
@@ -265,7 +307,11 @@ export const fragmentShader = `
     #ifdef LOCAL_SCATTER
       // Keep local relief legible in the cockpit before the sheet veils it.
       colour=1.16*colour-.075;
-      colour=sheet(colour,p,shade);
+      #ifdef WEST_ROCK
+        colour=mix(sheet(colour,p,shade),colour,exposed);
+      #else
+        colour=sheet(colour,p,shade);
+      #endif
     #endif
     gl_FragColor=vec4(colour,1.);
   }`;
@@ -395,11 +441,11 @@ export async function renderSite(canvas,cockpit=false) {
     const scale=params.get("scale") ?? (cockpit?"0.75":"1");
     const ground=coreHeight(site,grid);
     if(cockpit) {
-      const {scenery}=await import('./rocks.js?v=bea058f857');
+      const {scenery}=await import('./rocks.js?v=13d5583919');
       uniforms.jet={value:new THREE.Vector4()};
       uniforms.dust={value:new THREE.Vector4()};
       uniforms.chase={value:false};
-      const decorate=scenery(scene,ground,uniforms);
+      const decorate=scenery(scene,ground,material);
       ground.decorate=(s,flow,chase)=>{
         uniforms.chase.value=chase;
         uniforms.dust.value.set(sheetOpacity(flow?.density??0),flow?.time??0,

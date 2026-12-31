@@ -180,59 +180,31 @@ export function fieldShade(ground,rocks,sun) {
   return texture;
 }
 
-// Preserve broad fracture planes while softening shared edges. Reflectance
-// varies over the surface using the same stationary grain as the soil.
-function fieldMesh(rocks,uniforms) {
-  const pos=[],norm=[],albedo=[];
-  for(const {faces,centre,h} of rocks) {
-    const sums=new Map(),normal=new Vector3();
-    for(const t of faces) {
-      t.getNormal(normal);
-      for(const p of [t.a,t.b,t.c]) {
-        if(!sums.has(p)) sums.set(p,new Vector3());
-        sums.get(p).add(normal);
+// Reuse each collision vertex so its adjacent triangles share a worn
+// surface normal. Height above the local soil controls the buried margin.
+function fieldMesh(rocks,ground,terrain) {
+  const pos=[],bed=[],indices=[],vertices=new Map();
+  for(const {faces} of rocks) for(const {a,b,c} of faces) {
+    for(const p of [a,b,c]) {
+      if(!vertices.has(p)) {
+        vertices.set(p,vertices.size);
+        const {x,y,z}=p;
+        pos.push(x,y,z);
+        bed.push((ground(x-1,z)-ground(x+1,z))*.5,
+                 (ground(x,z-1)-ground(x,z+1))*.5,y-ground(x,z));
       }
-    }
-    for(const v of sums.values()) v.normalize();
-    for(const t of faces) {
-      t.getNormal(normal);
-      for(const p of [t.a,t.b,t.c]) {
-        pos.push(p.x,p.y,p.z);
-        norm.push(...normal.clone().lerp(sums.get(p),.18).normalize().toArray());
-        albedo.push(.66+.34*Math.min(1,Math.max(0,1+(p.y-centre.y)/h)*1.8));
-      }
+      indices.push(vertices.get(p));
     }
   }
   const geo=new BufferGeometry();
   geo.setAttribute('position',new Float32BufferAttribute(pos,3));
-  geo.setAttribute('normal',new Float32BufferAttribute(norm,3));
-  geo.setAttribute('albedo',new Float32BufferAttribute(albedo,1));
+  geo.setAttribute('bed',new Float32BufferAttribute(bed,3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
   geo.computeBoundingBox();
-  return new Mesh(geo,new ShaderMaterial({uniforms,
-    vertexShader:`
-      attribute float albedo;
-      varying vec3 p,n;
-      varying float tone;
-      void main(){
-        p=position; n=normal; tone=albedo;
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-      }`,
-    fragmentShader:`
-      uniform vec3 sun;
-      uniform sampler2D grain;
-      varying vec3 p,n;
-      varying float tone;
-      void main(){
-        // Let the sunward face stand apart from the shallow top plane.
-        // Fine mottling should not compete with the fracture edges.
-        float d=max(0.,dot(normalize(n),sun));
-        vec2 q=vec2(p.z+.37*p.x,p.y-.65*p.x);
-        float grit=.12*(texture2D(grain,q/32.).r-.5)
-                  +.07*(texture2D(grain,q/8.).r-.5);
-        float value=tone*(.25+.63*pow(d,.78)+grit);
-        gl_FragColor=vec4(vec3(1.,.981,.952)*value,1.);
-      }`
-  }));
+  const {uniforms,defines,vertexShader,fragmentShader}=terrain;
+  return new Mesh(geo,new ShaderMaterial({uniforms,vertexShader,fragmentShader,
+    defines:{...defines,WEST_ROCK:1}}));
 }
 
 // Batch opaque facets and their contact shadows. Faces use flat lighting
@@ -278,7 +250,8 @@ function batch(rocks,ground,sun,material) {
   return new Mesh(geo,material);
 }
 
-export function scenery(scene,ground,uniforms) {
+export function scenery(scene,ground,terrain) {
+  const {uniforms}=terrain;
   const material=new MeshBasicMaterial({vertexColors:true,side:DoubleSide});
   material.onBeforeCompile=shader=>{
     const {grain,jet,dust,landerMap,lightMatrix,shadowOrigin}=uniforms;
@@ -294,7 +267,7 @@ export function scenery(scene,ground,uniforms) {
   const rocks=boulders(ground);
   const sun=uniforms.sun.value;
   uniforms.fieldShade={value:fieldShade(ground,rocks,sun)};
-  scene.add(fieldMesh(rocks,uniforms));
+  scene.add(fieldMesh(rocks,ground,terrain));
   ground.obstacles=obstacleGround(ground,rocks);
   const tiles=new Map();
   // Fixed world seeds. Evict outside a bounded neighbourhood. Chips
