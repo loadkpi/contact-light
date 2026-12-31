@@ -420,3 +420,21 @@ Original MIT input handling in public/chase.js. Both left and right mouse drags 
 
 - Re-recorded from 6bc66c9 (gameplay 350816b) in Chrome 159 using [the original shot timings](docs/DAY-7.md) and `?marker=0&replay=integrated`. Same credits and rights as [the Day 7 cut](#day-7--on-site-rough-cut). The new local master `data/raw/contact-light-rough.mp4` is 20,080,168 bytes, SHA-256 `4111d5d247cd1691cf17f071ee3e193d8c0ab8ffa9d8454cdd6a85474acf5efe`. Source frames are in ignored data/checks/074/frames/.
 - All 911 source images were recaptured. Each pass checked the loaded game modules against the local files. The flight marker and range panel stayed hidden. The replay reached safe contact at tick 8137. The result map retains its comparison symbols. FFmpeg decoded 1,218 frames at 1920 × 1080 and 30 fps. All frame timestamps, six picture cuts and the entire AAC radio track match 068. Duration 40.600 s.
+
+## Day 8 · First attempts
+
+**Player evidence.** The owner reported difficulty understanding horizontal braking in [the prompt history](docs/PROMPTS.md) and later reported that both friends preferred the dark cabin (067). No control, crash or difficulty observations from those friends were supplied. Uncoached players with attempt records n = 0. No first-success counts available. The three-to-five-attempt goal remains unvalidated.
+
+**Simulated checks.** Node 24.22.0, b482975. Run `node --test` including the first-attempt cases in `tests/landing.test.mjs`. Start at P66 on the shipped terrain with solid West boulders. Positive forward is local west, positive right is north. The tick contains fractional first contact. The following are deterministic examples, excluded from player counts.
+
+| Keys from P66 | Tick | Down (ft/s) | Forward (ft/s) | Right (ft/s) | Cause |
+|---|---:|---:|---:|---:|---|
+| None | 2345 | 10.00 | 28.17 | 3.46 | Drift |
+| S for 120 ticks then release | 2361 | 10.00 | −16.76 | 3.53 | Drift |
+| E for one tick | 2146 | 11.00 | 30.13 | 3.33 | Vertical |
+
+The initial aft pitch already brakes forward motion. Holding S and releasing at 18° aft reverses the drift if the player leaves it there. A low horizontal speed can also exceed the coupled limit at high descent speed. The report uses the larger component of drift or tilt for key directions and explains the vertical contribution when appropriate. The angle readout rounds to tenths of a degree. Drift is the horizontal norm in ft/s. Its trend uses the sign of horizontal velocity projected onto the thrust axis, treating magnitudes below 10⁻⁹ m/s as zero for roundoff. No change to the Day 3 control gains or Day 5 impact envelope. Key edges crossing takeover are timed from the most recent frame and flight clock. Before the first retry frame use the radio clock when available. Hardware input latency remains unmeasured.
+
+**Original illustration.** Contact Light, MIT. Inline SVG in `public/report.js` and CSS in `public/cabin.css`. Four 1.5 s phases, ±22° schematic lean, arbitrary velocity arrow lengths. The white thrust direction rotates with the vehicle and the amber arrow represents one velocity component. These are illustrative animation choices. Timing and angles are unsuitable as real flight commands. No new external assets. Retain the first-pad light and cutoff approximation. The probe lengths in the Day 5 references do not establish the time between switch closure and pad loading on each simulated surface.
+
+**Checks.** All 96 tests and seven browser asset hashes passed. Safe landing at tick 8137, offset landing at 8346 and fixed 138 s benchmark retained. Headless Linux Chrome had no WebGL 2. A local harness used the real HTML, CSS, pilot, terrain, collision and report modules with rendering stubbed, silent clock stepped manually. Checked the first drift result and retry at tick 2345, one-shot key and vector animation, reduced motion and report bounds at 1024 × 768, 1280 × 720, 1366 × 768, 1920 × 1080 and 2560 × 1080. The approved rough cut remains on the Day 7 build. Opening hook readable at 1.5 s in a silent 480 × 270 sample. Phone playback, foreground GPU timing, Safari and listening checks still pending.

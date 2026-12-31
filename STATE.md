@@ -1,8 +1,10 @@
-# Day 7 · Feedback 074–078
+# Day 8 · First attempts
 
-The owner approved the visuals of the [marker-free rough cut](docs/DAY-7.md) recorded from 6bc66c9 with the weathered West boulders from 350816b. Local master in `data/raw/contact-light-rough.mp4`, previous cut in `data/checks/068/contact-light-rough.mp4`. Both stay outside Git.
+Local release candidate b482975 on main. The drift gauge shows combined speed, the strip reports its trend and the first drift or tilt crash illustrates braking on the relevant axis. Space retries immediately. Input timing changed at handover and retry. Flight rates and scoring are unchanged.
 
-Verified safe landing at tick 8137, marker hidden during flight, unchanged result map, six cuts, frame timing and identical radio track. 40.600 s, 1080p30. All 90 tests and asset hashes passed. Next check sound by ear, phone readability, foreground Iris Xe FPS and real Mac Safari. Day 8 on request. Tape ID provisional, probes and settling omitted, comparable usable fuel and top grade unresolved.
+96 tests and seven asset hashes passed. Fixed landing at tick 8137. Headless Chrome checked the lesson with a stub renderer. [Evidence](SOURCES.md#day-8--first-attempts). No volunteer attempt counts. Difficulty unvalidated. Plus balance unavailable. Approved [rough cut visuals](docs/DAY-7.md) retained.
+
+Next Day 9. Verify foreground Iris Xe, real Mac Safari, cold load, radio by ear and phone playback. Finish mobile video and release materials. Tape ID provisional, probes and settling omitted, comparable usable fuel and top grade unresolved.
 
 No remote, push or deployment. Plus mentions approved. Await explicit approval to publish the repository and enable Pages. Confirm the destination before adding its in-game link. For a new repository under the current account after approval, run from the repository root
 

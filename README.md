@@ -16,7 +16,7 @@ Open [Contact Light](http://localhost:8000/). The scene is frozen until **Start 
 - Press **M** at any time to toggle Armstrong's landing marker. It starts on and stays set through retries. [Start with the marker hidden](http://localhost:8000/?marker=0). The cyan ring stays visible through dust and marks the same spot as the white circle on the result map. In chase view, Eagle hides the parts of the beam and ring behind its body and landing gear. You can still see the ground between the legs. When the marker leaves the view, follow the edge arrow. The instrument readout shows horizontal distance in feet and direction from straight ahead (west). For example, 90° RIGHT means due north. This is a practice aid and has no effect on scoring.
 - W/S or ↑/↓ pitch, A/D or ←/→ roll. Release to hold. Tilt against motion to brake and level to coast. Q reduces descent and E increases it, each by 1 ft/s.
 - Space skips to P66, dismisses a safe landing sequence or retries from results. R restarts immediately at P66 in manual play. Esc pauses or resumes the cockpit, effects and radio. Losing focus or hiding the tab pauses the game. Resume explicitly.
-- Clearance reads feet directly below the simulation point. Vertical is actual speed and Command is selected speed in ft/s. The left dot shows motion relative to the centre, forward up, right to the right. Scale expands near zero. Read the two components underneath. The right ball shows tilt against a fixed amber index. FWD/AFT is pitch, L/R roll. The window ticks show body-relative look angles.
+- Clearance reads feet directly below the simulation point. Vertical is actual speed and Command is selected speed in ft/s. The left dot shows motion relative to the centre, forward up, right to the right. Scale expands near zero. The **Drift** number combines both components in ft/s. Read the forward and sideways speeds underneath. After the takeover message the key strip tells you whether total drift is rising, falling or steady. The right ball shows tilt against a fixed amber index. FWD/AFT is pitch, L/R roll. The window ticks show body-relative look angles.
 - Est. to reserve gives level-hover seconds before the operating reserve, excluding trapped fuel. Tilt and throttle change consumption. The display rounds down, so 0 can appear just under one second before reserve. You can still fly on reserve for about 20 seconds in a level hover. Land promptly. Burning the last usable propellant in flight ends the attempt with ENGINE OUT. See [evidence and reconstruction](SOURCES.md).
 
 CMD compares actual with requested vertical speed. MATCH is within 0.5 ft/s. FAST and SLOW refer to the commanded direction. At zero command the label gives UP or DOWN. At 100 ft or below, **Vertical** checks actual speed alone. OK (green) through 4 ft/s, HARD (yellow) through 10 and FAST (red) above. A matching command can still be dangerous.
@@ -38,7 +38,9 @@ Only **SAFE LANDING** unlocks the historical contact and report. On early succes
 
 ## Practice horizontal braking
 
-Watch the FWD number on the velocity gauge. The dot compresses high speeds so it can look almost stationary while you brake. The attitude gauge tells you which way thrust is accelerating you. Releasing a key holds the tilt. Level flight preserves your current drift.
+The first crash from excess drift or tilt shows a six-second example for the dominant axis. Watch the white thrust arrow turn as the keys light up. The amber velocity arrow keeps growing after release, then shrinks under opposite tilt. Start levelling while the arrow is still visible. Press **Space** at any time to retry. With reduced motion enabled, read the four diagrams left to right. One flag in session storage remembers the lesson across reloads in this tab. If storage is blocked it lasts until reload. No flight data is saved or transmitted.
+
+Watch the FWD number on the drift gauge. The dot compresses high speeds so it can look almost stationary while you brake. The attitude gauge tells you which way thrust is accelerating you. Releasing a key holds the tilt. Level flight preserves your current drift.
 
 1. From takeover, hold S for about two seconds until the attitude reads AFT 18°. Release S. Leave Q/E alone for this exercise.
 2. Watch FWD fall. When it reaches about 2.5 ft/s, hold W to unwind the tilt. Release as pitch reaches zero, about three seconds later. The remaining tilt continues to brake while you level.
@@ -66,18 +68,18 @@ Use [Approach](http://localhost:8000/#approach), [West Crater](http://localhost:
 
 Inspection has an independent audio player. The buttons play from approach, estimated P66, just before contact and just before the report. The terrain stays still. Recorded calls describe Apollo 11. The preview needs only public/ and makes no external requests. The [local rough cut](docs/DAY-7.md) stays outside the web build. Desktop players will never fetch the planned mobile-only video.
 
-Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, orientation and camera coverage. GitHub Actions tests main and publishes only public/ to Pages. Day 7 totals in bytes using Python gzip.compress at level 9 on each file, mtime=0. Estimates exclude network headers.
+Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, orientation and camera coverage. GitHub Actions tests main and publishes only public/ to Pages. Day 8 totals in bytes using Python gzip.compress at level 9 on each file, mtime=0. Estimates exclude network headers.
 
 | Files | Raw | Gzip |
 |---|---:|---:|
-| Initial cockpit | 6,124,766 | 4,426,369 |
+| Initial cockpit | 6,128,784 | 4,427,855 |
 | Radio alone, fetched on activation | 1,410,682 | 1,388,906 |
-| Through flight including radio | 7,535,448 | 5,815,275 |
+| Through flight including radio | 7,539,466 | 5,816,761 |
 | Result HIB alone | 2,442,267 | 2,443,030 |
-| Through results | 9,977,715 | 8,258,305 |
-| Entire public/ including inspection and license | 9,984,689 | 8,261,623 |
+| Through results | 9,981,733 | 8,259,791 |
+| Entire public/ including inspection and license | 9,988,707 | 8,263,109 |
 
-The cockpit uses versioned URLs to avoid stale imports. For future incompatible changes, refresh the `?v=` values with the first ten hex digits of each target file’s SHA-256. Update `cockpit.js` in `surround.js` and `dust.js` in `rocks.js` first. Refresh `cockpit.js`, `surround.js`, `chase.js`, `dust.js` and `marker.js` in `pilot.js`, then `pilot.js`, `dust.js`, `sky.js` and `rocks.js` in `site.js`. Refresh `surface.js` in `site.js` as well. Update `site.js` in both HTML pages. Both HTML pages use an import map to give every `flight.js` import the same version. Refresh both maps when the replay inputs change. The stylesheet version is in `index.html`.
+The cockpit uses versioned URLs to avoid stale imports. For future incompatible changes, refresh the `?v=` values with the first ten hex digits of each target file’s SHA-256. Update `cockpit.js` in `surround.js` and `dust.js` in `rocks.js` first. Refresh `cockpit.js`, `surround.js`, `chase.js`, `dust.js`, `marker.js` and `report.js` in `pilot.js`, then `pilot.js`, `dust.js`, `sky.js` and `rocks.js` in `site.js`. Refresh `surface.js` in `site.js` as well. Update `site.js` in both HTML pages. Both HTML pages use an import map to give every `flight.js` import the same version. Refresh both maps when the replay inputs change. The stylesheet version is in `index.html`.
 
 ## Landing replay
 
