@@ -1,7 +1,7 @@
 import {PerspectiveCamera} from './vendor/three/r180/three.module.js';
 import {run,replay,landingReplay,offsetReplay,endTick,hz,ft,deg,seconds,reserve,trapped} from './flight.js';
 
-import {marker} from './marker.js?v=a472b0bdf8';
+import {marker} from './marker.js?v=6b0854204f';
 import {report} from './report.js';
 import {assess} from './touchdown.js';
 import {timings} from "./timing.js";
@@ -23,7 +23,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
   }
   if(cockpit) setView();
   const update=cockpit && panel();
-  const guide=cockpit && marker(ground);
+  const guide=cockpit && marker(ground,scene);
   let showMarker=view.marker!==false;
   const cull=cockpit && windowCull(camera,scene);
   const fit=cockpit && baffle(camera,scene);
@@ -277,9 +277,9 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
       renderer.info.reset();
       shadow(s);
     }
+    if(cockpit) guide(showMarker,s,camera,w,h,chase,cabin?.contains('dark'));
     renderer.render(scene,camera);
     if(cockpit) {
-      guide(showMarker,s,camera,w,h,chase,cabin?.contains('dark'));
       const reading=instruments(s,surface);
       if(s.tick<0) {
         reading.edge='';

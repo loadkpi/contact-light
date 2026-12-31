@@ -127,10 +127,14 @@ test('marker base follows the ground projection in both cameras and points out o
 });
 
 test('M toggles the marker independently of flight inputs, view, pauses and radio, including retries',t=>{
-  const {nodes,audio,key,render}=harness(t,()=>0,false,.75,true);
-  const check=hidden=>assert.deepEqual([nodes.beacon.hidden,nodes.siteNav.hidden],[hidden,hidden]);
+  const {nodes,audio,key,render,scene}=harness(t,()=>0,false,.75,true);
+  const check=hidden=>{
+    const mesh=scene.getObjectByName('Armstrong marker');
+    assert.equal(nodes.siteNav.hidden,hidden);
+    assert.equal(Number(!nodes.beacon.hidden)+Number(!!mesh?.visible),hidden?0:1);
+  };
   function toggle(ms) {
-    const f=window.flight,hidden=nodes.beacon.hidden;
+    const f=window.flight,hidden=nodes.siteNav.hidden;
     const before=structuredClone([f.state,f.events,audio,f.view,f.phase,f.paused]);
     key('KeyM',ms);
     key('KeyM',ms,true);
@@ -159,6 +163,43 @@ test('M toggles the marker independently of flight inputs, view, pauses and radi
   key('KeyR',3022);
   render(3023);
   check(true);
+});
+
+test('chase marker is depth tested behind Eagle while its base stays visible between the legs',t=>{
+  const {scene,key,nodes}=harness(t,()=>0,false,.75,false,null,true);
+  const camera=scene.children.find(m=>m.isCamera);
+  const hull=scene.children.find(m=>m.isGroup).children[0];
+  const s=window.flight.state;
+  Object.assign(s,{x:0,z:0,pitch:0,roll:0});
+  function sight(y) {
+    s.y=y;
+    key('KeyM',0);
+    key('KeyM',0);
+    scene.updateMatrixWorld();
+    const beam=scene.getObjectByName('Armstrong marker');
+    assert.ok(beam.visible && nodes.beacon.hidden && !nodes.siteNav.hidden);
+    assert.ok(beam.material.depthTest && !beam.material.depthWrite && hull.material.depthWrite);
+    assert.deepEqual(beam.position.toArray(),[0,0,0]);
+    const eye=beam.position.clone().applyMatrix4(camera.matrixWorldInverse);
+    // Trace the same screen offsets as the billboard's ground anchor and tip.
+    return [0,62].map(offset=>{
+      const point=eye.clone();
+      point.y+=offset*beam.material.uniforms.unit.value*(-eye.z);
+      point.applyMatrix4(camera.matrixWorld);
+      const ray=new Raycaster(camera.position,point.clone().sub(camera.position).normalize(),
+        0,camera.position.distanceTo(point));
+      return ray.intersectObject(hull).length>0;
+    });
+  }
+  assert.deepEqual(sight(3),[false,false]);
+  assert.deepEqual(sight(.36),[false,true]);
+  const beam=scene.getObjectByName('Armstrong marker');
+  key('KeyV',1);
+  assert.ok(!beam.visible && !nodes.beacon.hidden);
+  key('KeyV',2);
+  assert.ok(beam.visible && nodes.beacon.hidden);
+  key('KeyM',3);
+  assert.ok(!beam.visible && nodes.beacon.hidden && nodes.siteNav.hidden);
 });
 
 test('A to D comparison widens the depth mask without moving the eye or advancing flight',t=>{
