@@ -2029,3 +2029,10 @@ Apply my feedback and execute Day 8. Use observed crashes to improve clarity and
 
 Add any feedback from your friends about difficulty, controls or crashes before sending it.
 ````
+
+## 081 · Received 2026-12-31T18:25:29+02:00
+
+````text
+The sharp ground texture covers only a narrow strip along the approach. In chase view, when I look left, right or back during AUTO, the ground is blurry. Add a wider middle layer from the same LROC HIB image so the sides look sharp too. Stay under 10
+MB, no visible seam, replays and FPS unchanged.
+````

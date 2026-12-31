@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,readdirSync} from 'node:fs';
+import {gzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {REVISION, Vector3} from '../public/vendor/three/r180/three.module.js';
 import {relief, unpack} from '../public/site.js';
@@ -22,6 +23,24 @@ import {siteCamera, views, soil, sunVector, fragmentShader} from '../public/site
 import {Mesh, Raycaster, Vector2} from '../public/vendor/three/r180/three.module.js';
 
 const asset = name => read('public/assets/'+name);
+test('AUTO coverage fits the existing texture, sample count and desktop transfer budget',()=>{
+  const image=asset('region.webp');
+  assert.equal(image.toString('ascii',8,16),'WEBPVP8 ');
+  assert.deepEqual([image.readUInt16LE(26),image.readUInt16LE(28)],[4096,2560]);
+  const stamp=createHash('sha256').update(image).digest('hex').slice(0,10);
+  assert.ok(read('public/site.js').includes('region.webp?v='+stamp));
+  for(const name of ['detail','region']) {
+    assert.equal(fragmentShader.split('texture2D('+name+',').length-1,1);
+  }
+  let bytes=0;
+  for(const file of readdirSync(new URL('../public/',import.meta.url),{recursive:true})) {
+    if(!/\.(js|css|html|pack|webp|json|mp3|png)$/.test(file)) continue;
+    if(['inspect.html','style.css'].includes(file)) continue;
+    bytes+=gzipSync(read('public/'+file),{level:9}).length;
+  }
+  assert.ok(bytes<10_000_000,bytes+' gzip bytes through results');
+});
+
 const site = JSON.parse(asset('site.json'));
 const decode = file => unpack(new Response(asset(file)));
 const grid = relief(site,await decode('height.pack'),new Uint8Array(await decode('light.pack')));

@@ -234,6 +234,15 @@ export const fragmentShader = `
     vec2 d=min(uv,1.-uv);
     return smoothstep(.0,.08,min(d.x,d.y));
   }
+  // Inverse of coordinates() in scripts/terrain.py. Evaluate in world space
+  // so changes of mesh density never move the photo or its mip gradients.
+  const vec2 reach=vec2(4608.,2688.);
+  vec2 regionalUV(vec2 offset) {
+    const vec2 inner=vec2(944.,672.), bend=vec2(1088.,704.);
+    const vec2 limit=inner+(reach-inner)*bend/(reach-inner+bend);
+    vec2 extra=max(abs(offset)-inner,0.);
+    return .5+(offset-sign(offset)*extra*extra/(extra+bend))/(2.*limit);
+  }
   float soilAt(vec3 q,vec3 w) {
     #ifdef LOCAL_SCATTER
       // The exterior sees the top surface from above, even at contact.
@@ -247,9 +256,14 @@ export const fragmentShader = `
   }
   void main(){
     vec2 uv=(p.xz+vec2(512.,409.6))/vec2(1638.4,819.2);
-    vec2 wide=(p.xz+vec2(3072.,2048.))/vec2(6553.6,4096.);
+    vec2 offset=p.xz-vec2(1440.,112.);
+    vec2 wide=regionalUV(offset);
+    // Let the regional photo dissolve over the distant relief, with no
+    // straight border across the view when looking back at the approach.
+    vec2 radial=offset/reach;
+    float coverage=1.-smoothstep(.30,1.,dot(radial,radial));
     float base=138./255.;
-    float albedo=mix(base,texture2D(region,vec2(wide.x,1.-wide.y),groundBias).r,edge(wide));
+    float albedo=mix(base,texture2D(region,vec2(wide.x,1.-wide.y),groundBias).r,coverage);
     albedo=mix(albedo,texture2D(detail,vec2(uv.x,1.-uv.y),groundBias).r,edge(uv));
     vec3 normalDir=normalize(n);
     #ifdef WEST_ROCK
@@ -413,7 +427,7 @@ export async function renderSite(canvas,cockpit=false) {
   const loader=new THREE.TextureLoader();
   const [site,bytes,light,detail,region]=await Promise.all([
     fetch('./assets/site.json').then(r=>r.json()),load('height.pack'),load('light.pack'),
-    loader.loadAsync('./assets/detail.webp'),loader.loadAsync('./assets/region.webp')
+    loader.loadAsync('./assets/detail.webp'),loader.loadAsync('./assets/region.webp?v=45881b9806')
   ]);
   const grain=soil();
   for (const map of [grain,detail,region]) map.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());
@@ -434,7 +448,9 @@ export async function renderSite(canvas,cockpit=false) {
     canvas.dataset.aa=String(context.getContextAttributes().antialias);
   }
   if (flying) {
-    // Limit expensive grazing-angle taps on procedural noise only.
+    // The compressed outskirts of the regional map also have long, thin
+    // sample footprints. Keep full filtering on the close landing strip.
+    region.anisotropy=Math.min(4,region.anisotropy);
     grain.anisotropy=Math.min(4,grain.anisotropy);
     scene.add(...blocks(grid,material,cockpit));
     const {fly} = await import("./pilot.js?v=24667f346a");

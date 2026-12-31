@@ -194,44 +194,110 @@ def photos():
     residual = (centre+[1880.5,33460.5]-hib.origin)*hib.pitch
     print('HIB stage east, south',residual)
     assert np.linalg.norm(residual)<3
-    for r,name,w,h,p,left in [(hib,'detail',4096,2048,.4,-512),(hia,'region',4096,2560,1.6,-3072)]:
-        x = left+(np.arange(w)[None,:]+.5)*p
-        z = (np.arange(h)[:,None]+.5-h/2)*p
-        a = np.empty((h,w),'f')
-        for j in range(0,h,128):
-            a[j:j+128] = r.sample(x if r is hib else x-2,z[j:j+128] if r is hib else z[j:j+128]+23)
-        # Feathered local transplant over equipment, tracks, and their shadows.
-        ix,iz = abs(x)<100,abs(z)<100
-        xx,zz = x[:,ix[0]], z[iz[:,0]]
-        mask = np.maximum.reduce([
-            11-np.hypot(xx-1,zz),
-            6-np.hypot(xx-np.clip(xx,0,62),zz-9),
-            7-np.hypot(xx-1,zz-np.clip(zz,6,36)),
-            6-np.hypot(xx-np.clip(xx,-20,1),zz+5)])
-        patch = np.ix_(iz[:,0],ix[0])
+    x = -512+(np.arange(4096)[None,:]+.5)*.4
+    z = (np.arange(2048)[:,None]+.5-1024)*.4
+    a = np.empty((2048,4096),'f')
+    for j in range(0,len(z),128):
+        a[j:j+128] = hib.sample(x,z[j:j+128])
+    tone = finish_photo(a,x,z,hib)
+    path = out/'detail.webp'
+    Image.fromarray(tone.astype('uint8')).save(path,quality=80,method=5)
+    # West's clipped sunlit wall should retain little baked contrast.
+    with Image.open(path) as flight:
+        wall = flight.crop((2470,1210,2530,1350)).convert('L')
+        assert np.asarray(wall).std()<3
+    regional_photo().save(out/'region.webp',quality=77,method=5)
 
-        # Suppress broad baked light. HIA's bright crater walls face away from our Sun.
-        low = nd.gaussian_filter(a,7)
-        sign = 1 if r is hib else -1
-        donor = np.ix_(np.flatnonzero(iz[:,0])-round(144/p),ix[0])
-        tone = 138+sign*40*np.tanh((a-low)/50)+7*np.tanh((low-140)/54)
-        if r is hib:
-            # Near clipping, isolated dark marks are baked shadows against
-            # featureless white terrain. Use grain for detail in these areas.
-            clipped = nd.gaussian_filter((a>=250).astype('f'),14)
-            tone = 138+(tone-138)*(1-.94*smooth((clipped-.2)/.4))
-        # Match local contrast before feathering. No filter across a patch edge.
-        wgt = smooth((mask+7)/7)
-        tone[patch] = 138+((tone[patch]-138)*(1-wgt)+(tone[donor]-138)*wgt)/np.hypot(wgt,1-wgt)
-        image = Image.fromarray(tone.astype('uint8'))
-        path = out/(name+'.webp')
-        image.save(path,quality=80,method=5)
-        if r is hib:
-            # West's clipped sunlit wall should retain little baked contrast.
-            with Image.open(path) as flight:
-                wall = flight.crop((2470,1210,2530,1350)).convert('L')
-                assert np.asarray(wall).std()<3
 
+def finish_photo(a,x,z,r):
+    # Feathered local transplant over equipment, tracks, and their shadows.
+    ix,iz = abs(x)<100,abs(z)<100
+    xx,zz = x[:,ix[0]], z[iz[:,0]]
+    mask = np.maximum.reduce([
+        11-np.hypot(xx-1,zz),
+        6-np.hypot(xx-np.clip(xx,0,62),zz-9),
+        7-np.hypot(xx-1,zz-np.clip(zz,6,36)),
+        6-np.hypot(xx-np.clip(xx,-20,1),zz+5)])
+    patch = np.ix_(iz[:,0],ix[0])
+
+    # Suppress broad baked light. HIA's bright crater walls face away from our Sun.
+    low = nd.gaussian_filter(a,7)
+    sign = 1 if r is hib else -1
+    # Both the site and its donor fall within the uniform central rows.
+    pitch = z[len(z)//2,0]-z[len(z)//2-1,0]
+    donor = np.ix_(np.flatnonzero(iz[:,0])-round(144/pitch),ix[0])
+    tone = 138+sign*40*np.tanh((a-low)/50)+7*np.tanh((low-140)/54)
+    if r is hib:
+        # Near clipping, isolated dark marks are baked shadows against
+        # featureless white terrain. Use grain for detail in these areas.
+        clipped = nd.gaussian_filter((a>=250).astype('f'),14)
+        tone = 138+(tone-138)*(1-.94*smooth((clipped-.2)/.4))
+    # Match local contrast before feathering. No filter across a patch edge.
+    wgt = smooth((mask+7)/7)
+    tone[patch] = 138+((tone[patch]-138)*(1-wgt)+(tone[donor]-138)*wgt)/np.hypot(wgt,1-wgt)
+    return tone
+
+
+# Concentrate the existing regional texture on AUTO. The shader reverses
+# this mapping. Beyond the straight section, pitch increases continuously.
+def coordinates(count, centre, inner, bend, reach):
+    limit = inner + (reach-inner)*bend/(reach-inner+bend)
+    t = ((np.arange(count)+.5)*2/count-1)*limit
+    extra = np.maximum(abs(t)-inner,0)
+    offset = t+np.sign(t)*extra**2/(bend-extra)
+    # Check every pixel centre through the shader's single-precision map.
+    d = offset.astype('f')
+    tail = np.maximum(abs(d)-inner,0)
+    uv = .5+(d-np.sign(d)*tail**2/(tail+bend))/(2*limit)
+    assert np.max(abs(uv*count-(np.arange(count)+.5))) < .001
+    assert np.all(np.diff(offset)>0) and abs(offset).max()<reach
+    return centre+offset
+
+
+def kernel(product, axis, metres):
+    # Widen the Lanczos footprint with local output pitch before decimation.
+    # Each row of the sparse matrix maps source centres to one output centre.
+    from scipy.sparse import csr_matrix
+    u = product.origin[axis]-.5 + metres/product.pitch[axis]
+    width = np.maximum(1,np.gradient(u))
+    left = np.floor(u-2*width).astype(int)
+    right = np.ceil(u+2*width).astype(int)
+    i = np.repeat(np.arange(len(u)),right-left)
+    j = np.concatenate([np.arange(a,b) for a,b in zip(left,right)])
+    d = (j-u[i])/width[i]
+    weights = np.where(abs(d)<2,np.sinc(d)*np.sinc(.5*d),0)
+    weights /= np.bincount(i,weights)[i]
+    assert j.min()>=0 and j.max()<product.src.shape[axis]
+    return int(j.min()), csr_matrix((weights.astype('f'),(i,j-j.min())))
+
+
+def resample(product,x,z):
+    col,horizontal = kernel(product,0,x)
+    row,vertical = kernel(product,1,z)
+    a = np.empty((len(z),len(x)),'f')
+    for j in range(0,len(z),32):
+        rows = vertical[j:j+32]
+        lo,hi = rows.indices.min(),rows.indices.max()+1
+        raw = product.src.read(col,row+int(lo),horizontal.shape[1],int(hi-lo))
+        assert np.isfinite(raw).all() and not (raw==product.null).any(), (col,row+lo,raw.shape)
+        a[j:j+32] = (horizontal @ (rows[:,lo:hi] @ raw).T).T
+    return a
+
+
+def regional_photo():
+    x = coordinates(4096,1440,944,1088,4608)
+    z = coordinates(2560,112,672,704,2688)
+    # Correct HIA registration before sampling. Stay inside the valid HIB
+    # footprint even at the widest filter support. Fade inside that margin.
+    wide = finish_photo(resample(hia,x-2,z+23),x[None,:],z[:,None],hia)
+    keep = (x>=-576)&(x<=1856)
+    u = x[keep]
+    mid = finish_photo(resample(hib,u,z),u[None,:],z[:,None],hib)
+    weight = smooth(np.minimum(u+576,1856-u)/192)
+    assert np.all(weight[(u>=-384)&(u<=1664)]==1)
+    assert np.max(abs(np.diff(weight))) < .03
+    wide[:,keep] += weight*(mid-wide[:,keep])
+    return Image.fromarray(wide.astype('uint8'))
 
 
 if __name__ == '__main__':
