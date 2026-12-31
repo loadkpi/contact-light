@@ -1966,3 +1966,14 @@ The small rocks near the landing site look like copies of each other. Ask Sol to
 ````text
 I meant the eight big boulders beyond West Crater, not the small rocks. Keep the small rocks as they are now.
 ````
+
+## 072 · Received 2026-12-31T14:46:53+02:00
+
+````text
+The big boulders still look rough and alike. From the cockpit each one is a long black stripe with a tiny pale lump.
+
+1. Shadows are too black and too sharp. Match the tone and softness of the crater shadows nearby. Keep the true length.
+2. Make the size range wider: a few clearly small, a few clearly large.
+3. The rock itself must read, not only its shadow. Give it visible faces lit by the Sun.
+4. Same rules: positions stay, collisions follow shapes, replays give the same results.
+````

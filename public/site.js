@@ -250,7 +250,7 @@ export const fragmentShader = `
     #ifdef LOCAL_SCATTER
       vec2 field=p.xz-vec2(310.,10.);
       field.y-=field.x*sun.z/sun.x;
-      daylight*=1.-.84*texture2D(fieldShade,field/160.).r;
+      daylight*=1.-.60*texture2D(fieldShade,field/160.).r;
     #endif
     vec2 shade=vec2(0.);
     #ifdef LANDER_SHADOW
@@ -395,7 +395,7 @@ export async function renderSite(canvas,cockpit=false) {
     const scale=params.get("scale") ?? (cockpit?"0.75":"1");
     const ground=coreHeight(site,grid);
     if(cockpit) {
-      const {scenery}=await import('./rocks.js?v=ed1686d691');
+      const {scenery}=await import('./rocks.js?v=bea058f857');
       uniforms.jet={value:new THREE.Vector4()};
       uniforms.dust={value:new THREE.Vector4()};
       uniforms.chase={value:false};

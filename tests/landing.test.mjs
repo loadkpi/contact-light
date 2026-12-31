@@ -101,7 +101,8 @@ test('decorative stones favour small fragments with varied outlines, rotation an
 
 test('West has two large blocks and a mix of exposed and embedded shoulders',()=>{
   assert.equal(rocks.length,8);
-  assert.equal(rocks.filter(r=>r.w>=5).length,2);
+  assert.equal(rocks.filter(r=>r.w>=7).length,2);
+  assert.equal(rocks.filter(r=>r.w<3.5).length,3);
   const buried=rocks.map(({faces})=>{
     const vertices=new Set(faces.flatMap(t=>[t.a,t.b,t.c]));
     return [...vertices].filter(p=>p.y<ground(p.x,p.z)).length;
@@ -111,14 +112,33 @@ test('West has two large blocks and a mix of exposed and embedded shoulders',()=
 });
 
 test('boulders have broad crowns and buried bases within the swept collision bounds',()=>{
-  for(const {faces,x,z,w,h} of rocks) {
+  for(const {faces,x,z,w,h,radius:bound} of rocks) {
     const vertices=[...new Set(faces.flatMap(t=>[t.a,t.b,t.c]))];
     const clearance=p=>p.y-ground(p.x,p.z);
     const crown=vertices.filter(p=>clearance(p)>.65*h);
     const span=k=>Math.max(...crown.map(p=>p[k]))-Math.min(...crown.map(p=>p[k]));
     assert.ok(span('z')>.5*w && span('x')>.4*w);
     assert.ok(vertices.filter(p=>clearance(p)<0).length>=12);
-    assert.ok(vertices.every(p=>Math.abs(p.x-x)<3 && Math.abs(p.z-z)<3));
+    assert.ok(vertices.every(p=>Math.hypot(p.x-x,p.z-z)<=bound));
+    // The visibility survey assumes a 10 m diversion clears the full gear.
+    assert.ok(bound+radius+padRadius<10);
+  }
+});
+
+test('the widened shoulders stop vertical and swept contacts beyond the old 3 m bound',()=>{
+  for(const rock of rocks.filter(r=>r.w>=7)) {
+    const {x,z,faces}=rock;
+    const points=faces.map(t=>t.getMidpoint(new Vector3())).filter(p=>
+      Math.max(Math.abs(p.x-x),Math.abs(p.z-z))>3 && p.y>ground(p.x,p.z));
+    assert.ok(points.length);
+    for(const p of points) {
+      const high=p.clone(),low=p.clone();
+      high.y+=5;
+      low.y-=5;
+      const y=ground.obstacles(p.x,p.z);
+      assert.ok(y>=p.y-1e-6);
+      near(high.y-10*ground.obstacles.hit(high,low),y);
+    }
   }
 });
 
@@ -127,11 +147,28 @@ test('cast shadows run away from the Sun and stay inside their terrain map',()=>
   for(const {x,z} of rocks) {
     const row=Math.floor((z-10-(x-310)*sun.z/sun.x)*width/160);
     const shade=d=>data[row*width+Math.floor((x+d-310)*width/160)];
-    assert.equal(shade(-4),255);
-    assert.equal(shade(4),0);
+    assert.ok(shade(-4)>128);
+    assert.ok(shade(4)<128);
+    assert.equal(shade(8),0);
   }
   for(let i=0;i<width;i++)
     assert.equal(data[i]+data[data.length-1-i]+data[i*width]+data[(i+1)*width-1],0);
+});
+
+test('filtering softens a flat test shadow without moving its solar projection',()=>{
+  const x=400,z=90,h=2,sun=sunVector(site.sun);
+  const a=new Vector3(x-3,h,z-3),b=new Vector3(x+3,h,z-3);
+  const c=new Vector3(x+3,h,z+3),d=new Vector3(x-3,h,z+3);
+  const slab={x,z,radius:Math.hypot(3,3),centre:new Vector3(x,h,z),faces:[{a,b,c},{a,b:c,c:d}]};
+  const {data,width}=fieldShade(flat,[slab],sun).image;
+  const row=Math.floor((z-10-(x-310)*sun.z/sun.x)*width/160);
+  const tip=x-3-h*sun.x/sun.y;
+  const coverage=dx=>data[row*width+Math.floor((tip+dx-310)*width/160)]/255;
+  near(coverage(0),.5,.08);
+  near(coverage(-1),.16,.06);
+  near(coverage(1),.84,.06);
+  assert.equal(coverage(-4),0);
+  assert.equal(coverage(4),1);
 });
 
 test('inclusive damage and crash limits, coupled envelope and corrective advice',()=>{

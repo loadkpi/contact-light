@@ -8,14 +8,14 @@ import {Vector3, BufferGeometry, Float32BufferAttribute, Mesh, MeshBasicMaterial
 // East, south, long axis and exposed height (m), yaw (degrees from
 // east towards south), aspect, corner exponent, cap reach, buried fraction.
 export const field=[
-  [396.96, 21.79, 4.4,1.65,  14,.86,.92,.50,.12],
-  [420.96, 47.79, 5.3,2.38,  68,.76,.49,.59,.08],
-  [430.96, 73.79, 4.1,1.28, 153,.72,.56,.67,.50],
-  [348.95,105.79, 5.4,2.16, 178,.81,.72,.46,.10],
-  [422.96,121.79, 3.6,1.54,  41,.88,.96,.54,.15],
-  [402.96,135.79, 4.7,1.66, 116,.69,.45,.63,.36],
-  [380.96,147.79, 4.2,1.17,  26,.80,.62,.70,.50],
-  [446.96,155.79, 3.9,1.79, 137,.84,.83,.40,.05]
+  [396.96, 21.79, 4.5,1.65,  14,.86,.92,.50,.12],
+  [420.96, 47.79, 7.6,2.38,  68,.76,.49,.59,.08],
+  [430.96, 73.79, 3.2,1.28, 133,.82,.56,.67,.50],
+  [348.95,105.79, 7.3,2.16, 153,.85,.72,.46,.10],
+  [422.96,121.79, 2.9,1.54,  41,.88,.96,.54,.15],
+  [402.96,135.79, 4.9,1.66, 116,.69,.45,.63,.36],
+  [380.96,147.79, 3.3,1.17,  26,.86,.62,.70,.50],
+  [446.96,155.79, 4.7,1.79, 137,.84,.83,.40,.05]
 ];
 
 function random(seed) {
@@ -85,7 +85,10 @@ function block(ground,[x,z,w,h,yaw,aspect,cut,reach,burial],rand) {
     }
     faces.push(new Triangle(cap[i],centre,cap[j]));
   }
-  return {x,z,w,h,faces,centre};
+  // Enclose every rotated vertex, including the buried skirt. The same
+  // radius bounds vertical samples, swept contacts and the shadow scan.
+  const radius=Math.max(...[...toe,...belt,...rim,...cap].map(p=>Math.hypot(p.x-x,p.z-z)));
+  return {x,z,w,h,faces,centre,radius};
 }
 
 export function boulders(ground) {
@@ -98,7 +101,7 @@ export function obstacleGround(ground,rocks) {
   function sample(x,z) {
     let y=ground(x,z);
     for(const rock of rocks) {
-      if(Math.abs(x-rock.x)>3 || Math.abs(z-rock.z)>3) continue;
+      if(Math.abs(x-rock.x)>rock.radius || Math.abs(z-rock.z)>rock.radius) continue;
       ray.origin.set(x,rock.centre.y+1,z);
       for(const {a,b,c} of rock.faces)
         if(ray.intersectTriangle(a,b,c,false,hit)) y=Math.max(y,hit.y);
@@ -109,8 +112,8 @@ export function obstacleGround(ground,rocks) {
   sample.hit=(p,q)=>{
     let t=Infinity;
     for(const rock of rocks) {
-      if(Math.min(p.x,q.x)>rock.x+3 || Math.max(p.x,q.x)<rock.x-3 ||
-         Math.min(p.z,q.z)>rock.z+3 || Math.max(p.z,q.z)<rock.z-3) continue;
+      if(Math.min(p.x,q.x)>rock.x+rock.radius || Math.max(p.x,q.x)<rock.x-rock.radius ||
+         Math.min(p.z,q.z)>rock.z+rock.radius || Math.max(p.z,q.z)<rock.z-rock.radius) continue;
       ray.origin.copy(p);
       const length=ray.direction.subVectors(q,p).length();
       if(!length) continue;
@@ -123,6 +126,27 @@ export function obstacleGround(ground,rocks) {
   return sample;
 }
 
+// Soften the projected coverage once at load time. Use a centred Gaussian
+// as for the crater light map, at a smaller scale for these narrow shadows.
+// Scatter only from covered texels in the otherwise empty field.
+function soften(mask,n,step) {
+  const sigma=1/step, reach=Math.ceil(3*sigma);
+  const weights=Array.from({length:2*reach+1},(_,i)=>Math.exp(-.5*((i-reach)/sigma)**2));
+  const sum=weights.reduce((a,b)=>a+b);
+  const temp=new Float32Array(mask.length),out=new Float32Array(mask.length);
+  for(let i=0;i<mask.length;i++) if(mask[i]) {
+    const x=i%n;
+    for(let d=Math.max(-x,-reach);d<=Math.min(n-1-x,reach);d++)
+      temp[i+d]+=weights[d+reach]*mask[i]/sum;
+  }
+  for(let i=0;i<mask.length;i++) if(temp[i]) {
+    const y=Math.floor(i/n);
+    for(let d=Math.max(-y,-reach);d<=Math.min(n-1-y,reach);d++)
+      out[i+d*n]+=weights[d+reach]*temp[i]/sum;
+  }
+  for(let i=0;i<mask.length;i++) mask[i]=Math.round(out[i]);
+}
+
 // Bake a sheared terrain visibility map once. Rows follow the sun azimuth.
 // Carry only the highest rock horizon westward. A rise can emerge from
 // shade, and the original regolith shading stays visible in the shadow.
@@ -130,14 +154,15 @@ export function fieldShade(ground,rocks,sun) {
   const n=1024,step=160/n,data=new Uint8Array(n*n);
   const sample=obstacleGround(ground,rocks);
   const skew=sun.z/sun.x,drop=step*sun.y/sun.x;
-  for(const {x,z} of rocks) {
+  for(const {x,z,radius} of rocks) {
+    const pad=Math.ceil(radius*Math.hypot(1,skew)/step)+1;
     const col=Math.floor((x-310)/step),row=Math.floor((z-10-(x-310)*skew)/step);
-    for(let j=row-20;j<=row+20;j++) {
+    for(let j=row-pad;j<=row+pad;j++) {
       let height=-Infinity;
-      for(let i=col+20;i>=col-180;i--) {
+      for(let i=col+pad;i>=col-180;i--) {
         const east=(i+.5)*step,X=310+east,Z=10+(j+.5)*step+east*skew;
         const y=ground(X,Z);
-        if(i>=col-20) {
+        if(i>=col-pad) {
           const top=sample(X,Z);
           if(top>y) height=Math.max(height,top);
         }
@@ -146,6 +171,7 @@ export function fieldShade(ground,rocks,sun) {
       }
     }
   }
+  soften(data,n,step);
   const texture=new DataTexture(data,n,n,RedFormat);
   texture.magFilter=LinearFilter;
   texture.minFilter=LinearMipmapLinearFilter;
@@ -172,7 +198,7 @@ function fieldMesh(rocks,uniforms) {
       t.getNormal(normal);
       for(const p of [t.a,t.b,t.c]) {
         pos.push(p.x,p.y,p.z);
-        norm.push(...normal.clone().lerp(sums.get(p),.40).normalize().toArray());
+        norm.push(...normal.clone().lerp(sums.get(p),.18).normalize().toArray());
         albedo.push(.66+.34*Math.min(1,Math.max(0,1+(p.y-centre.y)/h)*1.8));
       }
     }
@@ -185,17 +211,10 @@ function fieldMesh(rocks,uniforms) {
   return new Mesh(geo,new ShaderMaterial({uniforms,
     vertexShader:`
       attribute float albedo;
-      uniform vec3 sun;
       varying vec3 p,n;
       varying float tone;
       void main(){
-        p=position; n=normal;
-        // At a few pixels across, the long shadow outlasts the lit face.
-        // Preserve the sunward shoulder through filtering, leaving the
-        // buried toe, unlit facets and close-up grain alone.
-        float farRock=smoothstep(75.,230.,distance(cameraPosition,p));
-        float shoulder=smoothstep(.66,.98,albedo)*smoothstep(.05,.78,dot(n,sun));
-        tone=albedo+.30*farRock*shoulder;
+        p=position; n=normal; tone=albedo;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
     fragmentShader:`
@@ -204,13 +223,13 @@ function fieldMesh(rocks,uniforms) {
       varying vec3 p,n;
       varying float tone;
       void main(){
-        vec3 N=normalize(n);
+        // Let the sunward face stand apart from the shallow top plane.
+        // Fine mottling should not compete with the fracture edges.
+        float d=max(0.,dot(normalize(n),sun));
         vec2 q=vec2(p.z+.37*p.x,p.y-.65*p.x);
-        float grit=.29*(texture2D(grain,q/32.).r-.5)
-                  +.22*(texture2D(grain,q/8.).r-.5)
-                  +.17*(texture2D(grain,q/2.).r-.5);
-        float d=max(0.,dot(N,sun));
-        float value=tone*(.45+grit)*(.48+1.27*d/(d+.27));
+        float grit=.12*(texture2D(grain,q/32.).r-.5)
+                  +.07*(texture2D(grain,q/8.).r-.5);
+        float value=tone*(.25+.63*pow(d,.78)+grit);
         gl_FragColor=vec4(vec3(1.,.981,.952)*value,1.);
       }`
   }));
