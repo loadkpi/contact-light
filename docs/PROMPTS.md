@@ -1995,3 +1995,9 @@ Good, the boulders look natural now. Re-record the rough clip with the current b
 ````text
 Please continue
 ````
+
+## 076 · Received 2026-12-31T17:08:39+02:00
+
+````text
+btw, docs/grilling.md comes from https://github.com/mattpocock/skills
+````

@@ -2,6 +2,10 @@
 
 [Input SHA-256](inputs.sha256) identifies local copies. [Output SHA-256](assets.sha256) identifies the committed-format derivatives. Sizes below are bytes. These hashes detect changes from the first local inspection. TODO compare against independent archive checksums if supplied. Rebuild steps and versions are in [README](README.md).
 
+## Planning documents
+
+The owner identified [Matt Pocock’s skills repository](https://github.com/mattpocock/skills) as the source of [docs/grilling.md](docs/grilling.md). This planning guide stays outside the game build. Local SHA-256 `f0596f6b01bf15857a2f237f1243cb70e38663d6bf44f13955c83fb0263ca5bb`. TODO verify the upstream revision, license and any required notices before publishing the repository.
+
 ## Measured terrain
 
 NASA/GSFC/Arizona State University. [LROC terms §§1–2](https://www.lroc.im-ldi.com/about/terms) cover public-domain PDS products. The preview uses derived data, with credit in the page footer.

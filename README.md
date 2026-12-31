@@ -234,3 +234,5 @@ Use the [Day 1 downloads](docs/PLAN.md#before-day-1) and [Day 2 rasters](docs/PL
 [Sources, uncertainty and credits](SOURCES.md) · [Prompt history](docs/PROMPTS.md) · [Build state](STATE.md)
 
 [MIT](LICENSE) covers original code. Three.js retains its [MIT notice](public/vendor/three/r180/LICENSE). NASA radio, LROC and LOLA products have separate public-domain provenance documented in SOURCES.md.
+
+The [grilling guide](docs/grilling.md) used for project planning comes from [Matt Pocock’s skills repository](https://github.com/mattpocock/skills).
