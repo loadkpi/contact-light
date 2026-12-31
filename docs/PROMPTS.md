@@ -1983,3 +1983,15 @@ The big boulders still look rough and alike. From the cockpit each one is a long
 ````text
 The boulders got worse: now they look man-made, like cut gems placed on a photo. They must look like a natural part of the lunar ground around them — worn, irregular, same grain as the soil, sunk into it. Positions, collisions and replays stay the same.
 ````
+
+## 074 · Received 2026-12-31T15:11:21+02:00
+
+````text
+Good, the boulders look natural now. Re-record the rough clip with the current build, same edit, no marker.
+````
+
+## 075 · Received 2026-12-31T16:45:43+02:00
+
+````text
+Please continue
+````

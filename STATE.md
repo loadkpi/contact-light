@@ -1,8 +1,8 @@
-# Day 7 · Feedback 073
+# Day 7 · Feedback 074–075
 
-Gameplay 350816b. West boulders share terrain grain, with worn shading and uneven soil cover. Identical collision surfaces and cast shadows. Check /?marker=0&replay=landing around 15–30 s. Close-ups and cockpit comparison in data/checks/073/. [Rough cut](docs/DAY-7.md) remains the earlier marker-free build.
+Re-recorded the [rough cut](docs/DAY-7.md) from 6bc66c9 with the weathered West boulders from 350816b. Local master in `data/raw/contact-light-rough.mp4`, previous cut in `data/checks/068/contact-light-rough.mp4`. Both stay outside Git.
 
-90 tests, 17 import hashes and three tick-by-tick replays passed. Chrome 159 1080p cockpit at 75% and full scale, chase at 75%. Public gzip estimate 8,261,623 bytes. Next check foreground FPS, real Mac Safari, clip sound by ear and phone playback. Day 8 on request. Tape ID provisional, probes and settling omitted, comparable usable fuel and top grade unresolved.
+Verified safe landing at tick 8137, marker hidden during flight, unchanged result map, six cuts, frame timing and identical radio track. 40.600 s, 1080p30. All 90 tests and asset hashes passed. Next check sound by ear, phone readability, foreground Iris Xe FPS and real Mac Safari. Day 8 on request. Tape ID provisional, probes and settling omitted, comparable usable fuel and top grade unresolved.
 
 No remote, push or deployment. Plus mentions approved. Await explicit approval to publish the repository and enable Pages. Confirm the destination before adding its in-game link. For a new repository under the current account after approval, run from the repository root
 

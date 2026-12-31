@@ -18,6 +18,6 @@ Times are seconds. Replay zero is the start of the approach. Ranges exclude thei
 
 ## Local master
 
-The ignored master is `data/raw/contact-light-rough.mp4`. Its source frames are in `data/checks/068/frames/`. From the project root run `sh scripts/rough.sh` with FFmpeg 6.1 and Liberation Sans Bold installed. The command refuses to overwrite an existing master. Keep raw footage and exports outside Git.
+The ignored master is `data/raw/contact-light-rough.mp4`. Its source frames are in `data/checks/074/frames/`. From the project root run `sh scripts/rough.sh` with FFmpeg 6.1 and Liberation Sans Bold installed. The command refuses to overwrite an existing master. Keep raw footage and exports outside Git.
 
 For another capture, record the browser with tab audio at 1920 × 1080 and 30 fps. Use the table above to trim the shots. The original used headless Chrome with the replay clock stepped by 1/30 s and the Web Audio schedule logged. For the encoder, number the selected full-size JPEG frames from 0000 through 0908 in order, then save the settled cockpit at replay second 201.5 as 0909 and the loaded map at 211 as 0910. The final two shots are static. The encoder reads the same mono recording used in the browser, follows the captured contact edit, and carries the final radio call over the map. Only use these offsets for this replay.

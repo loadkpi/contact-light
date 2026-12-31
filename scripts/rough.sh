@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-frames=data/checks/068/frames
+frames=data/checks/074/frames
 test -s "$frames/0910.jpg"
 ffmpeg -v error -xerror -n -framerate 30 -start_number 0 -i "$frames/%04d.jpg" \
   -i public/assets/radio.mp3 -filter_complex "
