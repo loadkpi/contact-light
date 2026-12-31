@@ -70,14 +70,14 @@ Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, ori
 
 | Files | Raw | Gzip |
 |---|---:|---:|
-| Initial cockpit | 6,121,900 | 4,425,276 |
+| Initial cockpit | 6,122,725 | 4,425,622 |
 | Radio alone, fetched on activation | 1,410,682 | 1,388,906 |
-| Through flight including radio | 7,532,582 | 5,814,182 |
+| Through flight including radio | 7,533,407 | 5,814,528 |
 | Result HIB alone | 2,442,267 | 2,443,030 |
-| Through results | 9,974,849 | 8,257,212 |
-| Entire public/ including inspection and license | 9,981,823 | 8,260,529 |
+| Through results | 9,975,674 | 8,257,558 |
+| Entire public/ including inspection and license | 9,982,648 | 8,260,875 |
 
-The cockpit uses versioned URLs to avoid stale imports. For future incompatible changes, refresh the `?v=` values with the first ten hex digits of each target file’s SHA-256. Update `cockpit.js` in `surround.js` and `dust.js` in `rocks.js` first. Refresh `cockpit.js`, `surround.js`, `chase.js`, `dust.js` and `marker.js` in `pilot.js`, then `pilot.js`, `dust.js`, `sky.js` and `rocks.js` in `site.js`. Update `site.js` in both HTML pages. Both HTML pages use an import map to give every `flight.js` import the same version. Refresh both maps when the replay inputs change. The stylesheet version is in `index.html`.
+The cockpit uses versioned URLs to avoid stale imports. For future incompatible changes, refresh the `?v=` values with the first ten hex digits of each target file’s SHA-256. Update `cockpit.js` in `surround.js` and `dust.js` in `rocks.js` first. Refresh `cockpit.js`, `surround.js`, `chase.js`, `dust.js` and `marker.js` in `pilot.js`, then `pilot.js`, `dust.js`, `sky.js` and `rocks.js` in `site.js`. Refresh `surface.js` in `site.js` as well. Update `site.js` in both HTML pages. Both HTML pages use an import map to give every `flight.js` import the same version. Refresh both maps when the replay inputs change. The stylesheet version is in `index.html`.
 
 ## Landing replay
 
