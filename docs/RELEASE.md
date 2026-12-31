@@ -1,0 +1,49 @@
+# Contact Light · Owner release kit
+
+Local drafts only. Confirm the repository destination and give publication approval before making anything public. Use the project deadline of **January 4, 2027**. The signed-in form and public links have not been tested.
+
+## X draft
+
+> Real lunar terrain. Real Apollo 11 voices. Can you land it?
+>
+> In Contact Light, you take control of Eagle at 410 feet. Clear West Crater, brake before the dust hides the ground, then compare your landing with Apollo 11.
+>
+> Play on desktop → [GAME URL]
+
+Attach the approved local `data/raw/contact-light-rough.mp4` (1080p, 40.6 seconds, marker hidden). Check the first line is visible in the preview, listen for the radio at contact and check the map at the end. [Shot timings](DAY-7.md). The web preview uses the same edit at 540p. Keep the master out of Git.
+
+**Video description**
+
+A simulated lunar descent switches between the pilot’s window and a view behind Eagle. Its shadow moves across craters. Dust hides the surface. The blue contact light comes on and the crew reports landing. A 2011 orbital image compares the two landing positions. The audio is Apollo 11 mission radio.
+
+## YC submission draft
+
+**Title**  Contact Light — Apollo 11, The Final Descent
+
+**Short description**
+
+Fly Eagle over real lunar terrain with the Apollo 11 crew on the radio. Land before fuel runs out and compare your touchdown with theirs.
+
+**Technical description**
+
+I built a desktop WebGL 2 game with Astra. A 47-second reconstructed approach hands you the controls at 410 feet. LROC elevation and imagery blend into broader LOLA relief. The in-game ground has the later mission hardware removed. The comparison map retains the original orbital photograph.
+
+A fixed-step simulation checks individual landing pads against terrain and boulders. Thrust, height and drift drive the dust. Recorded air-to-ground calls stay on the mission clock until the landing edit. A crash cuts the radio before the crew can report success. The result compares position, speeds, time and total propellant at cutoff. The game leaves the historical fuel achievement disabled because usable fuel and impact uncertainty are unresolved.
+
+**Instructions for judges**
+
+Use a desktop keyboard and click Start descent for radio. Space skips to takeover. S pitches back to brake. Start levelling with W before forward drift reaches zero. Q reduces descent. Press V for chase view, M to hide the practice marker. Space retries after a result. Append `?marker=0&replay=integrated` to the game URL for the recorded inputs used in the clip.
+
+## Links to fill after publication
+
+| Destination | Value |
+|---|---|
+| Game URL | Verified public game root ending in `/` |
+| Source URL | Verified public GitHub repository root |
+| Prompts | Repository root + `/blob/main/docs/PROMPTS.md` |
+| Sources | Repository root + `/blob/main/SOURCES.md` |
+| X post | Copy the public status permalink after posting |
+
+Check every link signed out before using the [YC entry form](https://astra-games.ycombinator.com/?submit=1). Use the game as the main link. Supply source and prompt history and associate the X post, editing the entry if necessary. Follow the [public YC instructions](https://astra-games.ycombinator.com/llms.txt) and the actual form. Save the confirmation and entry URL.
+
+Credit LROC NASA / GSFC / Arizona State University, LOLA NASA / GSFC / MIT, NASA radio via DVIDS 32156 and Three.js r180. Not affiliated with NASA.

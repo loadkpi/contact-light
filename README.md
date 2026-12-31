@@ -1,6 +1,12 @@
 # Contact Light
 
-Apollo 11 — The Final Descent. Fly the reconstructed approach, take manual control and compare your landing with Apollo 11. Five inspection views and the independent radio player remain available. Not affiliated with NASA.
+**Apollo 11 — The Final Descent**
+
+Take control of Eagle at 410 feet. Fly past West Crater, arrest your drift and land as engine dust hides the surface. Compare your touchdown with Apollo 11 on a 2011 orbital image.
+
+[Run locally](#run-locally) · [Watch the fixed landing](#landing-replay) · [Release measurements](#release-measurements) · [Sources](SOURCES.md) · [Prompt history](docs/PROMPTS.md)
+
+The ground comes from LROC elevation and imagery with NASA LOLA relief beyond the site. The voices are NASA air-to-ground radio via DVIDS 32156. The approach, cockpit, lighting and surface corrections are reconstructions. Your flight, dust and landing assessment are simulations. The comparison shows position, speeds, time and total propellant. A verified comparison of burnable mass and the top achievement remain blocked by missing evidence. [Why the fuel definitions matter](SOURCES.md#cutoff-inventory). Not affiliated with NASA.
 
 ## Run locally
 
@@ -66,18 +72,37 @@ Cockpit views request multisample antialiasing. Compare [AA off](http://localhos
 
 Use [Approach](http://localhost:8000/#approach), [West Crater](http://localhost:8000/#west), [Rim](http://localhost:8000/#rim), [Little West](http://localhost:8000/#close) and [Soil](http://localhost:8000/#soil) to inspect the site. [Compare crops](http://localhost:8000/#compare) places 2011 HIB next to corrected flight imagery. The LM is near the centre of the original. Views are inspection poses, independent of mission timing.
 
-Inspection has an independent audio player. The buttons play from approach, estimated P66, just before contact and just before the report. The terrain stays still. Recorded calls describe Apollo 11. The preview needs only public/ and makes no external requests. The [local rough cut](docs/DAY-7.md) stays outside the web build. Desktop players will never fetch the planned mobile-only video.
+Inspection has an independent audio player. The buttons play from approach, estimated P66, just before contact and just before the report. The terrain stays still. Recorded calls describe Apollo 11. The preview needs only public/ and makes no external requests.
 
-Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, orientation and camera coverage. GitHub Actions tests main and publishes only public/ to Pages. Day 8 totals in bytes using Python gzip.compress at level 9 on each file, mtime=0. Estimates exclude network headers.
+## Release measurements
 
-| Files | Raw | Gzip |
-|---|---:|---:|
-| Initial cockpit | 6,079,329 | 4,377,875 |
-| Radio alone, fetched on activation | 1,410,682 | 1,388,906 |
-| Through flight including radio | 7,490,011 | 5,766,781 |
-| Result HIB alone | 2,442,267 | 2,443,030 |
-| Through results | 9,932,278 | 8,209,811 |
-| Entire public/ including inspection and license | 9,939,252 | 8,213,127 |
+Run `node --test` with Node 24 and `sha256sum -c assets.sha256`. No package install, build or source downloads are needed to play. Serve only `public/` over HTTP. The Pages workflow tests main and publishes this directory when configured.
+
+Cold load from a local HTTP server under `/contact-light/` in Linux Chrome 159.0.8154.58 with cache disabled. The server precompressed HTML, JS, CSS and JSON with gzip level 9 and served binaries unchanged. Bytes are response bodies from Navigation and Resource Timing, excluding headers. Counts are cumulative. Hosting and connection speed will affect live measurements.
+
+| Stage | Requests | Raw bytes | Transferred bytes |
+|---|---:|---:|---:|
+| Start enabled | 28 | 6,081,175 | 4,378,377 |
+| Radio activated | 29 | 7,491,857 | 5,789,059 |
+| Comparison map loaded | 30 | 9,934,124 | 8,231,326 |
+
+The [integrated replay](http://localhost:8000/?replay=integrated) from a fresh checkout took **2.00 s** from navigation until Start was enabled, then **0.64 s** from click to the first observed approach frame with radio. The browser cache was disabled, but the GPU and local server were warm.
+
+Both full flights used Intel Iris Xe ADL GT2 (ANGLE Mesa, OpenGL 4.6), a 1920 × 1080 Chrome DevTools viewport at DPR 1, dark cockpit, default marker, AA on, 1440 × 665 terrain and full-resolution instruments. The browser was windowed. Audio output was muted while the Web Audio clock ran. No frame stepping or simulation speedup.
+
+The fresh checkout reached SAFE LANDING at tick 8137 after two resumes following focus loss. The game excludes paused time. A separate uninterrupted run used browser focus emulation before the final phone detection fix (same desktop code path, two extra gzip bytes). Each slow count is the number of animation-frame intervals over 33⅓ ms.
+
+| Flight phase | Fresh FPS | Slow / intervals | Max ms | Focus emulated FPS | Slow / intervals | Max ms |
+|---|---:|---:|---:|---:|---:|---:|
+| AUTO, first 47 s | 54.86 | 90 / 2,580 | 33.5 | 47.99 | 216 / 2,258 | 50.1 |
+| P66, 0–30 s | 59.18 | 7 / 1,775 | 66.8 | 57.57 | 31 / 1,727 | 116.7 |
+| P66, 30–90 s | 59.21 | 15 / 3,552 | 33.5 | 59.67 | 10 / 3,580 | 49.9 |
+| P66, 90 s to contact | 60.01 | 0 / 2,737 | 16.8 | 59.98 | 1 / 2,736 | 33.4 |
+| Full flight | **58.29** | **112 / 10,644** | **66.8** | **56.39** | **258 / 10,301** | **116.7** |
+
+Both runs missed the 60 FPS target. AUTO was slowest. The lowest rolling five-second rate on the uninterrupted run was 43.6 FPS, above the 30 FPS sustained floor. Timing ends at contact. The map loaded after the radio tail. At results inspect `flight.stats.report()`, `flight.stats.worst` and `flight.state.tick` before retrying. An uninterrupted foreground run without focus emulation, real Mac Safari and hosted load time remain open.
+
+On the game URL, the phone entry uses the browser's mobile hint or phone user agent. It presents a keyboard invitation and a [40.6 s gameplay clip](public/assets/descent.mp4) with native controls. Only that branch assigns the MP4 URL. Desktop never requests those 2,935,537 bytes, even in a narrow window. The desktop total excludes the phone clip, developer inspection page, optional license link, offline inputs and tools. The approved capture predates the wider HIB blend. [Video provenance](SOURCES.md#phone-video).
 
 The cockpit uses versioned URLs to avoid stale imports. For future incompatible changes, refresh the `?v=` values with the first ten hex digits of each target file’s SHA-256. Update `cockpit.js` in `surround.js` and `dust.js` in `rocks.js` first. Refresh `cockpit.js`, `surround.js`, `chase.js`, `dust.js`, `marker.js` and `report.js` in `pilot.js`, then `pilot.js`, `dust.js`, `sky.js` and `rocks.js` in `site.js`. Refresh `surface.js` in `site.js` as well. Refresh `region.webp` in `site.js` after rebuilding the regional photo. Update `site.js` in both HTML pages. Both HTML pages use an import map to give every `flight.js` import the same version. Refresh both maps when the replay inputs change. The stylesheet version is in `index.html`.
 
@@ -95,7 +120,7 @@ Compared a6be489 and e7da774 in Linux headless Chrome 159.0.8154.58 with GPU ena
 | 40 · rear | 162° | 60 / 60 | 60 / 60 |
 | 161 · forward | −18° | 60 / 60 | 60 / 60 |
 
-Pooled 56.78 → 58.77 FPS. Intervals above 33.34 ms fell from 33/1708 to 18/1767. The slowest window was the early north view on both builds. Short samples vary with system load. No measured aggregate regression. All four runs advanced to pad contact at tick 8137 with 362.402693 kg remaining. A full foreground run remains pending.
+Pooled 56.78 → 58.77 FPS. Intervals above 33.34 ms fell from 33/1708 to 18/1767. The slowest window was the early north view on both builds. Short samples vary with system load. No measured aggregate regression. All four runs advanced to pad contact at tick 8137 with 362.402693 kg remaining. See [release measurements](#release-measurements) for the full flight.
 
 ## Landing replay
 
@@ -131,9 +156,12 @@ The original 138 s benchmark remains independent of gear assessment. With the ne
     flight.stats.size
     flight.stats.worst
 
-The integrated replay uses negative approach ticks from −2820 and a separate approach timing row. Manual tick zero is always P66. Events are [tick, key code, pressed] before integration. Checkpoints every 30 s plus final include east/up/south position, velocity, radians, total DPS kg and thrust N. At tick 8280 expect (13.037939, −0.241576, 36.974657) m, (−0.677586, −0.304800, −0.615557) m/s and 353.030836 kg. Compare the same tick across runs. Node requires exact equality within one runtime at 30/60/144 Hz and irregular intervals, plus 0.000001 m or kg tolerance against rounded checkpoints. This precision is for regression only.
+The integrated replay uses negative approach ticks from −2820 and a separate approach timing row. Manual tick zero is always P66. Events are [tick, key code, pressed] before integration. Checkpoints every 30 s plus final include east/up/south position, velocity, radians, total DPS kg and thrust N. For the separate 138 s benchmark at tick 8280 expect (13.037939, −0.241576, 36.974657) m, (−0.677586, −0.304800, −0.615557) m/s and 353.030836 kg. Compare the same tick across runs. Node requires exact equality within one runtime at 30/60/144 Hz and irregular intervals, plus 0.000001 m or kg tolerance against rounded checkpoints. This precision is for regression only.
 
 Each row reports FPS, interval count, slow count and percentage, mean/max and nearest-rank p50/p95/p99 in ms, mean draw calls and submitted triangles. FPS uses animation-frame intervals excluding load and pauses, grouped by the simulation time at interval start. Slow means over 33⅓ ms. Worst means highest mean interval. A stalled last frame can overshoot 138 s in wall time. Report browser, GPU, canvas size and phase table for two runs.
+
+<details>
+<summary>Earlier builds and performance experiments</summary>
 
 ### Earlier wide 3D cockpit performance
 
@@ -240,12 +268,16 @@ One Day 3 Linux headless Chrome SwiftShader run at 960 × 533 yielded 0.14 FPS, 
 | 30–90 | 7 | 8490 | 7 |
 | 90–end | 7 | 6985 | 7 |
 
+</details>
+
 ## Offline rebuild
 
 Use the [Day 1 downloads](docs/PLAN.md#before-day-1) and [Day 2 rasters](docs/PLAN.md#before-day-2) under data/raw/ and keep the original filenames. Three.js is already vendored. Optional caption sidecars are excluded from build requirements. Tested on Linux with Python 3.12.3, NumPy 1.26.4, SciPy 1.11.4, Pillow 10.2.0 with WebP, shared GDAL 3.8.4 (libgdal.so.34), FFmpeg 6.1.1 with libmp3lame and GNU sha256sum. The Python packages have no other required Python dependencies here. The window reader uses ctypes with system GDAL. Rasterio is unnecessary for this build. Native codec versions can affect output checksums.
 
     sh scripts/build.sh
     python3 scripts/check_audio.py
+    # Optionally regenerate the phone video with sh scripts/mobile.sh
+    # from the approved local master if the tracked MP4 is absent.
     sha256sum -c assets.sha256
     node --test
 

@@ -1,10 +1,10 @@
-# Day 8 · Feedback 081
+# Day 9 · Local release candidate
 
-Local release candidate e7da774 on main. Wider HIB middle layer baked into the regional photo. HIA covers the earliest rear view beyond HIB. [Chase checks](README.md#auto-chase-photography) and [evidence](SOURCES.md#feedback-081--wider-auto-photography). Ignored comparison in data/checks/081/comparison.jpg, before on left.
+Main build 8df2922. [Release measurements](README.md#release-measurements) · [X and YC drafts](docs/RELEASE.md) · [Fuel evidence](SOURCES.md#cutoff-inventory).
 
-97 tests and seven asset hashes passed. Fixed landing at tick 8137. Headless Iris Xe sample 56.78 → 58.77 FPS. Desktop through results 8,209,811 gzip bytes. No volunteer attempt counts. Difficulty unvalidated. Plus balance unavailable. Approved [rough cut visuals](docs/DAY-7.md) retained.
+100 tests and 8 asset hashes passed in a fresh clone. Integrated replay SAFE LANDING at tick 8137. Iris Xe Chrome at 1080p averaged 58.29 FPS excluding pauses. With focus emulated, 56.39 FPS and lowest rolling 5 s 43.6. Desktop through results 8,231,326 encoded bytes locally. Phone clip 2,935,537 bytes. Wider HIB retained. No new difficulty observations. Plus balance unavailable.
 
-Next Day 9. Verify foreground Iris Xe, real Mac Safari, cold load, radio by ear and phone playback. Finish mobile video and release materials. Tape ID provisional, probes and settling omitted, comparable usable fuel and top grade unresolved.
+Hold release. Matched burnable fuel and speed uncertainty unresolved, top achievement disabled. Tape ID provisional, probes and settling omitted. Pending uninterrupted foreground timing, radio by ear, real Safari and phone checks. Day 10 after approval · verify live links and transfer, then owner posts and submits by January 4.
 
 No remote, push or deployment. Plus mentions approved. Await explicit approval to publish the repository and enable Pages. Confirm the destination before adding its in-game link. For a new repository under the current account after approval, run from the repository root
 
