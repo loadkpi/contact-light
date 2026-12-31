@@ -2042,3 +2042,33 @@ MB, no visible seam, replays and FPS unchanged.
 ````text
 give the promt for the next day
 ````
+
+## 083 · Received 2026-12-31T19:13:44+02:00
+
+````text
+Day 9 — Validate and release (January 3)
+
+Apply my feedback and execute Day 9 according to AGENTS.md, STATE.md, docs/PLAN.md and docs/BRIEF.md.
+
+1. Validate the complete release candidate using the fixed replay. Preserve all four essential features and the latest wider HIB terrain coverage.
+2. Measure full-flight performance on Iris Xe Chrome at 1080p, cold download size and startup time. Target 60 FPS and stay under 10 MB.
+3. Finish the mobile landing page using the approved marker-free gameplay clip. Ensure desktop players never download the mobile video.
+4. Verify controls, radio, dust, landing results, immediate retry, asset loading, credits and licenses.
+5. Finalize the public README, source documentation and prompt history. Check the project from a fresh checkout.
+6. Prepare the X announcement and YC contest submission materials for me.
+7. Fix release blockers only. Avoid unnecessary features or visual redesigns.
+
+Respect the remaining Plus allowance. Report unverified hardware checks honestly.
+
+Commit tested changes locally. Do not publish the repository, enable GitHub Pages, post on X or submit the contest entry without my explicit approval.
+
+Finish with a release-readiness assessment, outstanding blockers and a 10–15 minute owner checklist.
+
+Add any feedback about the new terrain, controls, difficulty or crashes before sending it.
+````
+
+## 084 · Received 2026-12-31T22:21:04+02:00
+
+````text
+Continue?
+````

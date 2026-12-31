@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
+import {runInNewContext} from 'node:vm';
 import {REVISION, Vector3} from '../public/vendor/three/r180/three.module.js';
 import {relief, unpack} from '../public/site.js';
 
@@ -23,6 +24,46 @@ import {siteCamera, views, soil, sunVector, fragmentShader} from '../public/site
 import {Mesh, Raycaster, Vector2} from '../public/vendor/three/r180/three.module.js';
 
 const asset = name => read('public/assets/'+name);
+test('phone entry wins over inspection routes, even with an inconsistent mobile hint',()=>{
+  const head=read('public/index.html').toString().match(/<script>([\s\S]*?)<\/script>/)[1];
+  for(const [userAgent,mobile,phone] of [
+    ['iPhone',false,true],['iPod',undefined,true],['Android 14 Mobile',undefined,true],
+    ['Chrome',true,true],['Linux x86_64',false,false],['Macintosh',undefined,false]
+  ]) {
+    let redirected=false;
+    const globals={
+      navigator:{userAgent,userAgentData:mobile===undefined?undefined:{mobile}},
+      location:{hash:'#west',search:'',replace(){redirected=true;}},
+      addEventListener(){},document:{createElement:()=>({}),head:{append(link){link.onload();}}}
+    };
+    assert.equal(runInNewContext(head+'\nphone',globals),phone,userAgent);
+    assert.equal(redirected,!phone);
+  }
+});
+
+test('release pages keep media out of speculative requests and link local credits',()=>{
+  const index=read('public/index.html').toString();
+  const markup=index.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
+  assert.doesNotMatch(markup,/\b(?:src|href)\s*=\s*["'][^"']*\.(mp4|mp3|js|css)\b/i);
+  assert.match(markup,/<video\b[^>]*controls[^>]*playsinline/);
+  assert.equal(asset('descent.mp4').toString('ascii',4,8),'ftyp');
+  for(const file of ['index.html','inspect.html']) {
+    const page=read('public/'+file).toString();
+    assert.match(page,/href="\.\/vendor\/three\/r180\/LICENSE"/);
+    for(const credit of ['LROC','LOLA','DVIDS 32156','Not affiliated with NASA']) assert.ok(page.includes(credit));
+  }
+});
+
+test('cache versions match the shipped bytes, including nested imports',()=>{
+  for(const file of readdirSync(new URL('../public/',import.meta.url))) {
+    if(!/\.(js|html)$/.test(file)) continue;
+    for(const [,path,version] of read('public/'+file).toString().matchAll(/\.\/([\w./-]+)\?v=(\w+)/g)) {
+      const digest=createHash('sha256').update(read('public/'+path)).digest('hex');
+      assert.equal(version,digest.slice(0,10),file+' → '+path);
+    }
+  }
+});
+
 test('AUTO coverage fits the existing texture, sample count and desktop transfer budget',()=>{
   const image=asset('region.webp');
   assert.equal(image.toString('ascii',8,16),'WEBPVP8 ');
@@ -36,7 +77,8 @@ test('AUTO coverage fits the existing texture, sample count and desktop transfer
   for(const file of readdirSync(new URL('../public/',import.meta.url),{recursive:true})) {
     if(!/\.(js|css|html|pack|webp|json|mp3|png)$/.test(file)) continue;
     if(['inspect.html','style.css'].includes(file)) continue;
-    bytes+=gzipSync(read('public/'+file),{level:9}).length;
+    const body=read('public/'+file);
+    bytes+=/\.(js|css|html|json)$/.test(file)?gzipSync(body,{level:9}).length:body.length;
   }
   assert.ok(bytes<10_000_000,bytes+' gzip bytes through results');
 });
