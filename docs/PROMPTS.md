@@ -2013,3 +2013,9 @@ Video looks good
 ````text
 checked upstream: mattpocock/skills is MIT, Copyright (c) 2026 Matt Pocock, file skills/productivity/grilling/SKILL.md. Add this notice to SOURCES.md and close the TODO.
 ````
+
+## 079 · Received 2026-12-31T17:15:40+02:00
+
+````text
+give the promt for the next day
+````
