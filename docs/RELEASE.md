@@ -10,7 +10,7 @@ Local drafts only. Confirm the repository destination and give publication appro
 >
 > Play on desktop → [GAME URL]
 
-Attach the approved local `data/raw/contact-light-rough.mp4` (1080p, 40.6 seconds, marker hidden). Check the first line is visible in the preview, listen for the radio at contact and check the map at the end. [Shot timings](DAY-7.md). The web preview uses the same edit at 540p. Keep the master out of Git.
+Attach the approved local `data/raw/contact-light-rough.mp4` (1080p, 40.6 seconds, marker hidden). Check the first line is visible in the preview, listen for the radio at contact and check the map at the end. [Shot timings](DAY-7.md). The web preview uses the same edit at 540p. The approved cut shows SAFE LANDING. The same inputs now earn BETTER THAN ARMSTRONG under the time-based rule. Keep the master out of Git.
 
 **Video description**
 
@@ -28,7 +28,7 @@ Fly Eagle over real lunar terrain with the Apollo 11 crew on the radio. Land bef
 
 I built a desktop WebGL 2 game with Astra. A 47-second reconstructed approach hands you the controls at 410 feet. LROC elevation and imagery blend into broader LOLA relief. The in-game ground has the later mission hardware removed. The comparison map retains the original orbital photograph.
 
-A fixed-step simulation checks individual landing pads against terrain and boulders. Thrust, height and drift drive the dust. Recorded air-to-ground calls stay on the mission clock until the landing edit. A crash cuts the radio before the crew can report success. The result compares position, speeds, time and total propellant at cutoff. The game leaves the historical fuel achievement disabled because usable fuel and impact uncertainty are unresolved.
+A fixed-step simulation checks individual landing pads against terrain and boulders. Thrust, height and drift drive the dust. Recorded air-to-ground calls stay on the mission clock until the landing edit. A crash cuts the radio before the crew can report success. The result compares position, speeds, time and total propellant at cutoff. The top grade is a game challenge to land safely in the clearing within the Apollo 11 speed estimates with more than 30 seconds to reserve.
 
 **Instructions for judges**
 

@@ -6,7 +6,7 @@ Take control of Eagle at 410 feet. Fly past West Crater, arrest your drift and l
 
 [Run locally](#run-locally) · [Watch the fixed landing](#landing-replay) · [Release measurements](#release-measurements) · [Sources](SOURCES.md) · [Prompt history](docs/PROMPTS.md)
 
-The ground comes from LROC elevation and imagery with NASA LOLA relief beyond the site. The voices are NASA air-to-ground radio via DVIDS 32156. The approach, cockpit, lighting and surface corrections are reconstructions. Your flight, dust and landing assessment are simulations. The comparison shows position, speeds, time and total propellant. A verified comparison of burnable mass and the top achievement remain blocked by missing evidence. [Why the fuel definitions matter](SOURCES.md#cutoff-inventory). Not affiliated with NASA.
+The ground comes from LROC elevation and imagery with NASA LOLA relief beyond the site. The voices are NASA air-to-ground radio via DVIDS 32156. The approach, cockpit, lighting and surface corrections are reconstructions. Your flight, dust and landing assessment are simulations. The comparison shows position, speeds, time and total propellant. The [top grade](SOURCES.md#feedback-085--time-to-reserve) uses time to reserve. Not affiliated with NASA.
 
 ## Run locally
 
@@ -33,14 +33,15 @@ The recording is NASA air-to-ground via DVIDS 32156, left channel. Calls describ
 
 Dust begins faintly below 100 ft. Thrust drives broken bands of dust across the terrain. Tilt shifts the centre and drift leaves dust behind Eagle. Gaps briefly reveal surface detail as you descend. The lander's shadow softens under thicker bands and becomes sharper through gaps. Use the gauges for drift and descent. First pad contact lights the blue lens, ends control and cuts the engine automatically. It can also happen on a crash. The final readings freeze at impact. The powered sheet clears within half a second. Faint patches continue outwards and fade by 3.9 seconds. Separate probe timing and mechanical settling remain open.
 
-Only **SAFE LANDING** unlocks the historical contact and report. On early success the game looks for a quiet break to advance to clip second 183. On late flight the recording stops there until success. A safe landing leaves the cockpit visible while dust clears and the exchange plays through 210.8 s, about 28 seconds including the pause before the report. Space shows results immediately. A silent run holds the view for four seconds. Damage, crashes, exhaustion and boundary exit silence the radio and go straight to results.
+Both **SAFE LANDING** and **BETTER THAN ARMSTRONG** unlock the historical contact and report. On early success the game looks for a quiet break to advance to clip second 183. On late flight the recording stops there until success. A safe landing leaves the cockpit visible while dust clears and the exchange plays through 210.8 s, about 28 seconds including the pause before the report. Space shows results immediately. A silent run holds the view for four seconds. Damage, crashes, exhaustion and boundary exit silence the radio and go straight to results.
 
 ## Landing rules
 
 - For SAFE LANDING keep vertical speed ≤4 ft/s, horizontal magnitude ≤3 ft/s and combined tilt ≤6°. Look for ground slope ≤6° and a difference between pad clearances ≤0.95 m. Small scattered stones are scenery. The large reconstructed boulders beyond West are solid.
 - Exceeding a safe bound means DAMAGED LANDING unless a crash rule applies. CRASH above 10 ft/s vertical, above 4 ft/s drift (limit falls linearly from 4 to zero as vertical rises from 7 to 10), above 12° tilt or slope, above 1.8 m pad gap, on boulder or underbody strike, or when burnable fuel runs out. These are simulation rules. See [evidence](SOURCES.md#day-5--first-contact-and-comparison).
 - A directional boundary warning replaces the key reminder. Brake away from that edge. OUTSIDE LANDING AREA ends the attempt separately.
-- The unmodified 2011 image shows Eagle in the white circle and magnified inset. Your position is the amber diamond unless outside the crop. North is up. The dashed clearing only concerns the disabled BETTER THAN ARMSTRONG game achievement. No precision target. NASA landing speeds and cutoff inventory are estimates. Comparable burnable mass and measured speed uncertainties remain unresolved.
+- The unmodified 2011 image shows Eagle in the white circle and magnified inset. Your position is the amber diamond unless outside the crop. North is up. NASA landing speeds and cutoff inventory are estimates.
+- **BETTER THAN ARMSTRONG** is a game rule. Land safely inside the dashed clearing with vertical speed ≤1.7 ft/s, drift ≤2.1 ft/s and **more than 30 seconds** of level hover to reserve at cutoff. The game uses unrounded readings. Landing closer to the marker earns no extra credit. [Sources and alternative estimates](SOURCES.md#feedback-085--time-to-reserve).
 
 ## Practice horizontal braking
 
@@ -78,7 +79,7 @@ Inspection has an independent audio player. The buttons play from approach, esti
 
 Run `node --test` with Node 24 and `sha256sum -c assets.sha256`. No package install, build or source downloads are needed to play. Serve only `public/` over HTTP. The Pages workflow tests main and publishes this directory when configured.
 
-Cold load from a local HTTP server under `/contact-light/` in Linux Chrome 159.0.8154.58 with cache disabled. The server precompressed HTML, JS, CSS and JSON with gzip level 9 and served binaries unchanged. Bytes are response bodies from Navigation and Resource Timing, excluding headers. Counts are cumulative. Hosting and connection speed will affect live measurements.
+Measured on 8df2922 from a cold load on a local HTTP server under `/contact-light/` in Linux Chrome 159.0.8154.58 with cache disabled. The server precompressed HTML, JS, CSS and JSON with gzip level 9 and served binaries unchanged. Bytes are response bodies from Navigation and Resource Timing, excluding headers. Counts are cumulative. Hosting and connection speed will affect live measurements.
 
 | Stage | Requests | Raw bytes | Transferred bytes |
 |---|---:|---:|---:|
@@ -86,11 +87,13 @@ Cold load from a local HTTP server under `/contact-light/` in Linux Chrome 159.0
 | Radio activated | 29 | 7,491,857 | 5,789,059 |
 | Comparison map loaded | 30 | 9,934,124 | 8,231,326 |
 
+For 5039ae3 the same compression policy gives **8,231,611 bytes** through results by file calculation. The startup and frame measurements below predate the grading update.
+
 The [integrated replay](http://localhost:8000/?replay=integrated) from a fresh checkout took **2.00 s** from navigation until Start was enabled, then **0.64 s** from click to the first observed approach frame with radio. The browser cache was disabled, but the GPU and local server were warm.
 
 Both full flights used Intel Iris Xe ADL GT2 (ANGLE Mesa, OpenGL 4.6), a 1920 × 1080 Chrome DevTools viewport at DPR 1, dark cockpit, default marker, AA on, 1440 × 665 terrain and full-resolution instruments. The browser was windowed. Audio output was muted while the Web Audio clock ran. No frame stepping or simulation speedup.
 
-The fresh checkout reached SAFE LANDING at tick 8137 after two resumes following focus loss. The game excludes paused time. A separate uninterrupted run used browser focus emulation before the final phone detection fix (same desktop code path, two extra gzip bytes). Each slow count is the number of animation-frame intervals over 33⅓ ms.
+The pre-085 fresh checkout reached SAFE LANDING at tick 8137 after two resumes following focus loss. The game excludes paused time. A separate uninterrupted run used browser focus emulation before the final phone detection fix (same desktop code path, two extra gzip bytes). Each slow count is the number of animation-frame intervals over 33⅓ ms.
 
 | Flight phase | Fresh FPS | Slow / intervals | Max ms | Focus emulated FPS | Slow / intervals | Max ms |
 |---|---:|---:|---:|---:|---:|---:|
@@ -102,9 +105,9 @@ The fresh checkout reached SAFE LANDING at tick 8137 after two resumes following
 
 Both runs missed the 60 FPS target. AUTO was slowest. The lowest rolling five-second rate on the uninterrupted run was 43.6 FPS, above the 30 FPS sustained floor. Timing ends at contact. The map loaded after the radio tail. At results inspect `flight.stats.report()`, `flight.stats.worst` and `flight.state.tick` before retrying. An uninterrupted foreground run without focus emulation, real Mac Safari and hosted load time remain open.
 
-On the game URL, the phone entry uses the browser's mobile hint or phone user agent. It presents a keyboard invitation and a [40.6 s gameplay clip](public/assets/descent.mp4) with native controls. Only that branch assigns the MP4 URL. Desktop never requests those 2,935,537 bytes, even in a narrow window. The desktop total excludes the phone clip, developer inspection page, optional license link, offline inputs and tools. The approved capture predates the wider HIB blend. [Video provenance](SOURCES.md#phone-video).
+On the game URL, the phone entry uses the browser's mobile hint or phone user agent. It presents a keyboard invitation and a [40.6 s gameplay clip](public/assets/descent.mp4) with native controls. Only that branch assigns the MP4 URL. Desktop never requests those 2,935,537 bytes, even in a narrow window. The desktop total excludes the phone clip, developer inspection page, optional license link, offline inputs and tools. The approved capture predates the wider HIB blend and shows the earlier SAFE LANDING result. [Video provenance](SOURCES.md#phone-video).
 
-The cockpit uses versioned URLs to avoid stale imports. For future incompatible changes, refresh the `?v=` values with the first ten hex digits of each target file’s SHA-256. Update `cockpit.js` in `surround.js` and `dust.js` in `rocks.js` first. Refresh `cockpit.js`, `surround.js`, `chase.js`, `dust.js`, `marker.js` and `report.js` in `pilot.js`, then `pilot.js`, `dust.js`, `sky.js` and `rocks.js` in `site.js`. Refresh `surface.js` in `site.js` as well. Refresh `region.webp` in `site.js` after rebuilding the regional photo. Update `site.js` in both HTML pages. Both HTML pages use an import map to give every `flight.js` import the same version. Refresh both maps when the replay inputs change. The stylesheet version is in `index.html`.
+The cockpit uses versioned URLs to avoid stale imports. For future incompatible changes, refresh the `?v=` values with the first ten hex digits of each target file’s SHA-256. Update `cockpit.js` in `surround.js` and `dust.js` in `rocks.js` first. Refresh `cockpit.js`, `surround.js`, `chase.js`, `dust.js`, `marker.js` and `report.js` in `pilot.js`, then `pilot.js`, `dust.js`, `sky.js` and `rocks.js` in `site.js`. Refresh `surface.js` in `site.js` as well. Refresh `region.webp` in `site.js` after rebuilding the regional photo. Update `site.js` in both HTML pages. Both HTML pages use an import map for `flight.js`, `touchdown.js` and `radio.js`. Refresh both maps when any of these files change. The stylesheet version is in `index.html`.
 
 ## AUTO chase photography
 
@@ -128,7 +131,7 @@ Pooled 56.78 → 58.77 FPS. Intervals above 33.34 ms fell from 33/1708 to 18/176
 
 [Watch the same landing silently](http://localhost:8000/?replay=landing&view=chase) or [watch C full size](http://localhost:8000/?cab=split&replay=landing&scale=1). This link starts at takeover automatically without activating audio. R repeats from takeover. In both landing modes, Space after safe contact opens results and Space from results starts a manual attempt.
 
-Both modes use ordinary timed flight controls to finish over the mapped site. First pad contact at tick 8137 (135.606 s after P66), 1.00 ft/s down, less than 0.01 ft/s drift, 362.402693 kg remaining. The marker reads **0 FT · ON SITE**. This demonstrates precision in the simulation. The historical landing position has measurement uncertainty.
+Both modes use ordinary timed flight controls to finish over the mapped site. First pad contact at tick 8137 (135.606 s after P66), 1.00 ft/s down, less than 0.01 ft/s drift, 362.402693 kg remaining. With 33.55 s to reserve the replay earns **BETTER THAN ARMSTRONG**. The marker reads **0 FT · ON SITE**. This demonstrates precision in the simulation. The historical landing position has measurement uncertainty.
 
 [Previous offset replay](http://localhost:8000/?replay=offset&view=chase) preserves the earlier 146 ft miss at tick 8346 for comparison with older screenshots and timings. The 138-second benchmark is unchanged. Run `node scripts/visibility.mjs` for offline visibility tables.
 

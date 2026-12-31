@@ -63,7 +63,7 @@ Implement basic contact and automatic engine cutoff first. Late in development, 
 
 Test each pad against terrain and boulders. Distinguish hard vertical impact, tipping from lateral speed or tilt, unsafe footpad support from rock or slope, and fuel exhaustion. Warn before leaving supported geography. “Outside landing area” ends the attempt separately from physical failures.
 
-Grades are **crash**, **damaged landing**, **safe landing** and **better than Armstrong**. The highest grade is a game achievement requiring an undamaged landing in the same clear area beyond West Crater, touchdown speeds at least as good within measurement uncertainty and more usable fuel on a common basis. Document zone and comparison tolerances. Never score distance to Armstrong's exact spot. Do not award an unsupported historical comparison.
+Grades are **crash**, **damaged landing**, **safe landing** and **better than Armstrong**. Under [feedback 085](../SOURCES.md#feedback-085--time-to-reserve), the highest grade is a game achievement requiring a safe landing in the dashed clearing beyond West Crater, vertical speed ≤1.7 ft/s, horizontal speed ≤2.1 ft/s and more than 30 s to reserve. Score unrounded values with no added speed tolerance. Never score distance to Armstrong's exact spot. Do not award an unsupported historical comparison.
 
 Show player and historical locations, horizontal and vertical speeds, remaining fuel and elapsed flight time over comparable intervals. Use an unretouched 2011 orbital crop showing the actual descent stage with separate markers and zone overlay. Preserve the underlying pixels and keep the stage visible. Label estimates and missing comparisons honestly.
 
