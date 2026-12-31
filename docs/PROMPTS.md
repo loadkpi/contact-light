@@ -1929,3 +1929,16 @@ I still can't rotate the camera using a left mouse click.
 1. The landing (in the replay) is still not on the marker; it’s 146 ft away from it.
 2. Why is there no sound?
 ````
+
+## 067 · Received 2026-12-31T13:49:57+02:00
+
+````text
+Start Day 7.
+
+1. I showed the game to two friends. Both liked the dark cabin (?cab=dark). Make it the default. Keep cabin A as an option.
+2. Start in the cockpit view. Chase view stays on V.
+3. For the rough clip, show both views: cockpit and chase. Use the replay that lands on the marker, with radio.
+4. Fix only blockers. No new features.
+5. Plus mentions in the prompt log can stay.
+6. What do you need from me for deploy?
+````

@@ -13,7 +13,7 @@ if (location.hash || new URLSearchParams(location.search).has('flight'))
 <main>
 <script>
 const requestedCabin=new URLSearchParams(location.search).get('cab');
-const cabin=['inboard','split','dark','3d'].includes(requestedCabin)?requestedCabin:'classic';
+const cabin=['classic','inboard','split','3d'].includes(requestedCabin)?requestedCabin:'dark';
 function setCabin(name) {
   document.querySelector('main').className=name==='3d'?'classic depth':name;
 }

@@ -50,10 +50,10 @@ This isolates one axis. R resets the exercise. For an actual landing also manage
 
 [Compare instruments at frozen takeover](http://localhost:8000/?compare=1), use Switch faces to change instruments while keeping the same layout, then start with the selected arrangement. The comparison skips the briefing and approach. Start descent takes you directly to P66 with radio. Direct links also work with replay=1 and scale=1.
 
-- [A · Classic](http://localhost:8000/?cab=classic) is the default with new crosspointers, attitude ball and moving tapes. [Previous instrument faces](http://localhost:8000/?faces=original) retain the updated rate feedback.
+- [A · Classic](http://localhost:8000/?cab=classic) uses crosspointers, attitude ball and moving tapes. [Previous instrument faces](http://localhost:8000/?faces=original) retain the updated rate feedback.
 - [B · Inboard](http://localhost:8000/?cab=inboard) places the commander's instrument panel to the right of a taller window.
 - [C · Split](http://localhost:8000/?cab=split) extends the window between the two instrument groups.
-- [D · Dark](http://localhost:8000/?cab=dark) opens the sides of A's window and moves the instruments to the chase strip. The eye, landing sight and apparent size of boulders stay the same. [Watch the landing](http://localhost:8000/?cab=dark&replay=landing) or [try full resolution](http://localhost:8000/?cab=dark&replay=landing&scale=1).
+- [D · Dark](http://localhost:8000/?cab=dark) is the default. It opens the sides of A's window and moves the instruments to the chase strip. The eye, landing sight and apparent size of boulders stay the same. [Watch the landing](http://localhost:8000/?cab=dark&replay=landing) or [try full resolution](http://localhost:8000/?cab=dark&replay=landing&scale=1).
 - [E · 3D](http://localhost:8000/?cab=3d) uses A's triangular window and instrument layout. A sunlit grey surround, domed rivets and recessed dial housings frame the view. The sight is drawn at display resolution on the moving glass. Watch the sight against the ground as you brake. Tilt and acceleration shift the eye slightly. [Lock the eye](http://localhost:8000/?cab=3d&sway=0) to keep it at A's position. Try the same [landing with sway](http://localhost:8000/?cab=3d&replay=landing) and [without sway](http://localhost:8000/?cab=3d&replay=landing&sway=0).
 
 The cockpit projects a moving Eagle shadow along the reconstructed Sun direction onto actual terrain. Watch the final 30 seconds of the [fixed replay](http://localhost:8000/?replay=1). Use the [same replay without the shadow](http://localhost:8000/?replay=1&shadow=0) for timing comparison. The silhouette is a visual approximation. No gear collisions are inferred from it.
@@ -81,7 +81,7 @@ The cockpit uses versioned URLs to avoid stale imports. For future incompatible 
 
 ## Landing replay
 
-[Watch with NASA radio in chase view](http://localhost:8000/?replay=integrated&view=chase) or [start in the cockpit](http://localhost:8000/?replay=integrated). Click **Start replay with radio** to enable the recording. Space skips the 47-second approach and seeks to the matching radio cue. The recorded calls follow Apollo 11. There are quiet intervals and no added engine sounds. Esc pauses and V switches cameras. R restarts the full replay.
+[Watch with NASA radio in the dark cockpit](http://localhost:8000/?replay=integrated) or [start in chase view](http://localhost:8000/?replay=integrated&view=chase). Click **Start replay with radio** to enable the recording. Space skips the 47-second approach and seeks to the matching radio cue. The recorded calls follow Apollo 11. There are quiet intervals and no added engine sounds. Esc pauses and V switches cameras. R restarts the full replay.
 
 [Watch the same landing silently](http://localhost:8000/?replay=landing&view=chase) or [watch C full size](http://localhost:8000/?cab=split&replay=landing&scale=1). This link starts at takeover automatically without activating audio. R repeats from takeover. In both landing modes, Space after safe contact opens results and Space from results starts a manual attempt.
 
