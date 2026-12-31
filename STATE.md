@@ -1,8 +1,8 @@
-# Day 7 · Feedback 072
+# Day 7 · Feedback 073
 
-Gameplay 029ee68. West boulders have a wider size range, distinct sunlit faces and filtered shadows. Same centres and heights. Check /?marker=0&replay=landing around 15–30 s. Cockpit comparison at 22.2 s in data/checks/072/cockpit.png. [Rough cut](docs/DAY-7.md) remains the earlier marker-free build.
+Gameplay 350816b. West boulders share terrain grain, with worn shading and uneven soil cover. Identical collision surfaces and cast shadows. Check /?marker=0&replay=landing around 15–30 s. Close-ups and cockpit comparison in data/checks/073/. [Rough cut](docs/DAY-7.md) remains the earlier marker-free build.
 
-89 tests, 17 import hashes and three replay comparisons through contact passed. Minimum warning 12.0 s. Chrome 159 1080p full-scale cockpit checked. Public gzip estimate 8,261,452 bytes. Next check clip sound by ear, phone playback, foreground FPS and real Mac Safari. Day 8 on request. Tape ID provisional, probes and settling omitted, comparable usable fuel and top grade unresolved.
+90 tests, 17 import hashes and three tick-by-tick replays passed. Chrome 159 1080p cockpit at 75% and full scale, chase at 75%. Public gzip estimate 8,261,623 bytes. Next check foreground FPS, real Mac Safari, clip sound by ear and phone playback. Day 8 on request. Tape ID provisional, probes and settling omitted, comparable usable fuel and top grade unresolved.
 
 No remote, push or deployment. Plus mentions approved. Await explicit approval to publish the repository and enable Pages. Confirm the destination before adding its in-game link. For a new repository under the current account after approval, run from the repository root
 
