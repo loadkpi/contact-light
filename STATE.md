@@ -1,6 +1,6 @@
-# Day 7 · Feedback 074–076
+# Day 7 · Feedback 074–077
 
-Re-recorded the [rough cut](docs/DAY-7.md) from 6bc66c9 with the weathered West boulders from 350816b. Local master in `data/raw/contact-light-rough.mp4`, previous cut in `data/checks/068/contact-light-rough.mp4`. Both stay outside Git.
+The owner approved the visuals of the [marker-free rough cut](docs/DAY-7.md) recorded from 6bc66c9 with the weathered West boulders from 350816b. Local master in `data/raw/contact-light-rough.mp4`, previous cut in `data/checks/068/contact-light-rough.mp4`. Both stay outside Git.
 
 Verified safe landing at tick 8137, marker hidden during flight, unchanged result map, six cuts, frame timing and identical radio track. 40.600 s, 1080p30. All 90 tests and asset hashes passed. Next check sound by ear, phone readability, foreground Iris Xe FPS and real Mac Safari. Day 8 on request. Tape ID provisional, probes and settling omitted, comparable usable fuel and top grade unresolved.
 
