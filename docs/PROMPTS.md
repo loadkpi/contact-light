@@ -1942,3 +1942,9 @@ Start Day 7.
 5. Plus mentions in the prompt log can stay.
 6. What do you need from me for deploy?
 ````
+
+## 068 · Received 2026-12-31T14:01:45+02:00
+
+````text
+Remove the Armstrong marker from the clip. Record it with ?marker=0.
+````
