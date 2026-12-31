@@ -6,7 +6,7 @@ import {assess,grade,points,crossing,radius,padRadius,warning,measures} from '..
 import {pixel,report} from '../public/report.js';
 import {instruments} from '../public/cockpit.js';
 import {sunVector} from '../public/site.js';
-import {boulders,obstacleGround,scenery,fieldShade} from '../public/rocks.js';
+import {boulders,obstacleGround,scenery,fieldShade,stone} from '../public/rocks.js';
 import {ground,site} from '../scripts/ground.mjs';
 import {survey,inside,bowls} from '../scripts/visibility.mjs';
 const flat=()=>0;
@@ -85,6 +85,18 @@ test('rendered facets and edge crossings are solid, decorative clusters never en
   decorate(level);
   assert.equal(tiles.size,1);
   assert.deepEqual(boulders(ground)[0].faces,rock.faces);
+});
+
+test('decorative stones favour small fragments with varied outlines, rotation and burial',()=>{
+  let seed=11;
+  const rand=()=>(seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296;
+  const chips=Array.from({length:256},()=>stone(flat,0,0,rand));
+  assert.ok(chips.filter(c=>c.w<.08).length>chips.length*.6);
+  assert.ok(chips.some(c=>c.w>.2) && chips.filter(c=>c.w>.2).length<32);
+  assert.equal(new Set(chips.map(c=>c.faces.length)).size,2);
+  assert.ok(chips.some(c=>c.faces[0].a.x<0) && chips.some(c=>c.faces[0].a.x>0));
+  assert.ok(chips.some(c=>c.burial===0) && chips.some(c=>c.burial>.45));
+  assert.ok(chips.every(c=>c.faces[0].a.y<0 && c.centre.y>0));
 });
 
 test('boulders have broad crowns and buried bases within the swept collision bounds',()=>{

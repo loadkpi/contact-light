@@ -15,26 +15,34 @@ function random(seed) {
   return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 }
 
-// Closed skirt below the ground, broken shoulder and tilted crown.
-// One triangle list serves rendering, shadowing and the swept contact tests.
-export function stone(ground,[x,z,w,h],rand) {
-  const centre=new Vector3(x,ground(x,z)+h,z);
+// Decorative fragments only. Rotate the long axis before sampling the
+// ground. Lower the whole shoulder into the soil for partly buried chips.
+export function stone(ground,x,z,rand) {
+  const w=.035+.215*rand()**4, angular=rand()<.2;
+  const n=angular?5:8, aspect=.45+.55*rand();
+  const yaw=rand()*Math.PI,c=Math.cos(yaw),s=Math.sin(yaw);
+  const height=w*(.22+.36*rand()), burial=rand()<.5?0:1/3+rand()/6;
+  const h=height*(1-burial), centre=new Vector3(x,ground(x,z)+h,z);
+  const slope=rand()*Math.PI*2, shoulder=.43+.42*rand();
   const base=[],rim=[],faces=[];
-  const phase=rand()*6;
-  for(let i=0;i<7;i++) {
-    const a=phase+(i+rand()*.32)*Math.PI*2/7,r=w*(.43+.1*rand());
-    const dx=r*Math.cos(a),dz=r*Math.sin(a)*.87;
+  for(let i=0;i<n;i++) {
+    const a=(i+.28*rand())*Math.PI*2/n;
+    const r=w*(.5-(angular?.18:.08)*rand());
+    const u=r*Math.cos(a),v=r*aspect*Math.sin(a);
+    const dx=u*c-v*s,dz=u*s+v*c;
     const floor=ground(x+dx,z+dz);
-    base.push(new Vector3(x+dx,floor-h*.24,z+dz));
-    const k=.48+rand()*.39;
-    rim.push(new Vector3(x+dx*k,centre.y-h*(.12+rand()*.43),z+dz*k));
+    base.push(new Vector3(x+dx,floor-height*(.12+burial),z+dz));
+    const k=shoulder*(.8+.2*rand());
+    const rise=height*(.58+.24*Math.cos(a-slope)+.12*rand()-burial);
+    rim.push(new Vector3(x+dx*k,ground(x+dx*k,z+dz*k)+rise,z+dz*k));
   }
-  for(let i=0;i<7;i++) {
-    const j=(i+1)%7;
+  for(let i=0;i<n;i++) {
+    const j=(i+1)%n;
     faces.push(new Triangle(base[i],rim[i],base[j]),new Triangle(base[j],rim[i],rim[j]),
       new Triangle(rim[i],centre,rim[j]));
   }
-  return {x,z,w,h,faces,centre};
+  const span=w*Math.hypot(s,aspect*c)*(1-.5*burial);
+  return {x,z,w,h,faces,centre,span,burial};
 }
 
 // Wide broken slabs. A steep buried toe, chipped shoulder and broad tilted
@@ -209,7 +217,7 @@ function batch(rocks,ground,sun,material) {
       rgb.push(v,v*.96,v*.9);
     }
   }
-  for(const {faces,x,z,w,h} of rocks) {
+  for(const {faces,x,z,span,h} of rocks) {
     for(const t of faces) {
       const d=Math.max(0,t.getNormal(grey).dot(sun));
       face(t.a,t.b,t.c,.225+.54*d/(d+.26));
@@ -217,7 +225,7 @@ function batch(rocks,ground,sun,material) {
     const n=4;
     let prev;
     for(let i=0;i<=n;i++) {
-      const u=i/n-.5, dz=w*u*.86;
+      const u=i/n-.5, dz=span*u;
       const end=h*sun.x/sun.y*Math.sqrt(1-4*u*u);
       const line=[];
       const steps=2;
@@ -276,11 +284,11 @@ export function scenery(scene,ground,uniforms) {
       const chips=[];
       for(let k=0;k<8;k++) {
         const x=(i+rand())*24,z=(j+rand())*24;
-        for(let m=0;m<5;m++) {
-          const X=x+rand()*4-2,Z=z+rand()*4-2,w=.045+.24*rand()**3;
+        for(let m=0;m<6;m++) {
+          const X=x+rand()*4-2,Z=z+rand()*4-2;
           if(!Number.isFinite(ground(X,Z)) || !Number.isFinite(ground(X-2,Z-2)) ||
              !Number.isFinite(ground(X+2,Z+2))) continue;
-          chips.push(stone(ground,[X,Z,w,w*(.25+.23*rand())],rand));
+          chips.push(stone(ground,X,Z,rand));
         }
       }
       if(chips.length) {

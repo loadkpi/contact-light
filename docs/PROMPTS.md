@@ -1954,3 +1954,9 @@ Remove the Armstrong marker from the clip. Record it with ?marker=0.
 ````text
 When Eagle is over the Armstrong marker or lands on it, the marker shows through the lander. Eagle must hide it, like a real object on the ground behind the lander.
 ````
+
+## 070 · Received 2026-12-31T14:23:33+02:00
+
+````text
+The small rocks near the landing site look like copies of each other. Ask Sol to find real Apollo 11 surface photos of rocks at the landing site. Use them as a reference for shapes and sizes. Make the rocks vary: size, shape, rotation, some half-buried. More small ones, few big ones. Keep it short. This is polish, not a blocker.
+````

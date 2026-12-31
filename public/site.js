@@ -1,7 +1,7 @@
 import {sheetOpacity,sheetShader} from './dust.js?v=f3ab31583a';
 import {sky} from './sky.js?v=66da5894be';
 import {landerShadow,shadowShader} from './shadow.js';
-import {scatter} from './surface.js';
+import {scatter} from './surface.js?v=00ee88f7b9';
 import * as THREE from './vendor/three/r180/three.module.js';
 
 // East, up, south. Vertex heights relative to a tangent plane at -1928 m.
@@ -395,7 +395,7 @@ export async function renderSite(canvas,cockpit=false) {
     const scale=params.get("scale") ?? (cockpit?"0.75":"1");
     const ground=coreHeight(site,grid);
     if(cockpit) {
-      const {scenery}=await import('./rocks.js?v=30dce00cba');
+      const {scenery}=await import('./rocks.js?v=1955c2a519');
       uniforms.jet={value:new THREE.Vector4()};
       uniforms.dust={value:new THREE.Vector4()};
       uniforms.chase={value:false};
