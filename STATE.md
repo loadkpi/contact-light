@@ -1,8 +1,8 @@
-# Day 8 · First attempts
+# Day 8 · Feedback 081
 
-Local release candidate b482975 on main. The drift gauge shows combined speed, the strip reports its trend and the first drift or tilt crash illustrates braking on the relevant axis. Space retries immediately. Input timing changed at handover and retry. Flight rates and scoring are unchanged.
+Local release candidate e7da774 on main. Wider HIB middle layer baked into the regional photo. HIA covers the earliest rear view beyond HIB. [Chase checks](README.md#auto-chase-photography) and [evidence](SOURCES.md#feedback-081--wider-auto-photography). Ignored comparison in data/checks/081/comparison.jpg, before on left.
 
-96 tests and seven asset hashes passed. Fixed landing at tick 8137. Headless Chrome checked the lesson with a stub renderer. [Evidence](SOURCES.md#day-8--first-attempts). No volunteer attempt counts. Difficulty unvalidated. Plus balance unavailable. Approved [rough cut visuals](docs/DAY-7.md) retained.
+97 tests and seven asset hashes passed. Fixed landing at tick 8137. Headless Iris Xe sample 56.78 → 58.77 FPS. Desktop through results 8,209,811 gzip bytes. No volunteer attempt counts. Difficulty unvalidated. Plus balance unavailable. Approved [rough cut visuals](docs/DAY-7.md) retained.
 
 Next Day 9. Verify foreground Iris Xe, real Mac Safari, cold load, radio by ear and phone playback. Finish mobile video and release materials. Tape ID provisional, probes and settling omitted, comparable usable fuel and top grade unresolved.
 

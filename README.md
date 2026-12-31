@@ -72,14 +72,30 @@ Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, ori
 
 | Files | Raw | Gzip |
 |---|---:|---:|
-| Initial cockpit | 6,128,784 | 4,427,855 |
+| Initial cockpit | 6,079,329 | 4,377,875 |
 | Radio alone, fetched on activation | 1,410,682 | 1,388,906 |
-| Through flight including radio | 7,539,466 | 5,816,761 |
+| Through flight including radio | 7,490,011 | 5,766,781 |
 | Result HIB alone | 2,442,267 | 2,443,030 |
-| Through results | 9,981,733 | 8,259,791 |
-| Entire public/ including inspection and license | 9,988,707 | 8,263,109 |
+| Through results | 9,932,278 | 8,209,811 |
+| Entire public/ including inspection and license | 9,939,252 | 8,213,127 |
 
-The cockpit uses versioned URLs to avoid stale imports. For future incompatible changes, refresh the `?v=` values with the first ten hex digits of each target file’s SHA-256. Update `cockpit.js` in `surround.js` and `dust.js` in `rocks.js` first. Refresh `cockpit.js`, `surround.js`, `chase.js`, `dust.js`, `marker.js` and `report.js` in `pilot.js`, then `pilot.js`, `dust.js`, `sky.js` and `rocks.js` in `site.js`. Refresh `surface.js` in `site.js` as well. Update `site.js` in both HTML pages. Both HTML pages use an import map to give every `flight.js` import the same version. Refresh both maps when the replay inputs change. The stylesheet version is in `index.html`.
+The cockpit uses versioned URLs to avoid stale imports. For future incompatible changes, refresh the `?v=` values with the first ten hex digits of each target file’s SHA-256. Update `cockpit.js` in `surround.js` and `dust.js` in `rocks.js` first. Refresh `cockpit.js`, `surround.js`, `chase.js`, `dust.js`, `marker.js` and `report.js` in `pilot.js`, then `pilot.js`, `dust.js`, `sky.js` and `rocks.js` in `site.js`. Refresh `surface.js` in `site.js` as well. Refresh `region.webp` in `site.js` after rebuilding the regional photo. Update `site.js` in both HTML pages. Both HTML pages use an import map to give every `flight.js` import the same version. Refresh both maps when the replay inputs change. The stylesheet version is in `index.html`.
+
+## AUTO chase photography
+
+[Start the approach in chase view](http://localhost:8000/?view=chase&marker=0). Drag sideways during AUTO. The same 2011 LROC HIB image now extends past the narrow landing strip. At the start Eagle is already east of the HIB footprint. The first rear view uses registered LROC HIA. Both layers share one [regional texture](SOURCES.md#feedback-081--wider-auto-photography). Far terrain gradually loses detail.
+
+Compared a6be489 and e7da774 in Linux headless Chrome 159.0.8154.58 with GPU enabled, ANGLE Mesa Intel Iris Xe ADL GT2, OpenGL 4.6. Viewport 1920 × 1080, terrain 1440 × 665, antialiasing on. Run the integrated replay with silent clock and marker hidden. Hold chase orbit at the yaw offsets below, lift +6° throughout. Advance at native animation-frame cadence for 3.75 seconds starting at each replay time. Count intervals starting at least 0.75 seconds into each window. Run before, after, after, before. Take stills separately. Each cell gives FPS in the two runs for that build.
+
+| Replay seconds | Yaw offset | Before | After |
+|---|---:|---:|---:|
+| 0 · rear | 162° | 51.05 / 59.67 | 60 / 60 |
+| 13 · right (north) | −108° | 43.00 / 54.04 | 54.70 / 53.00 |
+| 26 · left (south) | 72° | 60 / 60 | 60 / 60 |
+| 40 · rear | 162° | 60 / 60 | 60 / 60 |
+| 161 · forward | −18° | 60 / 60 | 60 / 60 |
+
+Pooled 56.78 → 58.77 FPS. Intervals above 33.34 ms fell from 33/1708 to 18/1767. The slowest window was the early north view on both builds. Short samples vary with system load. No measured aggregate regression. All four runs advanced to pad contact at tick 8137 with 362.402693 kg remaining. A full foreground run remains pending.
 
 ## Landing replay
 
