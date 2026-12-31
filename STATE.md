@@ -1,9 +1,14 @@
-# Before Day 7 • Feedback 066
+# Day 7 · Feedback 067
 
-Local main gameplay cb3f1d0. /?view=chase&replay=integrated starts the approach and NASA radio with a click. Space skips to P66. /?replay=landing autoplays silently from P66. Both reach the marker. /?replay=offset preserves the 146 ft miss. /?replay=1 retains the original benchmark. V switches chase, M toggles the marker, drag with either mouse button to look around.
+Gameplay db8e552 on local main. Dark cockpit opens by default. A at /?cab=classic, chase on V. Click Start replay with radio at /?replay=integrated. [Shot list](docs/DAY-7.md). Local data/raw/contact-light-rough.mp4 is 40.6 s with both views and radio. Master and source frames are ignored.
 
-84 tests, asset and import hashes and audio checks pass. Chrome 159 on Iris Xe showed 0 FT · ON SITE at safe contact tick 8137, 362.402693 kg. Verified Web Audio signal, source offsets 0 and 47 s, and local files on port 8000. Captures in ignored data/checks/066/after/. Full public/ gzip estimate 8,259,395 bytes.
+84 tests, 16 import hashes, assets and source-channel checks passed. Chrome 159 Iris Xe frame-stepped through a manual drift crash and safe replay tick 8137, 0 FT · ON SITE. MP4 decoded and radio matched all six cuts. Next check full sound by ear, phone playback, foreground Iris Xe FPS and real Mac Safari. Day 8 on request. Tape ID provisional, probes and settling omitted, comparable usable fuel and top grade unresolved.
 
-Next check sky controls, fading dust in motion, radio boundaries, foreground Iris Xe FPS and real Mac Safari. Day 7 only on request. No clip made. Tape ID provisional, probes and settling omitted. Historical fuel comparison and top grade blocked by usable mass and speed uncertainty.
+No remote, push or deployment. Plus mentions approved. Await explicit public repository, Git history email and Pages authorization. Confirm the destination before adding its in-game link. For a new repository under the current account after approval, run from the repository root
 
-No remote, push or deployment. Review existing public prompt history for Plus references and Git author email before publishing. Repository link pending a verified URL. With publication authorization and the verified URL, run `git remote add origin '<verified-repository-URL>' && git push -u origin main`. Verify Pages Actions separately.
+    gh repo create loadkpi/contact-light --public --source=. --remote=origin
+    git push -u origin main
+    gh api --method POST repos/loadkpi/contact-light/pages -f build_type=workflow
+    gh workflow run pages.yml --ref main
+
+If a repository already exists, use `git remote add origin '<verified-repository-URL>'` instead of creation. Check history before pushing. Skip Pages setup if enabled. Verify the Actions run and live URL.

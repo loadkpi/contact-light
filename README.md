@@ -64,9 +64,9 @@ Cockpit views request multisample antialiasing. Compare [AA off](http://localhos
 
 Use [Approach](http://localhost:8000/#approach), [West Crater](http://localhost:8000/#west), [Rim](http://localhost:8000/#rim), [Little West](http://localhost:8000/#close) and [Soil](http://localhost:8000/#soil) to inspect the site. [Compare crops](http://localhost:8000/#compare) places 2011 HIB next to corrected flight imagery. The LM is near the centre of the original. Views are inspection poses, independent of mission timing.
 
-Inspection has an independent audio player. The buttons play from approach, estimated P66, just before contact and just before the report. The terrain stays still. Recorded calls describe Apollo 11. The preview needs only public/ and makes no external requests. No video ships today. Desktop players will never fetch the planned mobile-only video.
+Inspection has an independent audio player. The buttons play from approach, estimated P66, just before contact and just before the report. The terrain stays still. Recorded calls describe Apollo 11. The preview needs only public/ and makes no external requests. The [local rough cut](docs/DAY-7.md) stays outside the web build. Desktop players will never fetch the planned mobile-only video.
 
-Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, orientation and camera coverage. GitHub Actions tests main and publishes only public/ to Pages. Pre-Day 7 totals in bytes using Python gzip.compress at level 9 on each file, mtime=0. Estimates exclude network headers.
+Run `node --test` with Node 24.22.0 to check assets, vendor imports, relief, orientation and camera coverage. GitHub Actions tests main and publishes only public/ to Pages. Day 7 totals in bytes using Python gzip.compress at level 9 on each file, mtime=0. Estimates exclude network headers.
 
 | Files | Raw | Gzip |
 |---|---:|---:|
