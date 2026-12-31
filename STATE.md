@@ -1,8 +1,8 @@
-# Day 7 · Feedback 068
+# Day 7 · Feedback 069
 
-Gameplay db8e552. Dark cockpit opens by default. A at /?cab=classic, chase on V. Click Start replay with radio at /?marker=0&replay=integrated for the capture route. [Shot list](docs/DAY-7.md). Local data/raw/contact-light-rough.mp4 is 40.6 s with both views and radio, no in-flight marker. The result map keeps its symbols. Master and source frames are ignored.
+Gameplay dcf1349. Dark cockpit, A at /?cab=classic, V for chase. At /?view=chase&replay=landing Eagle now hides the beam and ring where they overlap the hull and legs. M still toggles guidance. Day 6 XML baseline corrected to e331ba1. [Rough cut](docs/DAY-7.md) unchanged at data/raw/contact-light-rough.mp4, 40.6 s with both views and radio, captured with /?marker=0&replay=integrated.
 
-84 tests, 16 import hashes, assets and source-channel checks passed. Chrome 159 Iris Xe frame-stepped through a manual drift crash and safe replay tick 8137, 0 FT · ON SITE. All 911 capture frames passed the marker visibility check. Next check full sound by ear, phone playback, foreground Iris Xe FPS and real Mac Safari. Day 8 on request. Tape ID provisional, probes and settling omitted, comparable usable fuel and top grade unresolved.
+85 tests and 16 import hashes passed. Chrome 159 Iris Xe, 1080p at 75% and 100%, safe tick 8137. Marker fully blocked at steep viewing angle, partly visible through legs at normal contact. Public gzip estimate 8,260,529 bytes. Next check clip sound by ear, phone playback, foreground FPS and real Mac Safari. Day 8 on request. Tape ID provisional, probes and settling omitted, comparable usable fuel and top grade unresolved.
 
 No remote, push or deployment. Plus mentions approved. Await explicit approval to publish the repository and enable Pages. Confirm the destination before adding its in-game link. For a new repository under the current account after approval, run from the repository root
 
