@@ -308,3 +308,31 @@ test('offset replay preserves the previous touchdown and benchmark is still airb
   f.advance(150000);
   assert.equal(f.state.tick,8357);
 });
+
+test('first-attempt input traces over West select the correction for the impact direction',()=>{
+  for(const [events,tick,cause,hint,keys] of [
+    [[],2345,'drift',/AFT tilt was already slowing FWD drift.*levelling with W/,['W','S','W']],
+    [[[0,'KeyS',true],[120,'KeyS',false]],2361,'drift',/Tilt FWD with W to slow AFT drift.*levelling with S/,['S','W','S']],
+    [[[0,'KeyE',true],[1,'KeyE',false]],2146,'vertical',/Tap Q earlier/,[]]
+  ]) {
+    const f=run(ground,events,Infinity,assess);
+    assert.equal(f.advance(50000),'CRASH');
+    assert.equal(f.state.tick,tick);
+    assert.equal(f.state.result.cause,cause);
+    const html=report(f.state,true);
+    assert.match(html,hint);
+    assert.deepEqual([...html.matchAll(/<kbd>(.)<\/kbd>/g)].map(m=>m[1]),keys);
+    assert.doesNotMatch(report(f.state,false),/class="lesson"/);
+  }
+});
+
+test('corrective hints distinguish side drift from roll and the coupled impact limit',()=>{
+  for(const [vz,vy,hint] of [[-5,-2,/Tilt LEFT with A to slow RIGHT drift.*levelling with D/],
+    [5,-2,/Tilt RIGHT with D to slow LEFT drift.*levelling with A/],
+    [2,-9,/High descent speed.*Use Q earlier/]]) {
+    const s={...level,vz:vz*ft,vy:vy*ft};
+    s.result=grade({...safe,...measures(s)});
+    assert.equal(s.result.cause,'drift');
+    assert.match(report(s,true),hint);
+  }
+});

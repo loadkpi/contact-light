@@ -1,6 +1,6 @@
 import {warning} from './touchdown.js';
 import {faces} from './faces.js';
-import {deg,ft,seconds} from './flight.js';
+import {axis,deg,ft,seconds} from './flight.js';
 import {BufferGeometry,Float32BufferAttribute,Mesh,MeshBasicMaterial,DoubleSide,Plane,Frustum,Matrix4} from './vendor/three/r180/three.module.js';
 
 export const fov=74, depression=30;
@@ -87,6 +87,10 @@ const signed=(n,pos,neg)=> (Math.abs(n)<.05?'–':n>0?pos:neg)+' '+fixed(n);
 export function instruments(s,ground) {
   const agl=(s.y-ground(s.x,s.z))/ft;
   const f=-s.vx/ft,r=-s.vz/ft,speed=Math.hypot(f,r);
+  // Sign of the horizontal velocity dotted with the thrust direction.
+  const [x,,z]=axis(s);
+  const along=s.thrust?x*s.vx+z*s.vz:0;
+  const trend=Math.abs(along)<1e-9?'steady':along<0?'falling':'rising';
   // Radial compression retains direction and a readable near-zero scale.
   const k=71/(speed+3);
   const pitch=s.pitch/deg,roll=s.roll/deg;
@@ -101,7 +105,7 @@ export function instruments(s,ground) {
   }
   const safety=agl<=100?(Math.abs(down)<=4+1e-9?'OK':Math.abs(down)<=10+1e-9?'HARD':'FAST'):'';
   return {safety,contact:!!s.contact,edge:warning(s,ground),down,clearance:Math.max(0,agl),colour,match,agl:Number.isFinite(agl)?fixed(Math.max(0,agl)):'—',actual:rate(-s.vy/ft),cmd:rate(s.down/ft),
-    drift:signed(f,'FWD','AFT')+'  '+signed(r,'R','L'),x:r*k,y:-f*k,
+    speed:fixed(speed),trend,drift:signed(f,'FWD','AFT')+'  '+signed(r,'R','L'),x:r*k,y:-f*k,
     tilt:(Math.abs(pitch)<.05 && Math.abs(roll)<.05?'LEVEL':signed(pitch,'FWD','AFT')+'  '+signed(roll,'R','L')),
     pitch,roll,fuel:Math.floor(seconds(s)).toString()};
 }
@@ -171,12 +175,12 @@ export function panel(doc=document) {
     if(s.countdown && el('countdown').textContent!==s.countdown)
       el('countdown').textContent=s.countdown;
     const reminder=s.message??(s.edge?'APPROACHING '+s.edge+' LIMIT　 BRAKE AGAINST DRIFT':
-      'W S Pitch　 A D Roll　 Release holds tilt　 Brake against drift · Level before zero　 Q E Less / more down　 V View　 M Marker　 Esc Pause　 R Retry');
+      'Drift '+s.trend+'　 W S Pitch　 A D Roll　 Release holds tilt · Level before zero　 Q E Less / more down　 V View　 M Marker　 Esc Pause　 R Retry');
     if(el('keys').textContent!==reminder) {
       el('keys').textContent=reminder;
       el('keys').setAttribute('data-alert',!!s.edge || !!s.message);
     }
-    for(const id of ['agl','actual','cmd','drift','tilt','fuel'])
+    for(const id of ['agl','actual','cmd','speed','drift','tilt','fuel'])
       if(el(id).textContent!==s[id]) el(id).textContent=s[id];
     el('dot').setAttribute('transform',`translate(${s.x} ${s.y})`);
     el('horizon').setAttribute('transform',`rotate(${-s.roll}) translate(0 ${-1.5*s.pitch})`);

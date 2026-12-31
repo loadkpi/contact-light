@@ -2,15 +2,15 @@ import {PerspectiveCamera} from './vendor/three/r180/three.module.js';
 import {run,replay,landingReplay,offsetReplay,endTick,hz,ft,deg,seconds,reserve,trapped} from './flight.js';
 
 import {marker} from './marker.js?v=6b0854204f';
-import {report} from './report.js';
+import {report} from './report.js?v=3ded1297d1';
 import {assess} from './touchdown.js';
 import {timings} from "./timing.js";
 
-import {panel,pose,instruments,fov,baffle,windowCull,classicTaper,darkTaper} from './cockpit.js?v=825454aa7a';
+import {panel,pose,instruments,fov,baffle,windowCull,classicTaper,darkTaper} from './cockpit.js?v=6d597627a3';
 
 import {approach,duration,guidanceText} from './approach.js';
 import {plume,decay} from './dust.js?v=f3ab31583a';
-import {surround} from './surround.js?v=18691a5535';
+import {surround} from './surround.js?v=66117d2860';
 import {chasePose,chaseFov,chaseOrbit,exterior} from './chase.js?v=3c14805d09';
 
 export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false,radio=null,shadow=null,withApproach=false,view={}) {
@@ -104,10 +104,13 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     } else draw();
   }
   function change(key,pressed,time) {
-    if (flight.state.tick<0 || automatic || pressed===held.has(key)) return;
-    // A slow frame can span both edges. Keep event order and give taps a tick.
-    const manualMs = last===undefined ? flight.state.tick*1000/hz : (offset+elapsed)*1000+time-last;
-    let tick = Math.max(flight.state.tick, Math.floor(manualMs*hz/1000),
+    if (automatic || pressed===held.has(key)) return;
+    // A slow frame can span P66. Date the key, even if the last draw was AUTO.
+    // Before the first frame after retry, the radio clock may already be running.
+    const manualMs = last===undefined ? (offset+(radio?.elapsed?.()??elapsed))*1000 :
+      (offset+elapsed)*1000+time-last;
+    if (pressed && flight.state.tick<0 && manualMs<0) return;
+    let tick = Math.max(0,flight.state.tick, Math.floor(manualMs*hz/1000+1e-9),
       flight.events.at(-1)?.[0] ?? 0);
     if (pressed) held.set(key,tick);
     else {
@@ -178,15 +181,24 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     button.onclick=()=>begin(!!path);
   }
 
+  function firstLesson({grade,cause}) {
+    if(taught || grade!=='CRASH' || !['drift','tilt'].includes(cause)) return false;
+    taught=true;
+    // Keep retries independent of storage availability. Remember reloads in this tab.
+    try {
+      const key='contact-light.braking';
+      if(window.sessionStorage?.getItem(key)) return false;
+      window.sessionStorage?.setItem(key,'1');
+    } catch { /* Restricted storage. The in-memory flag still covers retries. */ }
+    return true;
+  }
   function results() {
     orbit.reset();
     cancelAnimationFrame(raf);
     ending=0;
     radio?.stop();
     const s=flight.state;
-    const teach=!taught && s.result.grade==='CRASH' && ['drift','tilt'].includes(s.result.cause);
-    taught ||= teach;
-    sheet.innerHTML=report(s,teach);
+    sheet.innerHTML=report(s,firstLesson(s.result));
     sheet.hidden=false;
   }
   function frame(now) {
@@ -296,6 +308,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
       } else if(!reading.edge && s.tick<5*hz) {
         const mode=automatic && !integrated?'Silent replay':automatic?'Replay':'You have control';
         reading.message='P66 · '+mode+
+          (automatic?'':'　 AFT tilt slows FWD')+
           '　 W S Pitch　 A D Roll　 Q E Less / more down　 V View　 M Marker　 Esc Pause'+
           (chase?'　 Drag with either button':'');
       }

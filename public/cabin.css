@@ -157,11 +157,39 @@ article[data-band="FAST"] :is(#actual,#safety) {color:#ff8878!important}
  text-shadow:0 1px 3px black;color:white;font:bold .8em monospace;padding:.25em}
 .legend {padding:.6em 0;font:bold .95em monospace}
 .legend b {color:#ffb24c}
-.lesson {display:flex;align-items:center;margin-bottom:.3em;gap:1em;font:bold .87em monospace}
-.lesson div {text-align:center;width:13%;border-top:2px solid #888;animation:demo 1s forwards}
-.lesson svg {display:block;width:100%;height:8vh}
-@keyframes demo {0%,99% {background:#ffffff20}100% {background:none}}
-@media(prefers-reduced-motion:reduce){.lesson div {animation:none}}
+#speed {font-variant-numeric:tabular-nums;color:#fff4d5}
+.lesson {
+ display:grid;grid-template-columns:repeat(6,1fr);align-items:center;text-align:center;
+ padding:.35em 0;gap:.45em;font:normal .92em/1.35 Arial,sans-serif;
+ border-block:1px solid #ffffff36
+}
+.lesson b,.lesson span {color:#ffc376}
+.lesson b {font:bold 1em monospace;text-transform:uppercase}
+.lesson .stage {padding:.3em 0;white-space:nowrap}
+.lesson svg {display:block;width:100%;height:8vh;margin-bottom:.3em}
+.lesson kbd {display:inline-block;font:bold 1em monospace;border:1px solid #dbceaf;border-radius:.2em;padding:.1em .45em}
+.craft {transform:rotate(var(--to))}
+.motion {transform:scaleX(var(--end))}
+@media(prefers-reduced-motion:no-preference) {
+ .lesson .stage {animation:focus-step 1.5s var(--delay)}
+ .lesson kbd {animation:press 1.5s var(--delay)}
+ .craft {animation:lean 1.5s linear var(--delay) backwards}
+ .motion {animation:drift 1.5s ease-in var(--delay) backwards}
+ .stage.hold .motion {animation-timing-function:linear}
+ .stage.brake .craft {animation-duration:.75s}
+ .stage.brake kbd {animation-duration:.75s}
+ .stage.brake .motion {animation-name:brake;animation-timing-function:linear}
+ .stage.level .motion {animation-timing-function:ease-out}
+}
+@keyframes focus-step {0%,95% {background:#ffffff10}}
+@keyframes press {0%,95% {background:#ffc376;color:#101415;transform:translateY(.12em)}}
+@keyframes lean {from {transform:rotate(var(--from))}}
+@keyframes drift {from {transform:scaleX(var(--start))}}
+@keyframes brake {
+ from {transform:scaleX(var(--start))}
+ 25% {transform:scaleX(1)}
+ 50% {transform:scaleX(.75)}
+}
 main:has(#report:not([hidden])) #lamp[data-on="true"] {
  z-index:1;right:5%;top:3%;bottom:auto;width:auto;height:auto;
 }

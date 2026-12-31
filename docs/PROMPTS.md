@@ -2019,3 +2019,13 @@ checked upstream: mattpocock/skills is MIT, Copyright (c) 2026 Matt Pocock, file
 ````text
 give the promt for the next day
 ````
+
+## 080 · Received 2026-12-31T17:29:22+02:00
+
+````text
+Day 8 — Tune the first attempts (January 2)
+
+Apply my feedback and execute Day 8. Use observed crashes to improve clarity and control response, finish the contextual animation and polish the release candidate within the actual remaining allowance.
+
+Add any feedback from your friends about difficulty, controls or crashes before sending it.
+````

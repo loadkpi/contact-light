@@ -33,25 +33,65 @@ function map(m) {
   <small>2011 LROC HIB · NASA / GSFC / ASU · Markings over original image</small>`;
 }
 
-// Static sequence remains readable without motion. The thrust vector rotates
-// with attitude. The length of the horizontal arrow represents speed.
-function lesson() {
-  return '<div class="lesson">'+[['W · Tilt',18,30],['Release · Hold',18,61],
-    ['S · Brake',-18,40],['W · Level early',0,5]].map(([label,angle,v],i)=>
-    `<div style="animation-delay:${i}s"><svg viewBox="0 0 140 76" stroke-width="3" fill="none">
-      <path transform="rotate(${angle} 44 47)" d="M44 48V8l-6 10m6-10 6 10M29 49h30l-5-14H34Z" stroke="#eee"/>
-      <path d="M44 64h${v}l-5 -4m5 4-5 4" stroke="#ffc376"/></svg>${label}</div>`).join('')+
-    '<span>White · thrust<br>Amber · velocity<br>Level holds drift</span></div>';
+// Use the dominant component of the impact, in the same axes as the gauges.
+// The diagram is an example of one axis, not a reconstruction of the flight.
+function correction(s) {
+  const {cause,vertical,horizontal}=s.result;
+  if(cause!=='drift' && cause!=='tilt') return;
+  const tilt=cause==='tilt';
+  const x=tilt?s.pitch:-s.vx, z=tilt?s.roll:-s.vz;
+  const lateral=Math.abs(z)>Math.abs(x), reverse=(lateral?z:x)<0;
+  const [direction,accelerate,brake,opposite]=lateral?
+    (reverse?['LEFT','A','D','RIGHT']:['RIGHT','D','A','LEFT']):
+    (reverse?['AFT','S','W','FWD']:['FWD','W','S','AFT']);
+  const angle=(lateral?s.roll:s.pitch)/deg*(reverse?-1:1);
+  let hint;
+  if(tilt) hint=`Use ${brake} to unwind ${direction} tilt. Release at zero and check both pitch and roll before contact.`;
+  else if(vertical>7 && horizontal<=3)
+    hint='High descent speed left little room for drift. Use Q earlier to get DOWN to 4 ft/s or less.';
+  else {
+    const start=angle<-.05?
+      `${opposite} tilt was already slowing ${direction} drift. ${vertical>4?'Use Q earlier to buy time. ':''}`:
+      `Tilt ${opposite} with ${brake} to slow ${direction} drift. `;
+    hint=start+`Start levelling with ${accelerate} before ${direction} reaches zero.`;
+  }
+  return {hint,direction,accelerate,brake,reverse};
+}
+
+function lesson({direction,accelerate,brake,reverse}) {
+  const frames=[
+    ['accelerate',accelerate,'Accelerate',0,1,0,.25],
+    ['hold',null,'Hold tilt',1,1,.25,.75],
+    ['brake',brake,'Brake',1,-1,.75,.25],
+    ['level',accelerate,'Level early',-1,0,.25,0]
+  ];
+  return `<div class="lesson">
+    <div><b>${direction} example ${reverse?'←':'→'}</b><br>White · thrust<br><span>Amber · velocity</span></div>
+    ${frames.map(([phase,key,label,from,to,start,end],i)=>`
+      <div class="stage ${phase}" style="--delay:${i*1.5}s;--from:${from*22}deg;--to:${to*22}deg;--start:${start};--end:${end}">
+        <svg viewBox="-94 -58 188 92" fill="none" stroke-width="3" aria-hidden="true">
+          <g transform="scale(${reverse?-1:1} 1)">
+            <path d="M0 -55V0M-37 14H37" stroke="#828886" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <g class="craft" stroke="#fff9e9">
+              <path d="M0 -9V-52l-6 10m6-10 6 10M-16 5h32l-5-14h-22ZM-12 5l-8 9h-5M12 5l8 9h5"/>
+            </g>
+            <path class="motion" d="M0 26H84l-9-6m9 6-9 6" stroke="#ffc376" vector-effect="non-scaling-stroke"/>
+          </g>
+        </svg>
+        ${key?`<kbd>${key}</kbd>`:'Release ·'} ${label}
+      </div>`).join('')}
+    <div>Release at level.<br>Any drift left<br>will continue.</div>
+  </div>`;
 }
 
 export function report(s,teach) {
-  const m=s.result, impact=!!m.pads;
+  const m=s.result, impact=!!m.pads, tip=correction(s);
   const row=(label,you,apollo)=>`<tr><th>${label}</th><td>${you}</td><td>${apollo}</td></tr>`;
   const angle=a=>fixed(Math.abs(a)/deg)+'°';
   return `<div class="kicker">EAGLE　 /　 P66　 + ${(s.elapsed??s.tick/hz).toFixed(2)} s　 /　
     ${s.contact?'<span>● PAD CONTACT</span>　 AUTO CUTOFF':m.fuel?'ENGINE OUT':'FLIGHT ENDED'}</div>
     <h1>${m.grade}</h1>
-    <h3>${m.title}</h3><p>${m.hint}</p>
+    <h3>${m.title}</h3><p>${tip?.hint??m.hint}</p>
     <div class="columns"><div>
     <table><thead><tr><th>${impact?'Impact':'In flight'}</th><th>Your flight</th><th>Apollo 11 ≈</th></tr></thead><tbody>
     ${row('Vertical',speed(m.vertical),speed(1.7))}
@@ -66,6 +106,6 @@ export function report(s,teach) {
     ${m.pads?`<p>Slope ${fixed(m.slope)}°　 Pad gap ${distance(m.gap)}</p>`:''}
     <small>NASA mission report · Pad speeds, cutoff inventory. ¹ Postflight depletion estimate less 20 s. Your clock assumes level hover. Fuel scoring unavailable.</small>
     </div><div>${map(m)}</div></div>
-    ${teach?lesson():''}
+    ${teach && tip?lesson(tip):''}
     <strong>SPACE　 RETRY FROM TAKEOVER</strong>`;
 }

@@ -437,7 +437,7 @@ export async function renderSite(canvas,cockpit=false) {
     // Limit expensive grazing-angle taps on procedural noise only.
     grain.anisotropy=Math.min(4,grain.anisotropy);
     scene.add(...blocks(grid,material,cockpit));
-    const {fly} = await import("./pilot.js?v=a3ca463aba");
+    const {fly} = await import("./pilot.js?v=24667f346a");
     const scale=params.get("scale") ?? (cockpit?"0.75":"1");
     const ground=coreHeight(site,grid);
     if(cockpit) {

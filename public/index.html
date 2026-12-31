@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contact Light • Apollo 11</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./cabin.css?v=88d3c5e042">
+<link rel="stylesheet" href="./cabin.css?v=c339ebcf27">
 <script>
 addEventListener('hashchange',()=>{ if(location.hash) location.replace('./inspect.html'+location.hash); });
 if (location.hash || new URLSearchParams(location.search).has('flight'))
@@ -49,7 +49,7 @@ document.body.classList.toggle('original',new URLSearchParams(location.search).g
     <div><b>Armstrong</b> <kbd>M</kbd><output id="siteRange"></output></div>
   </div>
   <aside class="dial left">
-    <h2>Horizontal velocity <small>ft/s</small></h2>
+    <h2>Drift <span id="speed"></span> <small>ft/s</small></h2>
     <svg viewBox="-100 -100 200 200" id="velocity">
       <clipPath id="scope"><rect x="-75" y="-75" width="150" height="150"/></clipPath>
       <g id="scales" class="lm"></g>
@@ -120,7 +120,7 @@ document.body.classList.toggle('original',new URLSearchParams(location.search).g
       <dt>V　 M</dt><dd>Camera　 Landing marker</dd>
       <dt>Esc　 R</dt><dd>Pause / resume　 Restart</dd>
     </dl>
-    <p>Tilt to accelerate. Release to hold that angle. To brake forward drift, tilt AFT with S. Start levelling with W <b>before</b> FWD reaches zero. Level flight preserves drift.</p>
+    <p>Eagle starts tilted AFT to slow forward drift. S tilts farther back. Release to hold tilt. Level with W <b>before</b> FWD hits zero or you’ll drift backward.</p>
     <p class="note">Pass the boulders beyond West. Aim for level ground, ≤4 ft/s vertical, ≤3 ft/s drift and ≤6° tilt. Green checks vertical speed only. Blue means pad contact and auto cutoff.</p>
     <p class="note">Hover time excludes reserve and trapped fuel. NASA radio follows Apollo 11. Trust your instruments when calls differ.</p>
     <div class="credits">LROC · NASA / GSFC / Arizona State University<br>LOLA · NASA / GSFC / MIT · PDS　 Radio · NASA / DVIDS 32156<br>Flight &amp; cockpit · NASA / Grumman　 Sky · JPL Horizons<br><a href="./vendor/three/r180/LICENSE">Three.js r180</a>　 Not affiliated with NASA.</div>
@@ -130,7 +130,7 @@ document.body.classList.toggle('original',new URLSearchParams(location.search).g
 </main>
 <script type="importmap">{"imports":{"./flight.js":"./flight.js?v=a64f2ff32d"}}</script>
 <script type="module">
-import {renderSite} from './site.js?v=5f39e5ebc7';
+import {renderSite} from './site.js?v=d16d7711f0';
 const params=new URLSearchParams(location.search);
 if (!location.hash && !params.has('flight')) {
   const compare=document.querySelector('#compare');

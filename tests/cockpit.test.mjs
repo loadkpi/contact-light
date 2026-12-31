@@ -855,3 +855,81 @@ test('level chase tracks a tilted Eagle, with nozzle and feet on their physical 
     assert.equal(jet.visible,false);
   }
 });
+
+test('combined drift follows both axes and its trend distinguishes braking from coasting',()=>{
+  const ground=()=>0;
+  const s={...takeover(ground),vx:-3*ft,vz:4*ft,roll:0};
+  assert.equal(instruments(s,ground).speed,'5.0');
+  assert.equal(instruments(s,ground).trend,'falling');
+  s.pitch=0;
+  assert.equal(instruments(s,ground).trend,'steady');
+  s.roll=-deg;
+  assert.equal(instruments(s,ground).trend,'rising');
+  s.roll=deg;
+  assert.equal(instruments(s,ground).trend,'falling');
+});
+
+test('a stalled draw across P66 accepts only manual presses and preserves their duration',t=>{
+  const {render,key,nodes}=harness(t,()=>0,false,.75,true);
+  nodes.button.onclick();
+  render(0);
+  render(46800);
+  key('KeyE',46999);
+  key('KeyE',47001,false,'keyup');
+  key('ArrowDown',47050);
+  key('ArrowDown',47150,false,'keyup');
+  key('KeyQ',47151);
+  key('KeyQ',47152,false,'keyup');
+  render(47300);
+  assert.deepEqual(window.flight.events,[[3,'ArrowDown',true],[9,'ArrowDown',false],
+    [9,'KeyQ',true],[10,'KeyQ',false]]);
+  assert.ok(Math.abs(window.flight.state.pitch/deg+6.6)<1e-9);
+  assert.equal(nodes.cmd.textContent,'DOWN 9.0');
+});
+
+test('controls before the first retry frame use elapsed radio time',t=>{
+  let time=0;
+  const radio={enabled:true,elapsed:()=>time,restart(){time=0;}};
+  const {render,key,nodes}=harness(t,()=>0,false,.75,false,radio);
+  nodes.button.onclick();
+  render(0);
+  key('KeyR',100);
+  time=.05;
+  key('KeyA',150);
+  time=.15;
+  key('KeyA',250,false,'keyup');
+  time=.2;
+  render(300);
+  assert.deepEqual(window.flight.events,[[3,'KeyA',true],[9,'KeyA',false]]);
+  assert.ok(Math.abs(window.flight.state.roll/deg+.2)<1e-9);
+});
+
+test('vertical and damaged impacts leave the first tilt lesson available across retries',t=>{
+  const storage=new Map();
+  const open=()=>{
+    const controls=harness(t,()=>0);
+    window.sessionStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)};
+    controls.nodes.button.onclick();
+    return controls;
+  };
+  function impact({nodes,render},config) {
+    render(0);
+    Object.assign(window.flight.state,{y:.001,pitch:0,roll:0,vy:-ft,down:ft,vx:0,vz:0},config);
+    render(100);
+    return nodes['#report'].innerHTML;
+  }
+  const game=open();
+  assert.match(impact(game,{vy:-12*ft}),/Hard vertical impact/);
+  game.key('Space',101);
+  assert.match(impact(game,{vx:3.5*ft}),/DAMAGED LANDING/);
+  game.key('Space',101);
+  assert.equal(storage.size,0);
+  const tilt=impact(game,{roll:-15*deg});
+  assert.match(tilt,/Use D to unwind LEFT tilt/);
+  assert.match(tilt,/class="lesson"/);
+  assert.match(tilt,/<kbd>D<\/kbd> Brake/);
+  game.key('Space',101);
+  assert.equal(game.nodes['#report'].innerHTML,'');
+  assert.equal(window.flight.phase,'manual');
+  assert.doesNotMatch(impact(open(),{vx:-6*ft}),/class="lesson"/);
+});
