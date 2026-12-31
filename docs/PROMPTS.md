@@ -1948,3 +1948,9 @@ Start Day 7.
 ````text
 Remove the Armstrong marker from the clip. Record it with ?marker=0.
 ````
+
+## 069 · Received 2026-12-31T14:13:52+02:00
+
+````text
+When Eagle is over the Armstrong marker or lands on it, the marker shows through the lander. Eagle must hide it, like a real object on the ground behind the lander.
+````
