@@ -105,6 +105,16 @@ test('early success finishes a loud phrase, plays one tail, cancels even a futur
   assert.ok(nodes.every(n=>n.stopped && n.disconnected));
 });
 
+test('the top grade also unlocks the historical contact and report',async()=>{
+  const {nodes,context,transport}=device();
+  await transport.activate();
+  transport.restart(47);
+  context.currentTime=hold-47;
+  near(transport.land('BETTER THAN ARMSTRONG'),end-hold);
+  assert.equal(nodes.at(-1).offset,hold);
+  near(nodes.at(-1).length,end-hold);
+});
+
 test('damage, crash or boundary never authorizes contact or report',async()=>{
   const {transport,nodes,context}=device();
   await transport.activate();

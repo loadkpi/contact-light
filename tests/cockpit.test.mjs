@@ -579,6 +579,7 @@ test('integrated landing reaches the marker through stalls, pauses and retry',t=
   assert.equal(window.flight.state.tick,8137);
   assert.ok(Math.abs(window.flight.state.prop-362.402693)<1e-6);
   assert.equal(nodes.siteRange.textContent,'0 FT · ON SITE');
+  assert.equal(window.flight.state.result.grade,'BETTER THAN ARMSTRONG');
   assert.equal(window.flight.phase,'landing');
   assert.ok(frames.at(-1).density>.8);
   assert.equal(scene.children.find(m=>m.isGroup).children[1].visible,false);
@@ -602,6 +603,7 @@ test('integrated landing reaches the marker through stalls, pauses and retry',t=
   assert.equal(frames.at(-1),null);
   render(315000);
   assert.equal(window.flight.phase,'results');
+  assert.match(nodes['#report'].innerHTML,/BETTER THAN ARMSTRONG/);
   key('KeyR',316000);
   assert.equal(window.flight.state.tick,-2820);
   key('Space',317000);

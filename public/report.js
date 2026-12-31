@@ -1,5 +1,5 @@
 import {deg,ft,hz} from './flight.js';
-import {zone} from './touchdown.js';
+import {zone,armstrong} from './touchdown.js';
 
 // HIB edge coordinates, north up. Keep markers separate from image data.
 export function pixel(x,z) {
@@ -94,17 +94,19 @@ export function report(s,teach) {
     <h3>${m.title}</h3><p>${tip?.hint??m.hint}</p>
     <div class="columns"><div>
     <table><thead><tr><th>${impact?'Impact':'In flight'}</th><th>Your flight</th><th>Apollo 11 ≈</th></tr></thead><tbody>
-    ${row('Vertical',speed(m.vertical),speed(1.7))}
-    ${row('Horizontal',speed(m.horizontal),speed(2.1))}
+    ${row('Vertical',speed(m.vertical),speed(armstrong.vertical))}
+    ${row('Horizontal',speed(m.horizontal),speed(armstrong.horizontal))}
     ${row('P66 time',fixed(s.elapsed??s.tick/hz)+' s','137.9 s')}
     ${row('DPS total',mass(s.prop),mass(770*.45359237))}
     ${row('Burnable ≈',mass(m.usable),'Unverified')}
-    ${row('To reserve ≈',fixed(m.hover)+' s','≈ 30 s¹')}
+    ${row('To reserve ≈',fixed(m.hover)+' s','≈ '+armstrong.toReserve+' s¹')}
     </tbody></table>
     <p>Pitch ${angle(s.pitch)} ${Math.abs(s.pitch)<.0008?'':s.pitch>0?'FWD':'AFT'}　 Roll ${angle(s.roll)} ${Math.abs(s.roll)<.0008?'':s.roll>0?'R':'L'}　 Tilt ${fixed(m.tilt)}°</p>
     <p>Drift　${speed(Math.abs(s.vx)/ft)} ${s.vx>0?'aft':'fwd'}<br>　　　${speed(Math.abs(s.vz)/ft)} ${s.vz>0?'left':'right'}</p>
     ${m.pads?`<p>Slope ${fixed(m.slope)}°　 Pad gap ${distance(m.gap)}</p>`:''}
-    <small>NASA mission report · Pad speeds, cutoff inventory. ¹ Postflight depletion estimate less 20 s. Your clock assumes level hover. Fuel scoring unavailable.</small>
+    <small>¹ Game rule · Safe in dashed zone, vertical ≤${armstrong.vertical} ft/s, drift ≤${armstrong.horizontal} ft/s and &gt;${armstrong.toReserve} s to reserve at level hover.
+    NASA gives no speed tolerance. At cutoff, 50 s calculated to depletion (45 s indicated) − 20 s reserve = 30 s.
+    Other NASA estimates at landing range from 43 s firing to 63.5 s hovering.</small>
     </div><div>${map(m)}</div></div>
     ${teach && tip?lesson(tip):''}
     <strong>SPACE　 RETRY FROM TAKEOVER</strong>`;

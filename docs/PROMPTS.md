@@ -2072,3 +2072,14 @@ Add any feedback about the new terrain, controls, difficulty or crashes before s
 ````text
 Continue?
 ````
+
+## 085 · Received 2026-12-31T22:54:17+02:00
+
+````text
+Enable the BETTER THAN ARMSTRONG grade. Compare time, not pounds.
+
+1. Reference: Apollo 11 Mission Report p. 9-24, 50 s calculated to depletion at engine cutoff (45 s indicated), minus the 20 s land-or-abort reserve = 30 s to reserve. Touchdown about 1.7 ft/s vertical and 2.1 ft/s horizontal (Mission Report 5.4, TN D-6850 p. 16).
+2. Rule: safe landing in the zone, vertical <= 1.7 ft/s, horizontal <= 2.1 ft/s, more than 30 s to reserve.
+3. Say in SOURCES.md and in the result footnote that this is a game rule. Other NASA reports give 43 to 63.5 s (Mission Report fig. 5-12a, TN D-7143 p. 28). No tolerance is stated for the speeds.
+4. Keep the physics and replays unchanged. Check that the landing replay gets the grade.
+````

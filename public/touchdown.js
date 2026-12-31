@@ -47,11 +47,18 @@ export function crossing(p,q,ground) {
 }
 
 export const zone={west:-45,east:40,north:-32,south:48};
-export function eligible(m,reference) {
-  return !!reference?.verified && m.grade==='SAFE LANDING' &&
+// Game thresholds in ft/s and level-hover seconds to reserve at cutoff.
+// Use the unrounded measurements. See SOURCES.md, feedback 085.
+export const armstrong={vertical:1.7,horizontal:2.1,toReserve:50-20};
+const topGrade='BETTER THAN ARMSTRONG';
+export function successfulLanding(grade) {
+  return grade==='SAFE LANDING' || grade===topGrade;
+}
+function eligible(m) {
+  return m.grade==='SAFE LANDING' &&
     m.x>=zone.west && m.x<=zone.east && m.z>=zone.north && m.z<=zone.south &&
-    m.vertical<=reference.vertical+reference.dv &&
-    m.horizontal<=reference.horizontal+reference.dh && m.usable>reference.usable;
+    m.vertical<=armstrong.vertical && m.horizontal<=armstrong.horizontal &&
+    m.hover>armstrong.toReserve;
 }
 export function measures(s) {
   return {x:s.x,z:s.z,vertical:Math.abs(s.vy)/ft,horizontal:Math.hypot(s.vx,s.vz)/ft,
@@ -68,7 +75,7 @@ const advice={
   fuel:['Usable propellant exhausted','Begin the final descent sooner. Zero on the clock means reserve.'],
   outside:['Left the mapped terrain','Brake opposite your drift when the boundary warning appears.']
 };
-export function grade(m,reference=null) {
+export function grade(m) {
   const {vertical:v,horizontal:h,tilt,slope,gap}=m;
   const over=(a,b)=>a>b+1e-9;
   const envelope=Math.max(0,Math.min(4,4*(10-v)/3));
@@ -80,7 +87,7 @@ export function grade(m,reference=null) {
   const [title,hint]=advice[cause]??['All four pads within support limits',''];
   const result={...m,cause,title,hint,grade:m.outside?'OUTSIDE LANDING AREA':crash?'CRASH':
     cause?'DAMAGED LANDING':'SAFE LANDING'};
-  if(eligible(result,reference)) result.grade='BETTER THAN ARMSTRONG';
+  if(eligible(result)) result.grade=topGrade;
   return result;
 }
 

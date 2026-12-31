@@ -55,7 +55,7 @@ test('fractional first contact cuts flow and records four pads before settling',
   assert.equal(s.contact,true);
   assert.equal(m.pads.length,4);
   for(const p of m.pads) near(p.clearance,0);
-  assert.equal(m.grade,'SAFE LANDING');
+  assert.equal(m.grade,'BETTER THAN ARMSTRONG');
 });
 
 test('terrain slope, unsupported pad and early structural strike',()=>{
@@ -197,7 +197,7 @@ test('inclusive damage and crash limits, coupled envelope and corrective advice'
   for(const [key,low,high] of [['vertical',4,10],['horizontal',3,4],['tilt',6,12],['slope',6,12],['gap',.95,1.8]]) {
     for(const [x,want] of [[low-.0001,'SAFE LANDING'],[low,'SAFE LANDING'],[low+.0001,'DAMAGED LANDING'],
       [high-.0001,'DAMAGED LANDING'],[high,'DAMAGED LANDING'],[high+.0001,'CRASH']]) {
-      const m=grade({...safe,[key]:x});
+      const m=grade({...safe,hover:30,[key]:x});
       assert.equal(m.grade,want,key+' '+x);
       if(want!=='SAFE LANDING') assert.ok(m.hint && m.title);
     }
@@ -219,15 +219,15 @@ test('reserve is flyable, depletion ends with trapped mass, boundary is separate
   assert.equal(assess(level,{...level,x:1019},ground).grade,'OUTSIDE LANDING AREA');
 });
 
-test('achievement needs verified common reference, both speeds, zone, safe grade and strictly more usable kg',()=>{
-  const r={verified:true,vertical:.9,dv:.1,horizontal:1,dh:.1,usable:safe.usable-1};
-  const win='BETTER THAN ARMSTRONG';
-  assert.equal(grade(safe,r).grade,win);
-  assert.equal(grade({...safe,x:-40,z:30},r).grade,win);
-  for(const change of [{vertical:1.01},{horizontal:1.11},{x:41},{z:-33},{gap:1},{usable:r.usable}])
-    assert.notEqual(grade({...safe,...change},r).grade,win);
-  assert.notEqual(grade(safe).grade,win);
-  assert.notEqual(grade(safe,{...r,verified:false}).grade,win);
+test('top grade uses inclusive zone and speed limits, strictly more than 30 s and no mass test',()=>{
+  const edge={...safe,vertical:1.7,horizontal:2.1,hover:30.000001,usable:0};
+  for(const x of [-45,40]) for(const z of [-32,48])
+    assert.equal(grade({...edge,x,z}).grade,'BETTER THAN ARMSTRONG');
+  for(const change of [{vertical:1.700001},{horizontal:2.100001},{hover:30,usable:999},
+    {hover:29.999999},{x:-45.001},{x:40.001},{z:-32.001},{z:48.001}])
+    assert.equal(grade({...edge,...change}).grade,'SAFE LANDING',JSON.stringify(change));
+  assert.equal(grade({...edge,gap:1}).grade,'DAMAGED LANDING');
+  assert.equal(grade({...edge,rock:true}).grade,'CRASH');
 });
 
 test('registered original crop, off-map positions and dual units',()=>{
@@ -286,11 +286,19 @@ test('projected pad baselines recover local grade even under compound tilt',()=>
 
 test('landing replay stops on the marker through the solid field at both regular and irregular cadence',()=>{
   const a=run(ground,landingReplay,Infinity,assess),b=run(ground,landingReplay,Infinity,assess);
-  assert.equal(a.advance(150000),'SAFE LANDING');
+  assert.equal(a.advance(150000),'BETTER THAN ARMSTRONG');
   for(let t=0;t<150000;t+=119) b.advance(t);
   assert.deepEqual(a.state,b.state);
   assert.equal(a.state.tick,8137);
   near(a.state.prop,362.402693);
+  near(a.state.result.hover,33.553705455);
+  near(a.state.result.vertical,1);
+  const html=report(a.state);
+  assert.match(html,/BETTER THAN ARMSTRONG/);
+  assert.match(html,/33.6 s/);
+  assert.match(html,/Game rule/);
+  assert.match(html,/no speed tolerance/);
+  assert.match(html,/43 s firing to 63.5 s hovering/);
   assert.ok(Math.hypot(a.state.x,a.state.z)<.01*ft);
   assert.ok(a.state.result.horizontal<.01);
   assert.equal(a.state.contact,true);

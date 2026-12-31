@@ -2,8 +2,8 @@ import {PerspectiveCamera} from './vendor/three/r180/three.module.js';
 import {run,replay,landingReplay,offsetReplay,endTick,hz,ft,deg,seconds,reserve,trapped} from './flight.js';
 
 import {marker} from './marker.js?v=6b0854204f';
-import {report} from './report.js?v=3ded1297d1';
-import {assess} from './touchdown.js';
+import {report} from './report.js?v=326d875a66';
+import {assess,successfulLanding} from './touchdown.js';
 import {timings} from "./timing.js";
 
 import {panel,pose,instruments,fov,baffle,windowCull,classicTaper,darkTaper} from './cockpit.js?v=6d597627a3';
@@ -223,7 +223,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
       raf=requestAnimationFrame(frame);
       return;
     }
-    if(cockpit && s.result?.grade==='SAFE LANDING') {
+    if(cockpit && successfulLanding(s.result?.grade)) {
       ending=radio?.land?.(stop)??4;
       elapsed=0;
       start=last=undefined;

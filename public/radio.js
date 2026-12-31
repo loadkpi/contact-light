@@ -1,3 +1,5 @@
+import {successfulLanding} from './touchdown.js';
+
 // The audio thread owns both boundaries. Even a completely stalled main
 // thread cannot advance an in-flight source into the contact exchange.
 export const hold=183, end=210.8;
@@ -82,7 +84,7 @@ export function radio(onFailure,open=()=>new AudioContext(),load=async()=>{
       play();
     },
     land(grade) {
-      if(grade!=='SAFE LANDING' || !buffer || failed) {
+      if(!successfulLanding(grade) || !buffer || failed) {
         clear();
         plan=[];
         return 4;
