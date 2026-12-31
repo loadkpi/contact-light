@@ -1960,3 +1960,9 @@ When Eagle is over the Armstrong marker or lands on it, the marker shows through
 ````text
 The small rocks near the landing site look like copies of each other. Ask Sol to find real Apollo 11 surface photos of rocks at the landing site. Use them as a reference for shapes and sizes. Make the rocks vary: size, shape, rotation, some half-buried. More small ones, few big ones. Keep it short. This is polish, not a blocker.
 ````
+
+## 071 · Received 2026-12-31T14:37:46+02:00
+
+````text
+I meant the eight big boulders beyond West Crater, not the small rocks. Keep the small rocks as they are now.
+````

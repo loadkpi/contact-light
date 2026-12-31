@@ -395,7 +395,7 @@ export async function renderSite(canvas,cockpit=false) {
     const scale=params.get("scale") ?? (cockpit?"0.75":"1");
     const ground=coreHeight(site,grid);
     if(cockpit) {
-      const {scenery}=await import('./rocks.js?v=1955c2a519');
+      const {scenery}=await import('./rocks.js?v=ed1686d691');
       uniforms.jet={value:new THREE.Vector4()};
       uniforms.dust={value:new THREE.Vector4()};
       uniforms.chase={value:false};

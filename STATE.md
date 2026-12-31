@@ -1,8 +1,8 @@
-# Day 7 · Feedback 070
+# Day 7 · Feedback 071
 
-Gameplay 90a6a6b. Varied decorative stones using NASA's photo analysis. Inspect /?marker=0&replay=landing after dust clears. V for chase. [Rough cut](docs/DAY-7.md) remains the earlier marker-free build.
+Eight West boulders now vary in size, rotation, outline and burial. Same centres. Collision and shadow geometry follow the visible shapes. Decorative stones from 070 unchanged. Inspect /?marker=0&replay=landing around 15–30 s or see data/checks/071/west.png. [Rough cut](docs/DAY-7.md) remains the earlier marker-free build.
 
-86 tests and 17 import hashes passed. Chrome 159 Iris Xe, 1080p at 75%, cockpit and chase checked after safe contact at tick 8137, 362.402693 kg. Public gzip estimate 8,260,875 bytes. Next check clip sound by ear, phone playback, foreground FPS and real Mac Safari. Day 8 on request. Tape ID provisional, probes and settling omitted, comparable usable fuel and top grade unresolved.
+87 tests and 17 import hashes passed. Chrome 159 1080p crops, safe fixed landing replay and all four visibility checks passed. Minimum warning 13.3 s. Public gzip estimate 8,261,087 bytes. Next check clip sound by ear, phone playback, foreground FPS and real Mac Safari. Day 8 on request. Tape ID provisional, probes and settling omitted, comparable usable fuel and top grade unresolved.
 
 No remote, push or deployment. Plus mentions approved. Await explicit approval to publish the repository and enable Pages. Confirm the destination before adding its in-game link. For a new repository under the current account after approval, run from the repository root
 

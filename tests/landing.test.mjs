@@ -99,6 +99,17 @@ test('decorative stones favour small fragments with varied outlines, rotation an
   assert.ok(chips.every(c=>c.faces[0].a.y<0 && c.centre.y>0));
 });
 
+test('West has two large blocks and a mix of exposed and embedded shoulders',()=>{
+  assert.equal(rocks.length,8);
+  assert.equal(rocks.filter(r=>r.w>=5).length,2);
+  const buried=rocks.map(({faces})=>{
+    const vertices=new Set(faces.flatMap(t=>[t.a,t.b,t.c]));
+    return [...vertices].filter(p=>p.y<ground(p.x,p.z)).length;
+  });
+  assert.ok(buried.filter(n=>n>=24).length>=2);
+  assert.ok(buried.some(n=>n===12));
+});
+
 test('boulders have broad crowns and buried bases within the swept collision bounds',()=>{
   for(const {faces,x,z,w,h} of rocks) {
     const vertices=[...new Set(faces.flatMap(t=>[t.a,t.b,t.c]))];

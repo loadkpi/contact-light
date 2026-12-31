@@ -5,10 +5,17 @@ import {Vector3, BufferGeometry, Float32BufferAttribute, Mesh, MeshBasicMaterial
 
 // Selected DTM neighbourhoods from docs/candidates.json. Width and height
 // in metres are reconstructed. No individual boulder has been surveyed.
+// East, south, long axis and exposed height (m), yaw (degrees from
+// east towards south), aspect, corner exponent, cap reach, buried fraction.
 export const field=[
-  [396.96,21.79,4.6,1.52],[420.96,47.79,5,2.3],[430.96,73.79,4.8,1.67],
-  [348.95,105.79,5.2,2.05],[422.96,121.79,5.1,1.52],[402.96,135.79,4.7,2],
-  [380.96,147.79,5,1.72],[446.96,155.79,5,1.63]
+  [396.96, 21.79, 4.4,1.65,  14,.86,.92,.50,.12],
+  [420.96, 47.79, 5.3,2.38,  68,.76,.49,.59,.08],
+  [430.96, 73.79, 4.1,1.28, 153,.72,.56,.67,.50],
+  [348.95,105.79, 5.4,2.16, 178,.81,.72,.46,.10],
+  [422.96,121.79, 3.6,1.54,  41,.88,.96,.54,.15],
+  [402.96,135.79, 4.7,1.66, 116,.69,.45,.63,.36],
+  [380.96,147.79, 4.2,1.17,  26,.80,.62,.70,.50],
+  [446.96,155.79, 3.9,1.79, 137,.84,.83,.40,.05]
 ];
 
 function random(seed) {
@@ -47,25 +54,29 @@ export function stone(ground,x,z,rand) {
 
 // Wide broken slabs. A steep buried toe, chipped shoulder and broad tilted
 // cap keep the silhouette blunt even when viewed down the shadow axis.
-function block(ground,[x,z,w,h],rand) {
+function block(ground,[x,z,w,h,yaw,aspect,cut,reach,burial],rand) {
   const centre=new Vector3(x,ground(x,z)+h,z);
   const n=12, toe=[],belt=[],rim=[],cap=[],faces=[];
-  const phase=rand()*Math.PI, skew=rand()*.36-.18, slope=rand()*Math.PI*2;
-  const depth=.68+.24*rand(), cut=.55+.23*rand();
+  const angle=yaw*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
+  const slope=rand()*Math.PI*2, tilt=.12+.26*rand();
   const shape=v=>Math.sign(v)*Math.abs(v)**cut;
+  const full=h/(1-burial);
   for(let i=0;i<n;i++) {
-    const a=phase+(i+rand()*.32)*Math.PI*2/n;
-    const r=w*(.435+.095*rand());
-    const dz=r*shape(Math.sin(a)),dx=r*depth*shape(Math.cos(a))+skew*dz;
+    const a=(i+rand()*.32)*Math.PI*2/n;
+    const r=w*(.43+.08*rand());
+    const u=r*shape(Math.cos(a)),v=r*aspect*shape(Math.sin(a));
+    const dx=u*c-v*s,dz=u*s+v*c;
     const dip=.5+.5*Math.cos(a-slope);
     const floor=ground(x+dx,z+dz);
-    toe.push(new Vector3(x+dx*.93,floor-h*.26,z+dz*.93));
-    belt.push(new Vector3(x+dx,floor+h*(.17+.19*rand()),z+dz));
-    const k=.73+.24*rand(),l=.42+.25*rand();
-    rim.push(new Vector3(x+dx*k,centre.y-h*(.10+.34*dip+.15*rand()),z+dz*k));
-    // Let the cap extend farther on the high side of the slab.
-    const reach=l+.09*(1-2*dip);
-    cap.push(new Vector3(x+dx*reach,centre.y-h*(.23*dip+.065*rand()),z+dz*reach));
+    // Sink the lower belt on embedded slabs. The exposed cap still
+    // determines the crest and the top of the collision surface.
+    toe.push(new Vector3(x+dx*.93,floor-full*(.14+burial),z+dz*.93));
+    belt.push(new Vector3(x+dx,floor+full*(.21+.12*rand()-burial),z+dz));
+    const k=.82+.16*rand();
+    const drop=tilt*dip+.06*rand();
+    rim.push(new Vector3(x+dx*k,centre.y-h*(drop+.14+.12*rand()),z+dz*k));
+    const l=reach+.12*(.5-dip)+.08*(rand()-.5);
+    cap.push(new Vector3(x+dx*l,centre.y-h*drop,z+dz*l));
   }
   for(let i=0;i<n;i++) {
     const j=(i+1)%n;
