@@ -2007,3 +2007,9 @@ btw, docs/grilling.md comes from https://github.com/mattpocock/skills
 ````text
 Video looks good
 ````
+
+## 078 · Received 2026-12-31T17:14:09+02:00
+
+````text
+checked upstream: mattpocock/skills is MIT, Copyright (c) 2026 Matt Pocock, file skills/productivity/grilling/SKILL.md. Add this notice to SOURCES.md and close the TODO.
+````

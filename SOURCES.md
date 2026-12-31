@@ -4,7 +4,31 @@
 
 ## Planning documents
 
-The owner identified [Matt Pocock’s skills repository](https://github.com/mattpocock/skills) as the source of [docs/grilling.md](docs/grilling.md). This planning guide stays outside the game build. Local SHA-256 `f0596f6b01bf15857a2f237f1243cb70e38663d6bf44f13955c83fb0263ca5bb`. TODO verify the upstream revision, license and any required notices before publishing the repository.
+[docs/grilling.md](docs/grilling.md) comes from [mattpocock/skills](https://github.com/mattpocock/skills), file [`skills/productivity/grilling/SKILL.md`](https://github.com/mattpocock/skills/blob/HEAD/skills/productivity/grilling/SKILL.md). The owner confirmed the upstream path and MIT license. This planning guide stays outside the game build. Local SHA-256 `f0596f6b01bf15857a2f237f1243cb70e38663d6bf44f13955c83fb0263ca5bb`.
+
+```text
+MIT License
+
+Copyright (c) 2026 Matt Pocock
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
 
 ## Measured terrain
 
