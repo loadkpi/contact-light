@@ -2083,3 +2083,9 @@ Enable the BETTER THAN ARMSTRONG grade. Compare time, not pounds.
 3. Say in SOURCES.md and in the result footnote that this is a game rule. Other NASA reports give 43 to 63.5 s (Mission Report fig. 5-12a, TN D-7143 p. 28). No tolerance is stated for the speeds.
 4. Keep the physics and replays unchanged. Check that the landing replay gets the grade.
 ````
+
+## 086 · Received 2027-01-01T03:53:53+02:00
+
+````text
+Remove the "Burnable" row from the result table. The grade compares time, not pounds.
+````

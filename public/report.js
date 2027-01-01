@@ -98,7 +98,6 @@ export function report(s,teach) {
     ${row('Horizontal',speed(m.horizontal),speed(armstrong.horizontal))}
     ${row('P66 time',fixed(s.elapsed??s.tick/hz)+' s','137.9 s')}
     ${row('DPS total',mass(s.prop),mass(770*.45359237))}
-    ${row('Burnable ≈',mass(m.usable),'Unverified')}
     ${row('To reserve ≈',fixed(m.hover)+' s','≈ '+armstrong.toReserve+' s¹')}
     </tbody></table>
     <p>Pitch ${angle(s.pitch)} ${Math.abs(s.pitch)<.0008?'':s.pitch>0?'FWD':'AFT'}　 Roll ${angle(s.roll)} ${Math.abs(s.roll)<.0008?'':s.roll>0?'R':'L'}　 Tilt ${fixed(m.tilt)}°</p>

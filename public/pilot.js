@@ -2,7 +2,7 @@ import {PerspectiveCamera} from './vendor/three/r180/three.module.js';
 import {run,replay,landingReplay,offsetReplay,endTick,hz,ft,deg,seconds,reserve,trapped} from './flight.js';
 
 import {marker} from './marker.js?v=6b0854204f';
-import {report} from './report.js?v=326d875a66';
+import {report} from './report.js?v=11ad189fe0';
 import {assess,successfulLanding} from './touchdown.js';
 import {timings} from "./timing.js";
 

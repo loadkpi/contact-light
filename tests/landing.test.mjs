@@ -295,7 +295,9 @@ test('landing replay stops on the marker through the solid field at both regular
   near(a.state.result.vertical,1);
   const html=report(a.state);
   assert.match(html,/BETTER THAN ARMSTRONG/);
-  assert.match(html,/33.6 s/);
+  assert.doesNotMatch(html,/Burnable/);
+  assert.match(html,/DPS total/);
+  assert.match(html,/To reserve ≈<\/th><td>33\.6 s<\/td><td>≈ 30 s/);
   assert.match(html,/Game rule/);
   assert.match(html,/no speed tolerance/);
   assert.match(html,/43 s firing to 63.5 s hovering/);
