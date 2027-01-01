@@ -1,10 +1,10 @@
-# Day 9 · Feedback 086
+# Day 9 · Feedback 087
 
-Main · Removed the Burnable result row. DPS total remains informational. [Release measurements](README.md#release-measurements) · [X and YC drafts](docs/RELEASE.md) · [Time rule](SOURCES.md#feedback-085--time-to-reserve).
+Main 5ab350f · [Impact sequence](SOURCES.md#feedback-087--unsuccessful-landings). Space after 3 s, R immediately. [Release measurements](README.md#release-measurements) · [X and YC drafts](docs/RELEASE.md) · [Time rule](SOURCES.md#feedback-085--time-to-reserve).
 
-101 tests and 8 asset hashes passed. Integrated replay BETTER THAN ARMSTRONG at tick 8137 with 33.55 s to reserve. Earlier build 8df2922 on Iris Xe Chrome at 1080p averaged 58.29 FPS excluding pauses. With focus emulated, 56.39 FPS and lowest rolling 5 s 43.6. Current desktop estimate 8,231,585 encoded bytes through results. Phone clip 2,935,537 bytes. Wider HIB retained. No new difficulty observations. Plus balance unavailable.
+104 tests and 8 asset hashes passed. Integrated replay BETTER THAN ARMSTRONG at tick 8137 with 33.55 s to reserve. Earlier build 8df2922 on Iris Xe Chrome at 1080p averaged 58.29 FPS excluding pauses. With focus emulated, 56.39 FPS and lowest rolling 5 s 43.6. Current desktop estimate 8,234,946 encoded bytes through results. Phone clip 2,935,537 bytes. Wider HIB retained. No new difficulty observations. Plus balance unavailable.
 
-Top grade uses the owner’s time rule. The approved video still shows SAFE LANDING. Tape ID provisional, probes and settling omitted. Pending uninterrupted foreground timing, radio by ear, real Safari and phone checks. Day 10 after approval · verify live links and transfer, then owner posts and submits by January 4.
+Top grade uses the owner’s time rule. The approved video still shows SAFE LANDING. Tape ID provisional, probes and settling omitted. Pending impact FPS, uninterrupted foreground timing, radio by ear, real Safari and phone checks. Day 10 after approval · verify live links and transfer, then owner posts and submits by January 4.
 
 No remote, push or deployment. Plus mentions approved. Await explicit approval to publish the repository and enable Pages. Confirm the destination before adding its in-game link. For a new repository under the current account after approval, run from the repository root
 
