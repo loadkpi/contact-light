@@ -235,6 +235,34 @@ test('reserve is flyable, depletion ends with trapped mass, boundary is separate
   assert.equal(assess(level,{...level,x:1019},ground).grade,'OUTSIDE LANDING AREA');
 });
 
+test('ceiling uses local clearance, warns on a slow climb and permits recovery on a fast one',()=>{
+  for(const height of [-70,80]) {
+    const floor=()=>height;
+    const at=feet=>({...level,y:height+feet*ft,vy:ft,down:-ft});
+    assert.equal(warning(at(1799),floor),'');
+    assert.equal(warning(at(1800),floor),'ALTITUDE');
+    assert.equal(assess(at(1998),at(1999),floor),undefined);
+    const result=assess(at(1999),at(2000),floor);
+    assert.equal(result.grade,'OUTSIDE LANDING AREA');
+    assert.equal(result.cause,'outside');
+    assert.match(result.title,/2,000 ft/);
+    assert.match(result.hint,/hold E/);
+  }
+  const f=run(ground,[[0,'KeyQ',true]],Infinity,assess);
+  const s=f.state;
+  let warned=false,peak=0;
+  for(let tick=1;tick<=42*hz;tick++) {
+    assert.equal(f.advance(tick*1000/hz),'');
+    peak=Math.max(peak,(s.y-ground(s.x,s.z))/ft);
+    if(!warned && warning(s,ground)==='ALTITUDE') {
+      warned=true;
+      const react=tick+2*hz;
+      f.events.push([react,'KeyQ',false],[react,'KeyE',true]);
+    }
+  }
+  assert.ok(warned && peak<2000 && s.vy<0);
+});
+
 test('top grade uses inclusive zone and speed limits, strictly more than 30 s and no mass test',()=>{
   const edge={...safe,vertical:1.7,horizontal:2.1,hover:30.000001,usable:0};
   for(const x of [-45,40]) for(const z of [-32,48])

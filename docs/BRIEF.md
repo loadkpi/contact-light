@@ -61,7 +61,7 @@ Implement basic contact and automatic engine cutoff first. Late in development, 
 
 ### Outcome and difficulty
 
-Test each pad against terrain and boulders. Distinguish hard vertical impact, tipping from lateral speed or tilt, unsafe footpad support from rock or slope, and fuel exhaustion. Warn before leaving supported geography. “Outside landing area” ends the attempt separately from physical failures.
+Test each pad against terrain and boulders. Distinguish hard vertical impact, tipping from lateral speed or tilt, unsafe footpad support from rock or slope, and fuel exhaustion. Warn before leaving supported geography or climbing to 2,000 ft of local terrain clearance. Either limit ends the attempt with “Outside landing area” separately from physical failures.
 
 Grades are **crash**, **damaged landing**, **safe landing** and **better than Armstrong**. Under [feedback 085](../SOURCES.md#feedback-085--time-to-reserve), the highest grade is a game achievement requiring a safe landing in the dashed clearing beyond West Crater, vertical speed ≤1.7 ft/s, horizontal speed ≤2.1 ft/s and more than 30 s to reserve. Score unrounded values with no added speed tolerance. Never score distance to Armstrong's exact spot. Do not award an unsupported historical comparison.
 

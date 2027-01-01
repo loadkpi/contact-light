@@ -53,9 +53,10 @@ test('public documentation links to the deployed game, including replay and insp
     assert.ok(readme.includes(']('+game+route+')'),route);
 });
 
-test('the briefing identifies the optional landing marker and the clock has a reserve warning',()=>{
+test('the briefing explains the radio and marker and the clock has a reserve warning',()=>{
   const html=read('public/index.html').toString();
   const intro=html.slice(html.indexOf('<div id="intro">'),html.indexOf('<section id="report"'));
+  assert.match(intro,/Apollo 11 radio calls differ.*NASA’s postflight estimate and your fuel burn/);
   assert.match(intro,/Blue marker.*Armstrong’s landing site.*optional, unscored/);
   assert.match(html,/id="reserveWarning" hidden>IN RESERVE · LAND NOW\.<\/h2>/);
 });

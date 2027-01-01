@@ -534,3 +534,26 @@ Node 24.22.0 passed 109 tests including retry at 999 and 1000 ms, repeated and d
 
 - Source check using the [recorded radio](#recorded-radio). FFmpeg decoded the shipped 146–150 and 175–179 s windows and the original left channel at the 1720 s offset with 1 s of search margin on both sides. At 8 kHz the maximum cross-correlation was at zero lag for both windows, with Pearson correlations 0.9976 and 0.9972. Cue labels are approximate, separate from sample alignment.
 - Headless Chrome 159, integrated replay controller, actual terrain, instrument panel and radio, stubbed 3D rendering. Run from start and again with Space at the beginning. Suspend 48 kHz mono OfflineAudioContext at the sample times above, step the controller using its audio clock and read the HUD. Both runs gave the same ticks and readings. The output from clip 146 to 179 s matched the decoded MP3 sample for sample in both runs after accounting for the 47 s skip. The Node fixed replay gave the same readings. Offline checks exclude device latency and visible frame pacing. No changes to playback, simulation or display.
+
+## Feedback 096 · AUTO terrain trial and climb limit
+
+[Owner request](docs/PROMPTS.md#096--received-2027-01-01t1754220200). **Terrain trial reverted** because measured AUTO FPS fell. The shipped [regional photograph and sampling](#feedback-081--wider-auto-photography) remain unchanged. The distant softness remains visible.
+
+The local trial combined the same registered LROC HIA and HIB sources and corrections as 081. NASA/GSFC/Arizona State University, [source links and rights](#feedback-081--wider-auto-photography). Extend HIA to −10,560 through +6,640 m east and −11,088 through +11,312 m south relative to Eagle. Keep the 4096 × 2560 image centred around (+1440, +112) m with 880 and 608 m inner spans, bends 1550 and 1280 m, asymmetric east-west normalization. Fade HIB into HIA between 1888 and 2688 m absolute south coordinate. Bake the outer fade and up to 1.65× distant contrast into WebP at quality 68, method 5. The ignored data/checks/096/trial-terrain.py regional_photo() produced trial region.webp SHA-256 `fe191e997ce94091bc2528349a16a71ea709b9a9e6675fbf97f25793db8745a3`. Matching captures at 0 and 13 s showed more distant crater texture. This extends photographic coverage only. No mesh changes.
+
+Measured against 7de7d39 in Linux headless Chrome 159 on Intel Iris Xe ADL GT2, ANGLE Mesa OpenGL 4.6. Integrated chase replay, default direction, marker off, silent clock, focus emulated, 1920 × 1080 CSS pixels, DPR 1, terrain 1440 × 665, AA on. Advance with native animation-frame timestamps from the opening through handover. Record intervals starting before 20 s and before 47 s. Order original, trial, trial, original. Captures separate. Both versions use the same pre-ceiling flight code. FPS = total frames divided by total elapsed time.
+
+| Window | Original FPS by run | Trial FPS by run | Original pooled | Trial pooled |
+|---|---|---|---:|---:|
+| First 20 s | 46.66 / 48.86 | 49.36 / 43.72 | 47.76 | 46.54 |
+| Full AUTO | 45.86 / 51.13 | 47.33 / 43.37 | 48.50 | 45.35 |
+
+Full AUTO intervals above 33.34 ms increased from 424/4560 to 509/4264. Results varied across runs, so these measurements do not isolate a cause. The lower pooled rates triggered rollback. Using the desktop file calculation in tests/site.test.mjs through results, trial 9,951,690 raw / 8,240,981 compressed bytes, shipped 9,949,524 raw / 8,238,265 compressed bytes. HTML, JS, CSS and JSON gzip level 9, binary files unchanged. Phone-only video and inspection page excluded. All eight shipped assets match the previous manifest.
+
+**Climb boundary.** Original game rule, independent of Apollo flight limits. At the first simulation tick at or above 2,000 ft (609.6 m) of clearance above the local terrain triangle, end with OUTSIDE LANDING AREA, no impact or landing radio. Warn within 200 ft or earlier. With u the greater of zero, current and commanded climb speeds in m/s, use the larger of 200 ft and 7 s × u + u² / (2 × (gravity − minimum thrust / current mass)). This is a conservative warning estimate for reversing thrust commands and braking with the engine at minimum throttle. It does not change physics or predict terrain ahead.
+
+Holding Q from manual takeover in the fixed terrain check triggered a warning at tick 772 (656.8 ft), then the limit at tick 1525 (2,000.014 ft). Switching from Q to E two seconds after warning gave a peak clearance of about 1,876 ft followed by descent. Stepped Chrome chase check confirmed the warning, altitude-specific result and retry at 410 ft.
+
+## Feedback 097 · Radio note
+
+[Owner request](docs/PROMPTS.md#097--received-2027-01-01t1757320200). The opening note connects [NASA’s postflight calculation](#feedback-085--time-to-reserve) to the live fuel model. The 50 s estimate at historical cutoff informs the inaccessible mass. The displayed clock also depends on the simulated burn. [Replay timing](#feedback-095--radio-and-replay-synchronization) and audio are unchanged. Checked the briefing in all five layouts at 1024 × 681, 1366 × 681 and 1920 × 1080 in Chrome 159. All 115 tests passed including both landing replays.

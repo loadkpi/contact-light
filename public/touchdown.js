@@ -1,5 +1,5 @@
 import {Vector3} from './vendor/three/r180/three.module.js';
-import {axis,deg,ft,hz,seconds,trapped,gravity} from './flight.js';
+import {axis,deg,ft,hz,seconds,trapped,gravity,minimum,mass} from './flight.js';
 
 export const radius=167.57*ft/12, padRadius=1.5*ft;
 const leg=[[1,0],[0,1],[-1,0],[0,-1]]; // forward, right, aft, left
@@ -17,7 +17,14 @@ export function points(s) {
     .addScaledVector(forward,f).addScaledVector(right,r).addScaledVector(up,h));
 }
 
-export function warning(s,ground) {
+// Game boundary in metres above the same terrain point as the clearance dial.
+const ceiling=2000*ft;
+export function warning(s,ground,clearance=s.y-ground(s.x,s.z)) {
+  // At high climb rates, allow time to reverse the command and coast to a
+  // stop under lunar gravity with the engine still at minimum throttle.
+  const up=Math.max(0,s.vy,-s.down);
+  const margin=Math.max(200*ft,7*up+up*up/(2*(gravity-minimum/mass(s))));
+  if(clearance>=ceiling-margin) return 'ALTITUDE';
   for(const k of ['x','z']) {
     const v=s['v'+k];
     // Give fast outward motion a braking-distance margin too.
@@ -129,9 +136,15 @@ export function assess(before,s,ground) {
   // Margin covers the whole rotating footprint and the DTM seam.
   if(![[-6,-6],[6,6]].every(([x,z])=>Number.isFinite(ground(s.x+x,s.z+z))))
     return grade({...measures(s),outside:true});
-  // Broad phase for the shipped relief. No airborne scoring in the prototype.
+  const clearance=s.y-ground(s.x,s.z);
+  if(clearance>=ceiling) {
+    return {...grade({...measures(s),outside:true}),
+      title:'Reached the 2,000 ft clearance limit',
+      hint:'Release Q and hold E earlier to slow the climb and start descending.'};
+  }
+  // Broad phase for the shipped relief.
   let t=Infinity,structure=false;
-  if(Math.min(before.y-ground(before.x,before.z),s.y-ground(s.x,s.z))<20) {
+  if(Math.min(before.y-ground(before.x,before.z),clearance)<20) {
     const from=points(before),to=points(s);
     for(let i=0;i<from.length;i++) {
       const hit=crossing(from[i],to[i],ground);

@@ -2143,3 +2143,15 @@ When a replay is playing, it should be clear that it’s a replay; right now, it
 ````text
 Check the synchronization between the audio and the replay. He says "30 seconds," while the display shows around 38.
 ````
+
+## 096 · Received 2027-01-01T17:54:22+02:00
+
+````text
+1. In the first 20 seconds of AUTO mode (chase view), the distant craters on the left and right appear as blurred patches. Add an HIA data layer to preserve terrain detail at a distance. The file size must not exceed 10 MB. If the frame rate (FPS) drops while in AUTO mode, please revert the changes and let me know. 2. The 'Q' key allows the player to ascend to any altitude. Set a limit at approximately 2,000 feet: a warning should appear first, followed by an "Outside Landing Zone" (OUTSIDE LANDING AREA) message.
+````
+
+## 097 · Received 2027-01-01T17:57:32+02:00
+
+````text
+About radio: maybe add short line to the in-game radio note that the clock uses NASA's later estimate.
+````

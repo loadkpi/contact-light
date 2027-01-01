@@ -85,7 +85,8 @@ const fixed=n=>Math.abs(n).toFixed(1);
 const rate=n=>Math.abs(n)<.05?'LEVEL 0.0':(n>0?'DOWN ':'UP ')+fixed(n);
 const signed=(n,pos,neg)=> (Math.abs(n)<.05?'–':n>0?pos:neg)+' '+fixed(n);
 export function instruments(s,ground) {
-  const agl=(s.y-ground(s.x,s.z))/ft;
+  const clearance=s.y-ground(s.x,s.z);
+  const agl=clearance/ft;
   const f=-s.vx/ft,r=-s.vz/ft,speed=Math.hypot(f,r);
   // Sign of the horizontal velocity dotted with the thrust direction.
   const [x,,z]=axis(s);
@@ -107,7 +108,7 @@ export function instruments(s,ground) {
   const fuel=Math.floor(seconds(s)),inReserve=fuel===0 && !s.result;
   const left=inReserve?usableSeconds(s):0;
   const clock=left>0?(left<1?'<1':'≈'+Math.round(left))+' s hover':String(fuel);
-  return {safety,contact:!!s.contact,inReserve,edge:warning(s,ground),down,clearance:Math.max(0,agl),colour,match,agl:Number.isFinite(agl)?fixed(Math.max(0,agl)):'—',actual:rate(-s.vy/ft),cmd:rate(s.down/ft),
+  return {safety,contact:!!s.contact,inReserve,edge:warning(s,ground,clearance),down,clearance:Math.max(0,agl),colour,match,agl:Number.isFinite(agl)?fixed(Math.max(0,agl)):'—',actual:rate(-s.vy/ft),cmd:rate(s.down/ft),
     speed:fixed(speed),trend,drift:signed(f,'FWD','AFT')+'  '+signed(r,'R','L'),x:r*k,y:-f*k,
     tilt:(Math.abs(pitch)<.05 && Math.abs(roll)<.05?'LEVEL':signed(pitch,'FWD','AFT')+'  '+signed(roll,'R','L')),
     pitch,roll,fuel:clock,fuelBand:fuel===0?'red':fuel<=30?'amber':'normal'};
@@ -179,7 +180,8 @@ export function panel(doc=document) {
     if(el('auto').hidden!==hideAuto) el('auto').hidden=hideAuto;
     if(s.countdown && el('countdown').textContent!==s.countdown)
       el('countdown').textContent=s.countdown;
-    const reminder=s.message??(s.edge?'APPROACHING '+s.edge+' LIMIT　 BRAKE AGAINST DRIFT':
+    const reminder=s.message??(s.edge==='ALTITUDE'?'2,000 FT CLEARANCE LIMIT　 RELEASE Q · HOLD E TO SLOW CLIMB':
+      s.edge?'APPROACHING '+s.edge+' LIMIT　 BRAKE AGAINST DRIFT':
       'Drift '+s.trend+'　 W S Pitch　 A D Roll　 Release holds tilt · Level before zero　 Q E Less / more down　 V View　 M Marker　 Esc Pause　 R Retry');
     if(el('keys').textContent!==reminder) {
       el('keys').textContent=reminder;

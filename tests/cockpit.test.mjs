@@ -624,6 +624,32 @@ test('reserve shows usable hover time until actual exhaustion',t=>{
   assert.equal(audio.at(-1),'stop');
 });
 
+test('holding Q warns, ends directly outside the area, silences radio and allows retry',t=>{
+  for(const chase of [false,true]) {
+    const {render,key,nodes,audio}=harness(t,()=>0,false,.75,false,null,chase);
+    nodes.button.onclick();
+    render(0);
+    key('KeyQ',0);
+    render(15500);
+    assert.equal(window.flight.phase,'manual');
+    assert.match(nodes.keys.textContent,/2,000 FT CLEARANCE LIMIT.*HOLD E/);
+    render(30000);
+    const s=window.flight.state;
+    assert.equal(window.flight.phase,'results');
+    assert.equal(s.result.grade,'OUTSIDE LANDING AREA');
+    assert.ok(s.y/ft>=2000 && s.y/ft<2003);
+    assert.ok(!s.contact);
+    assert.equal(audio.at(-1),'stop');
+    assert.match(nodes['#report'].innerHTML,/Reached the 2,000 ft clearance limit/);
+    assert.doesNotMatch(nodes['#report'].innerHTML,/Left the mapped terrain|replay=integrated/);
+    key('KeyQ',30001,false,'keyup');
+    key('Space',31000);
+    render(31000);
+    assert.deepEqual(window.flight.state,takeover(()=>0));
+    assert.doesNotMatch(nodes.keys.textContent,/CLEARANCE LIMIT/);
+  }
+});
+
 test('repeat terminal resets clear controls, light and result, drift lesson only once',t=>{
   const ground=(x,z)=>Math.abs(x)<1000 && Math.abs(z)<700?0:NaN;
   const {render,key,nodes}=harness(t,ground);

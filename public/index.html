@@ -141,7 +141,7 @@ document.body.classList.toggle('original',new URLSearchParams(location.search).g
     <p class="note"><b>Blue marker</b> · Armstrong’s landing site (optional, unscored)</p>
     <p>Eagle starts tilted AFT to slow forward drift. S tilts farther back. Release to hold tilt. Level with W <b>before</b> FWD hits zero or you’ll drift backward.</p>
     <p class="note">Pass the boulders beyond West. Aim for level ground, ≤4 ft/s vertical, ≤3 ft/s drift and ≤6° tilt. Green checks vertical speed only. Blue means pad contact and auto cutoff.</p>
-    <p class="note">Hover time excludes reserve and trapped fuel. NASA radio follows Apollo 11. Trust your instruments when calls differ.</p>
+    <p class="note">Trust your instruments if Apollo 11 radio calls differ. The clock uses NASA’s postflight estimate and your fuel burn.</p>
     <div class="credits">LROC · NASA / GSFC / Arizona State University<br>LOLA · NASA / GSFC / MIT · PDS　 Radio · NASA / DVIDS 32156<br>Flight &amp; cockpit · NASA / Grumman　 Sky · JPL Horizons<br><a href="https://github.com/loadkpi/contact-light">GitHub</a> · <a href="https://github.com/loadkpi/contact-light/blob/main/SOURCES.md">Sources</a> · <a href="./vendor/three/r180/LICENSE">Three.js r180</a>　 Not affiliated with NASA.</div>
   </div>
   <section id="report" hidden></section>
@@ -165,14 +165,14 @@ document.body.classList.toggle('original',new URLSearchParams(location.search).g
     <footer>Simulated flight · LROC NASA / GSFC / ASU · LOLA NASA / GSFC / MIT · NASA radio via DVIDS 32156<br>Not affiliated with NASA.</footer>
   </article>
 </template>
-<script type="importmap">{"imports":{"./shadow.js":"./shadow.js?v=6f488885f1","./eagle.js":"./eagle.js?v=7237cfc04c","./flight.js":"./flight.js?v=256b0e3be1","./touchdown.js":"./touchdown.js?v=34d0927a52","./radio.js":"./radio.js?v=42e92ee66d"}}</script>
+<script type="importmap">{"imports":{"./shadow.js":"./shadow.js?v=6f488885f1","./eagle.js":"./eagle.js?v=7237cfc04c","./flight.js":"./flight.js?v=256b0e3be1","./touchdown.js":"./touchdown.js?v=1fd9ab0997","./radio.js":"./radio.js?v=42e92ee66d"}}</script>
 <script type="module">
 const params=new URLSearchParams(location.search);
 if (phone) {
   document.querySelector('main').replaceWith(document.querySelector('#preview').content);
   document.querySelector('video').src='./assets/descent.mp4#t=0.1';
 } else if (!location.hash && !params.has('flight')) {
-  const site=import('./site.js?v=9f01ab82ad');
+  const site=import('./site.js?v=ab515f99a9');
   await styled;
   document.querySelector('main').hidden=false;
   const compare=document.querySelector('#compare');
