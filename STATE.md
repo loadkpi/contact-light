@@ -1,16 +1,9 @@
-# Day 9 · Feedback 087
+# Day 9 · Feedback 088
 
-Main 5ab350f · [Impact sequence](SOURCES.md#feedback-087--unsuccessful-landings). Space after 3 s, R immediately. [Release measurements](README.md#release-measurements) · [X and YC drafts](docs/RELEASE.md) · [Time rule](SOURCES.md#feedback-085--time-to-reserve).
+Game 641d0ad · [Landing hints and reserve colors](SOURCES.md#feedback-088--play-test-feedback) · [Release measurements](README.md#release-measurements) · [X and YC drafts](docs/RELEASE.md).
 
-104 tests and 8 asset hashes passed. Integrated replay BETTER THAN ARMSTRONG at tick 8137 with 33.55 s to reserve. Earlier build 8df2922 on Iris Xe Chrome at 1080p averaged 58.29 FPS excluding pauses. With focus emulated, 56.39 FPS and lowest rolling 5 s 43.6. Current desktop estimate 8,234,946 encoded bytes through results. Phone clip 2,935,537 bytes. Wider HIB retained. No new difficulty observations. Plus balance unavailable.
+107 tests and 8 asset hashes passed. Landing replay BETTER THAN ARMSTRONG at tick 8137 with 33.55 s to reserve. Offset SAFE LANDING needs only less drift. All 71,280 grade comparisons matched 8f19e4c. Chrome verified the clock colors and single-line goal. Earlier 8df2922 averaged 58.29 FPS on Iris Xe Chrome at 1080p excluding pauses.
 
-Top grade uses the owner’s time rule. The approved video still shows SAFE LANDING. Tape ID provisional, probes and settling omitted. Pending impact FPS, uninterrupted foreground timing, radio by ear, real Safari and phone checks. Day 10 after approval · verify live links and transfer, then owner posts and submits by January 4.
+Owner pushed main to loadkpi/contact-light. [Pages runs](https://github.com/loadkpi/contact-light/actions/workflows/pages.yml) follow pushes to main. Last verified here on 8f19e4c. Day 10 · verify live links and transfer, then owner posts and submits by January 4. No announcement or submission made.
 
-No remote, push or deployment. Plus mentions approved. Await explicit approval to publish the repository and enable Pages. Confirm the destination before adding its in-game link. For a new repository under the current account after approval, run from the repository root
-
-    gh repo create loadkpi/contact-light --public --source=. --remote=origin
-    git push -u origin main
-    gh api --method POST repos/loadkpi/contact-light/pages -f build_type=workflow
-    gh workflow run pages.yml --ref main
-
-If a repository already exists, use `git remote add origin '<verified-repository-URL>'` instead of creation. Check history before pushing. Skip Pages setup if enabled. Verify the Actions run and live URL.
+Pending impact FPS, uninterrupted foreground timing, radio by ear, real Safari and phone checks. Approved video shows the older SAFE LANDING. Tape ID provisional, probes and settling omitted. First-success counts and Plus balance unavailable.
