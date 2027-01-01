@@ -136,9 +136,10 @@ function exhaust() {
 }
 
 export function exterior(sun) {
-  const body=new Group(),jet=exhaust();
-  body.add(hull(sun),jet);
-  function update(s) {
+  const body=new Group(),jet=exhaust(),model=hull(sun),intact=model.geometry;
+  body.add(model,jet);
+  function update(s,geometry=intact) {
+    model.geometry=geometry;
     body.position.set(s.x,s.y,s.z);
     orient(body,s);
     const power=Math.sqrt(Math.max(0,s.thrust)/maximum);

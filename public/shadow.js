@@ -25,10 +25,12 @@ export function landerShadow(renderer,uniforms) {
   uniforms.shadowOrigin={value:new Vector3()};
   uniforms.lightMatrix={value:new Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)};
   uniforms.landerMap={value:map.texture};
+  const intact=model.geometry;
   let pitch,roll;
-  return s=>{
+  return (s,geometry=intact)=>{
     uniforms.shadowOrigin.value.set(s.x,s.y,s.z);
-    if(pitch===s.pitch && roll===s.roll) return;
+    if(pitch===s.pitch && roll===s.roll && geometry===model.geometry) return;
+    model.geometry=geometry;
     pitch=s.pitch;
     roll=s.roll;
     model.rotation.set(-pitch,Math.PI/2,-roll,'YXZ');

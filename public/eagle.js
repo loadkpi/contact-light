@@ -10,7 +10,7 @@ export function orient(object,s) {
 
 // Pad plane origin, +Y up, -Z forward. Keep one set of envelope dimensions
 // and strut endpoints for the light map and the detailed, single-draw hull.
-export function eagle(detailed=false) {
+export function eagle(detailed=false,damage=null) {
   const vertices=[],finish=[];
   const h=(10+7/12)*ft, top=(22+11/12)*ft;
   const radius=(13+10/12)*ft/2, tank=(14+1/12)*ft/2-.45;
@@ -111,6 +111,22 @@ export function eagle(detailed=false) {
   for(const [x,z] of [[1,0],[-1,0],[0,1],[0,-1]]) {
     const r=gearRadius;
     const foot=[r*x,.12,r*z], mount=[1.62*x,h-.18,1.62*z];
+    if(x===damage?.side) {
+      // The impact cut uses a separate mesh. Keep the struts attached at
+      // the deck and hinge the outer section back around a buckled knee.
+      const knee=damage.crash?[2.1*x,1.02,.16]:[3.18*x,.94,0];
+      const end=damage.crash?[1.6*x,.14,1.1]:[4.8*x,1.42,0];
+      rod(mount,knee,.16,gold);
+      rod(knee,end,.115,gold);
+      for(const sign of [-1,1]) {
+        rod([1.7*x,1.5,sign],knee,.065,silver);
+        rod([1.7*x,1.5,sign],mount,.049,dark);
+      }
+      add(new SphereGeometry(.21,10,8),...knee,dark);
+      add(new CylinderGeometry(.24,padRadius,.16,12).rotateZ(x*.27),
+        end[0],end[1]-.06,end[2],gold,1);
+      continue;
+    }
     add(new CylinderGeometry(.24,padRadius,.16,12),r*x,.08,r*z,gold,1);
     rod(mount,foot,.098,gold);
     const along=t=>mount.map((v,i)=>v+(foot[i]-v)*t);

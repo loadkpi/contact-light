@@ -6,6 +6,8 @@ import {takeover,deg,ft,seconds,trapped,reserve} from '../public/flight.js';
 import {timings} from '../public/timing.js';
 import {fly} from '../public/pilot.js';
 import {chasePose,chaseFov,exterior} from '../public/chase.js';
+import {impactShot} from '../public/impact.js';
+import {orient} from '../public/eagle.js';
 import {bearing,projectSite} from '../public/marker.js';
 import {sunVector} from '../public/site.js';
 import {sky} from '../public/sky.js';
@@ -410,16 +412,29 @@ test('speed magnitudes and net tilt checked independently',()=>{
   }
 });
 
-test('manual crossing freezes results, Space retries only after contact',t=>{
-  const {render,key,nodes}=harness(t,()=>0);
+test('crash locks the score and silences radio, Space opens results after three seconds',t=>{
+  const {render,key,nodes,audio,scene}=harness(t,()=>0);
   nodes.button.onclick();
   render(0);
   key('Space',10);
   render(50000);
+  const end=structuredClone(window.flight.state);
+  assert.equal(window.flight.phase,'impact');
+  assert.equal(window.flight.view,'chase');
+  assert.equal(audio.at(-1),'stop');
+  assert.ok(scene.getObjectByName('Impact dust'));
+  render(52999);
+  key('Space',52999);
+  assert.equal(nodes['#report'].hidden,true);
+  render(53000);
+  assert.match(nodes.keys.textContent,/Space · See results/);
+  key('Space',53000);
+  assert.equal(window.flight.phase,'results');
+  assert.equal(scene.getObjectByName('Impact dust'),undefined);
+  assert.equal(window.flight.view,'cockpit');
   assert.match(nodes['#report'].innerHTML,/CRASH/);
   assert.ok(Number(nodes.agl.textContent)>0);
   assert.match(nodes['#report'].innerHTML,/Excessive horizontal drift/);
-  const end={...window.flight.state};
   render(60000);
   assert.deepEqual(window.flight.state,end);
   key('Space',60001);
@@ -432,6 +447,104 @@ test('manual crossing freezes results, Space retries only after contact',t=>{
   assert.equal(nodes['#report'].hidden,true);
   key('Space',61101);
   assert.match(nodes['#report'].innerHTML,/SAFE LANDING/);
+});
+
+test('both impact poses stay framed and rest on the terrain on either side',()=>{
+  const scene=new Scene(),camera=new PerspectiveCamera(chaseFov,2.1,.25,85000);
+  const v=new Vector3(),body=new Group();
+  const floor=(x,z)=>.03*x-.04*z;
+  for(const grade of ['CRASH','DAMAGED LANDING']) for(const side of [-1,1]) {
+    const crash=grade==='CRASH';
+    const s={x:0,z:0,pitch:crash?-.78:0,roll:side*.08,result:{grade,pads:crash?null:[]}};
+    const shot=impactShot(scene,s,floor);
+    for(const t of [0,1.4,4.9]) {
+      const pose=shot.frame(camera,t);
+      orient(body,pose);
+      camera.updateMatrixWorld();
+      const p=shot.geometry.attributes.position;
+      let low=Infinity,extent=0;
+      for(let i=0;i<p.count;i++) {
+        v.fromBufferAttribute(p,i).applyQuaternion(body.quaternion).add(pose);
+        low=Math.min(low,v.y-floor(v.x,v.z));
+        v.project(camera);
+        extent=Math.max(extent,Math.abs(v.x),Math.abs(v.y));
+      }
+      assert.ok(extent<1);
+      if(t>0) assert.ok(Math.abs(low)<.03);
+      if(t===4.9) assert.ok(Math.abs(side*pose.roll/deg-(crash?89:14))<.1);
+    }
+    shot.dispose();
+    assert.equal(scene.children.length,0);
+  }
+});
+
+test('damage settles on one bent leg and restores chase gear without resuming the stopped radio',t=>{
+  let time=0;
+  const audio=[];
+  const transport={enabled:true,elapsed:()=>time,
+    restart:()=>audio.push('start'),stop:()=>audio.push('stop'),
+    resume:()=>audio.push('resume'),land:()=>assert.fail('success radio on damage')};
+  const {render,key,nodes,scene}=harness(t,()=>0,false,.75,false,transport,true);
+  nodes.button.onclick();
+  render(0);
+  const body=scene.children.find(m=>m.isGroup);
+  const intact=body.children[0].geometry;
+  Object.assign(window.flight.state,{y:.001,pitch:0,roll:0,vy:-5*ft,down:5*ft,vx:0,vz:0});
+  time=.1;
+  render(100);
+  const end=structuredClone(window.flight.state);
+  assert.equal(end.result.grade,'DAMAGED LANDING');
+  assert.equal(window.flight.phase,'impact');
+  assert.notEqual(body.children[0].geometry,intact);
+  assert.equal(scene.getObjectByName('Impact dust'),undefined);
+  time=80;
+  render(1100);
+  assert.ok(Math.abs(body.rotation.z/deg+14)<.01);
+  assert.equal(body.children[1].visible,false);
+  key('Escape',1100);
+  render(10000);
+  key('Space',10001);
+  key('Escape',10002);
+  render(10003);
+  assert.deepEqual(audio,['start','stop']);
+  assert.equal(window.flight.phase,'impact');
+  render(14003);
+  assert.equal(window.flight.phase,'results');
+  assert.deepEqual(window.flight.state,end);
+  assert.match(nodes['#report'].innerHTML,/DAMAGED LANDING/);
+  time=0;
+  key('Space',14004);
+  render(14005);
+  assert.equal(body.children[0].geometry,intact);
+  assert.equal(window.flight.view,'chase');
+  assert.deepEqual(window.flight.state,takeover(()=>0));
+});
+
+test('a heavy impact falls sideways through dust, R cancels the shot and clears the scene',t=>{
+  const {render,key,nodes,scene}=harness(t,()=>0);
+  nodes.button.onclick();
+  render(0);
+  Object.assign(window.flight.state,{y:.001,pitch:0,roll:0,vy:-12*ft,vx:0,vz:0});
+  render(100);
+  const body=scene.children.find(m=>m.isGroup);
+  const dust=scene.getObjectByName('Impact dust');
+  assert.ok(dust && dust.material.depthTest && !dust.material.depthWrite);
+  assert.equal(nodes.siteNav.hidden,true);
+  key('KeyV',101);
+  render(1300);
+  const halfway=Math.abs(body.rotation.z);
+  assert.ok(halfway>14*deg && halfway<80*deg);
+  render(3500);
+  assert.ok(Math.abs(body.rotation.z)>85*deg);
+  assert.equal(window.flight.view,'chase');
+  key('KeyR',3501);
+  render(3502);
+  assert.equal(window.flight.view,'cockpit');
+  assert.equal(window.flight.phase,'manual');
+  assert.equal(scene.getObjectByName('Impact dust'),undefined);
+  assert.equal(nodes.siteNav.hidden,false);
+  assert.equal(body.visible,false);
+  assert.deepEqual(window.flight.state,takeover(()=>0));
 });
 
 test('command lamp compares live rates including climb, hover and inclusive bands',()=>{
@@ -466,6 +579,10 @@ test('zero on the reserve clock permits powered hover until actual exhaustion',t
   assert.equal(s.thrust,0);
   assert.equal(s.prop,trapped);
   assert.equal(s.result.cause,'fuel');
+  assert.equal(window.flight.phase,'impact');
+  const end=structuredClone(s);
+  render(27500);
+  assert.deepEqual(s,end);
   assert.match(nodes['#report'].innerHTML,/ENGINE OUT/);
   assert.equal(audio.at(-1),'stop');
 });
@@ -484,6 +601,10 @@ test('repeat terminal resets clear controls, light and result, drift lesson only
     render(100);
     const s=window.flight.state;
     assert.equal(s.result.cause,cause);
+    if(cause && cause!=='outside') {
+      assert.equal(window.flight.phase,'impact');
+      render(5600);
+    }
     assert.equal(nodes['#report'].innerHTML.includes('class="lesson"'),lesson);
     lesson=false;
     if(!cause) {
@@ -918,6 +1039,7 @@ test('vertical and damaged impacts leave the first tilt lesson available across 
     render(0);
     Object.assign(window.flight.state,{y:.001,pitch:0,roll:0,vy:-ft,down:ft,vx:0,vz:0},config);
     render(100);
+    render(5600);
     return nodes['#report'].innerHTML;
   }
   const game=open();

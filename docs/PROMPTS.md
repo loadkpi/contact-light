@@ -2089,3 +2089,9 @@ Enable the BETTER THAN ARMSTRONG grade. Compare time, not pounds.
 ````text
 Remove the "Burnable" row from the result table. The grade compares time, not pounds.
 ````
+
+## 087 · Received 2027-01-01T11:47:35+02:00
+
+````text
+Before the results screen, show what happened to the "Eagle" following an unsuccessful landing. 1. Failed landing: The "Eagle" remains on the surface, tilted, with one leg bent or broken. 2. Crash: A heavy impact, a large cloud of dust, and the "Eagle" falls onto its side, partially obscured by dust. 3. No explosion, no fire, and no debris scattering. The Space key allows you to skip this sequence after a few seconds. 4. Keep the physics, scores, replays, and FPS settings unchanged.
+````

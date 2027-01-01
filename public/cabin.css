@@ -4,8 +4,8 @@ main {position:relative;height:100vh;width:min(100vw,210vh);margin:auto;backgrou
 canvas,#frame {position:absolute;width:100%;height:82%;display:block}
 canvas {background:black}
 canvas[data-view="chase"] + #frame,.depth .metal-frame {display:none}
-canvas[data-view="chase"] {cursor:grab;user-select:none}
-canvas[data-view="chase"]:active {cursor:grabbing}
+canvas[data-view="chase"]:not([data-impact]) {cursor:grab;user-select:none}
+canvas[data-view="chase"]:not([data-impact]):active {cursor:grabbing}
 canvas[data-view="chase"] ~ :is(#status,#auto,#lamp,#silent) {pointer-events:none}
 canvas[data-view="chase"] ~ #intro {
   left:auto;right:0;border-left:1px solid #99825c;border-right:none;box-shadow:-2vw 0 5vw #0007
@@ -239,7 +239,7 @@ main.dark,main:has(canvas[data-view="chase"]) {
 canvas[data-view="chase"] ~ #status {
   top:auto;bottom:19.2%;padding:.52em 1em;font-size:1em
 }
-canvas[data-view="chase"] ~ #status::after {
+canvas[data-view="chase"]:not([data-impact]) ~ #status::after {
   content:"Drag with either button　 Earth ↓ ¼ screen　 Sun ← ⅓ and slightly down";
   display:block;color:#eee9dc;font-weight:normal
 }

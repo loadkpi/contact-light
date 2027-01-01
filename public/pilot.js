@@ -4,6 +4,7 @@ import {run,replay,landingReplay,offsetReplay,endTick,hz,ft,deg,seconds,reserve,
 import {marker} from './marker.js?v=6b0854204f';
 import {report} from './report.js?v=11ad189fe0';
 import {assess,successfulLanding} from './touchdown.js';
+import {impactShot,skipImpact} from './impact.js?v=9e3851e674';
 import {timings} from "./timing.js";
 
 import {panel,pose,instruments,fov,baffle,windowCull,classicTaper,darkTaper} from './cockpit.js?v=6d597627a3';
@@ -11,15 +12,17 @@ import {panel,pose,instruments,fov,baffle,windowCull,classicTaper,darkTaper} fro
 import {approach,duration,guidanceText} from './approach.js';
 import {plume,decay} from './dust.js?v=f3ab31583a';
 import {surround} from './surround.js?v=66117d2860';
-import {chasePose,chaseFov,chaseOrbit,exterior} from './chase.js?v=3c14805d09';
+import {chasePose,chaseFov,chaseOrbit,exterior} from './chase.js?v=dcba061b24';
 
 export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false,radio=null,shadow=null,withApproach=false,view={}) {
   const camera = new PerspectiveCamera(cockpit?fov:55,1,.25,85000);
-  let chase=cockpit && view.chase===true,lander;
+  let chase=cockpit && view.chase===true,lander,impact;
   // Select the strip before measuring the canvas, including on paused switches.
   function setView() {
-    canvas.setAttribute?.('data-view',chase?'chase':'cockpit');
-    canvas.setAttribute?.('aria-label',chase?'Chase view. Drag with the left or right mouse button to look around Eagle.':'View west from Eagle');
+    canvas.setAttribute?.('data-view',impact||chase?'chase':'cockpit');
+    canvas.toggleAttribute?.('data-impact',!!impact);
+    canvas.setAttribute?.('aria-label',impact?'Exterior view of Eagle after impact':
+      chase?'Chase view. Drag with the left or right mouse button to look around Eagle.':'View west from Eagle');
   }
   if(cockpit) setView();
   const update=cockpit && panel();
@@ -37,7 +40,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
   // Elapsed is relative to the most recent start, skip, retry or contact.
   // With sound the audio device is the clock. Silent runs use RAF time.
   const sheet=cockpit && document.querySelector('#report');
-  const orbit=cockpit ? chaseOrbit(canvas,()=>chase && sheet.hidden,
+  const orbit=cockpit ? chaseOrbit(canvas,()=>chase && !impact && sheet.hidden,
     ()=>!ready || paused || (!!stop && !ending),draw) : null;
   let hud,taught=false;
   if (!cockpit) {
@@ -48,7 +51,14 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
   }
   const held = new Map();
   let flight,stats,start,last,raf;
+  function clearImpact() {
+    if(!impact) return;
+    impact.dispose();
+    impact=null;
+    setView();
+  }
   function reset(fromStart=false) {
+    clearImpact();
     orbit?.reset();
     ending=elapsed=0;
     offset=fromStart?-duration:0;
@@ -69,8 +79,8 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
       cockpit && !benchmark?assess:null);
     if(fromStart) Object.assign(flight.state,path(-duration*hz));
     stats = timings();
-    window.flight = {...flight,stats,get view(){return chase?'chase':'cockpit';},get phase(){
-      return !ready?'opening':ending?'landing':stop?'results':flight.state.tick<0?'approach':'manual';
+    window.flight = {...flight,stats,get view(){return impact||chase?'chase':'cockpit';},get phase(){
+      return !ready?'opening':impact?'impact':ending?'landing':stop?'results':flight.state.tick<0?'approach':'manual';
     },get paused(){return paused;}};
     start = last = undefined;
     if (ready) raf = requestAnimationFrame(frame);
@@ -82,10 +92,12 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     paused=value;
     cancelAnimationFrame(raf);
     if (paused) {
-      elapsed=radio?.elapsed?.()??elapsed;
-      radio?.pause();
+      if(!impact) {
+        elapsed=radio?.elapsed?.()??elapsed;
+        radio?.pause();
+      }
       // Discard unconsumed edges and release every active control at resume.
-      if (!automatic) {
+      if (!automatic && !stop) {
         const {events,state}=flight;
         while(events.length && events.at(-1)[0]>=state.tick) events.pop();
         const active=new Set();
@@ -95,7 +107,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
       }
     } else {
       start=last=undefined;
-      radio?.resume(elapsed);
+      if(!impact) radio?.resume(elapsed);
       raf=requestAnimationFrame(frame);
     }
     if(cockpit) {
@@ -122,7 +134,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
   function key(e) {
     if(cockpit && (e.code==='KeyV'||e.code==='KeyM') && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
-      if(e.type==='keydown' && !e.repeat) {
+      if(!impact && e.type==='keydown' && !e.repeat) {
         if(e.code==='KeyM') showMarker=!showMarker;
         else {
           orbit.reset();
@@ -147,8 +159,9 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     } else if(e.code==='Space') {
       if(!cockpit || paused || e.type!=='keydown') return;
       if(flight.state.tick<0) reset();
-      else if(ending) results();
-      else if(flight.state.result) {
+      else if(ending) {
+        if(!impact || elapsed>=skipImpact) results();
+      } else if(flight.state.result) {
         automatic=false;
         begin(false);
       }
@@ -195,6 +208,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
   function results() {
     orbit.reset();
     cancelAnimationFrame(raf);
+    clearImpact();
     ending=0;
     radio?.stop();
     const s=flight.state;
@@ -205,10 +219,12 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     const s=flight.state;
     start ??= now-elapsed*1000;
     const previous=elapsed;
-    elapsed=radio?.elapsed?.()??Math.max(elapsed,(now-start)/1000);
+    // Failure stops the radio, whose device clock can continue to advance.
+    const audioTime=impact?undefined:radio?.elapsed?.();
+    elapsed=audioTime??Math.max(elapsed,(now-start)/1000);
     const looking=chase && orbit.advance(now);
     if(ending) {
-      if(previous<decay || looking) draw();
+      if(impact || previous<decay || looking) draw();
       if(elapsed>=ending) results();
       else raf=requestAnimationFrame(frame);
       return;
@@ -223,7 +239,18 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
       raf=requestAnimationFrame(frame);
       return;
     }
-    if(cockpit && successfulLanding(s.result?.grade)) {
+    if(cockpit && (stop==='CRASH' || stop==='DAMAGED LANDING')) {
+      radio?.stop();
+      orbit.reset();
+      impact=impactShot(scene,s,ground);
+      setView();
+      ending=impact.duration;
+      elapsed=0;
+      start=now;
+      last=undefined;
+      draw();
+      raf=requestAnimationFrame(frame);
+    } else if(cockpit && successfulLanding(s.result?.grade)) {
       ending=radio?.land?.(stop)??4;
       elapsed=0;
       start=last=undefined;
@@ -252,7 +279,8 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     const s=flight.state;
     const {clientWidth:w,clientHeight:h} = canvas;
     const width = Math.max(1,Math.round(w*scale)), height = Math.max(1,Math.round(h*scale));
-    const lens=chase?chaseFov:cockpit?fov:55;
+    const external=chase || !!impact;
+    const lens=external?chaseFov:cockpit?fov:55;
     // E's solid surround writes depth itself. Allow the full frustum as the eye moves.
     const cabin=cockpit && canvas.parentElement?.classList;
     const depth=cabin && cabin.contains('depth');
@@ -263,33 +291,34 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
       camera.fov=lens;
       camera.aspect = w/h;
       camera.updateProjectionMatrix();
-      if(cockpit) fit(!chase && !depth,taper);
+      if(cockpit) fit(!external && !depth,taper);
       lastTaper=taper;
     }
     stats.size=width+"×"+height;
-    if(chase) {
-      chasePose(camera,s,orbit);
+    const display=impact?impact.frame(camera,elapsed):s;
+    if(external) {
+      if(!impact) chasePose(camera,s,orbit);
       if(!lander) {
         lander=exterior(view.sun);
         scene.add(lander.body);
       }
-      lander.update(s);
+      lander.update(display,impact?.geometry);
     } else pose(camera,s,cockpit);
-    if(depth && !chase) {
+    if(depth && !external) {
       surroundView??=surround(camera,view.sun);
       surroundView.align(s,view.sway!==false);
     }
-    if(surroundView) surroundView.frame.visible=depth && !chase;
+    if(surroundView) surroundView.frame.visible=depth && !external;
     view.sky?.(camera);
-    if(lander) lander.body.visible=chase;
+    if(lander) lander.body.visible=external;
     const surface=s.tick<0?(ground.approach??ground):ground;
-    ground.decorate?.(s,plume(s,surface,ending?elapsed:0),chase);
-    if(cockpit) cull(chase,taper);
+    ground.decorate?.(s,plume(s,surface,ending?elapsed:0),external);
+    if(cockpit) cull(external,taper);
     if(shadow) {
       renderer.info.reset();
-      shadow(s);
+      shadow(display,impact?.geometry);
     }
-    if(cockpit) guide(showMarker,s,camera,w,h,chase,cabin?.contains('dark'));
+    if(cockpit) guide(showMarker && !impact,s,camera,w,h,external,cabin?.contains('dark'));
     renderer.render(scene,camera);
     if(cockpit) {
       const reading=instruments(s,surface);
@@ -301,6 +330,9 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
           const action=automatic?'P66 replay starts':'you take control';
           reading.countdown='AUTO · '+action+' in 0:'+String(remaining).padStart(2,'0');
         }
+      } else if(impact) {
+        reading.message=s.result.title+' · Controls locked　 '+
+          (elapsed>=skipImpact?'Space · See results':'Skip available in '+Math.ceil(skipImpact-elapsed)+' s');
       } else if(ending) {
         reading.message='Pad contact · Engine off · Controls locked　 Space · See results';
       } else if(chase && orbit.dragging && !paused && !reading.edge) {
