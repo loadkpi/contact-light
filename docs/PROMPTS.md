@@ -2107,3 +2107,9 @@ I've pushed the code to github. Feedback from the play-test: 1. When several lim
 ````text
 Replace the localhost links in docs and credits/
 ````
+
+## 090 · Received 2027-01-01T16:22:31+02:00
+
+````text
+Play the game with a subagent as a first-time player in headless Chrome and give me its feedback and opinion, but do not fix anything without my approval.
+````
