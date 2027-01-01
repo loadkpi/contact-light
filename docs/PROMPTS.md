@@ -2113,3 +2113,9 @@ Replace the localhost links in docs and credits/
 ````text
 Play the game with a subagent as a first-time player in headless Chrome and give me its feedback and opinion, but do not fix anything without my approval.
 ````
+
+## 091 · Received 2027-01-01T16:51:12+02:00
+
+````text
+01. Perhaps the "View Results" button should be ignored for a second or two after the results screen appears? 2. Once the reserve timer reaches zero, display the text: "IN RESERVE · LAND NOW." 3. On the start screen, add a single line explaining what the blue marker represents and noting that it is optional.
+````

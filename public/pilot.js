@@ -7,11 +7,11 @@ import {assess,successfulLanding} from './touchdown.js';
 import {impactShot,skipImpact} from './impact.js?v=9e3851e674';
 import {timings} from "./timing.js";
 
-import {panel,pose,instruments,fov,baffle,windowCull,classicTaper,darkTaper} from './cockpit.js?v=f7ac075c02';
+import {panel,pose,instruments,fov,baffle,windowCull,classicTaper,darkTaper} from './cockpit.js?v=e9b00f6b71';
 
 import {approach,duration,guidanceText} from './approach.js';
 import {plume,decay} from './dust.js?v=f3ab31583a';
-import {surround} from './surround.js?v=828ece5c48';
+import {surround} from './surround.js?v=e337a19df1';
 import {chasePose,chaseFov,chaseOrbit,exterior} from './chase.js?v=dcba061b24';
 
 export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false,radio=null,shadow=null,withApproach=false,view={}) {
@@ -36,7 +36,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
   const integrated=automatic==='integrated';
   const path=withApproach && approach(ground);
   let ready=!cockpit || (automatic && !integrated), paused=false,stop='';
-  let ending=0,elapsed=0,offset=0,loading=false;
+  let ending=0,elapsed=0,offset=0,loading=false,retryAt=0;
   // Elapsed is relative to the most recent start, skip, retry or contact.
   // With sound the audio device is the clock. Silent runs use RAF time.
   const sheet=cockpit && document.querySelector('#report');
@@ -161,7 +161,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
       if(flight.state.tick<0) reset();
       else if(ending) {
         if(!impact || elapsed>=skipImpact) results();
-      } else if(flight.state.result) {
+      } else if(flight.state.result && e.timeStamp>=retryAt) {
         automatic=false;
         begin(false);
       }
@@ -214,6 +214,12 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     const s=flight.state;
     sheet.innerHTML=report(s,firstLesson(s.result));
     sheet.hidden=false;
+    // A Space press meant for "See results" can arrive after an automatic transition.
+    const delay=1000;
+    retryAt=performance.now()+delay;
+    const retry=sheet.querySelector('strong');
+    retry.style.visibility='hidden';
+    setTimeout(()=>{retry.style.visibility='';},delay);
   }
   function frame(now) {
     const s=flight.state;

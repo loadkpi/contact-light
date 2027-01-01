@@ -76,8 +76,9 @@ test('replay phase statistics include stalls and submitted workload',()=>{
 
 export function harness(t,ground,automatic=false,scale=.75,approach=false,transport=null,chase=false) {
   const handlers={},nodes={},audio=[];
-  let frame;
-  const node=id=>nodes[id]??={querySelector:node,insertAdjacentHTML(){},setAttribute(){}};
+  let frame,now=0;
+  t.mock.method(performance,'now',()=>now);
+  const node=id=>nodes[id]??={querySelector:node,insertAdjacentHTML(){},setAttribute(){},style:{}};
   const globals={window:{},document:{getElementById:node,querySelector:node},
     addEventListener:(type,fn)=>handlers[type]=fn,
     requestAnimationFrame:fn=>{frame=fn;},cancelAnimationFrame:()=>{frame=null;}};
@@ -91,7 +92,8 @@ export function harness(t,ground,automatic=false,scale=.75,approach=false,transp
     releasePointerCapture(){this.capture=null;}};
   fly(canvas,{setSize:(width,height)=>Object.assign(canvas,{width,height}),render(){}},
     scene,ground,automatic,scale,true,transport??radio,null,approach,{chase,sun:new Vector3(1,0,0)});
-  return {handlers,nodes,audio,scene,canvas,render:ms=>frame?.(ms),key(code,timeStamp,repeat=false,type='keydown'){
+  return {handlers,nodes,audio,scene,canvas,render(ms){now=ms;frame?.(ms);},key(code,timeStamp,repeat=false,type='keydown'){
+    now=Math.max(now,timeStamp);
     let blocked=false;
     handlers[type]({type,code,timeStamp,repeat,preventDefault(){blocked=true;}});
     assert.ok(blocked);
@@ -437,6 +439,8 @@ test('crash locks the score and silences radio, Space opens results after three 
   assert.match(nodes['#report'].innerHTML,/Excessive horizontal drift/);
   render(60000);
   assert.deepEqual(window.flight.state,end);
+  key('Space',53010); // Delivered late, pressed while the retry prompt was hidden.
+  assert.equal(window.flight.phase,'results');
   key('Space',60001);
   assert.equal(nodes['#status'].hidden,true);
   assert.deepEqual(window.flight.state,takeover(()=>0));
@@ -447,6 +451,10 @@ test('crash locks the score and silences radio, Space opens results after three 
   assert.equal(nodes['#report'].hidden,true);
   key('Space',61101);
   assert.match(nodes['#report'].innerHTML,/SAFE LANDING/);
+  key('Space',62100);
+  assert.equal(window.flight.phase,'results');
+  key('Space',62101);
+  assert.equal(window.flight.phase,'manual');
 });
 
 test('both impact poses stay framed and rest on the terrain on either side',()=>{
@@ -514,7 +522,11 @@ test('damage settles on one bent leg and restores chase gear without resuming th
   assert.match(nodes['#report'].innerHTML,/DAMAGED LANDING/);
   time=0;
   key('Space',14004);
-  render(14005);
+  assert.equal(window.flight.phase,'results');
+  key('Space',15003,true);
+  assert.equal(window.flight.phase,'results');
+  key('Space',15003);
+  render(15004);
   assert.equal(body.children[0].geometry,intact);
   assert.equal(window.flight.view,'chase');
   assert.deepEqual(window.flight.state,takeover(()=>0));
@@ -574,11 +586,13 @@ test('reserve warning follows displayed seconds through hover and retry',t=>{
     render((start-remaining)*1000);
     assert.equal(nodes.fuel.textContent,String(Math.max(0,Math.floor(remaining))));
     assert.equal(band,expected);
+    assert.equal(nodes.reserveWarning.hidden,expected!=='red');
   }
   key('KeyR',(start+2)*1000);
   render((start+2)*1000);
   assert.ok(Number(nodes.fuel.textContent)>30);
   assert.equal(band,'normal');
+  assert.equal(nodes.reserveWarning.hidden,true);
 });
 
 test('zero on the reserve clock permits powered hover until actual exhaustion',t=>{
@@ -599,6 +613,7 @@ test('zero on the reserve clock permits powered hover until actual exhaustion',t
   assert.equal(s.thrust,0);
   assert.equal(s.prop,trapped);
   assert.equal(s.result.cause,'fuel');
+  assert.equal(nodes.reserveWarning.hidden,true);
   assert.equal(window.flight.phase,'impact');
   const end=structuredClone(s);
   render(27500);
@@ -631,8 +646,8 @@ test('repeat terminal resets clear controls, light and result, drift lesson only
       assert.equal(window.flight.phase,'landing');
       key('Space',101);
     }
-    key('KeyS',101);
-    key('Space',102);
+    key('KeyS',5601);
+    key('Space',6600);
     assert.deepEqual(window.flight.state,original);
     assert.deepEqual(window.flight.events,[]);
     assert.equal(nodes['#report'].hidden,true);
@@ -1064,15 +1079,15 @@ test('vertical and damaged impacts leave the first tilt lesson available across 
   }
   const game=open();
   assert.match(impact(game,{vy:-12*ft}),/Hard vertical impact/);
-  game.key('Space',101);
+  game.key('Space',6600);
   assert.match(impact(game,{vx:3.5*ft}),/DAMAGED LANDING/);
-  game.key('Space',101);
+  game.key('Space',6600);
   assert.equal(storage.size,0);
   const tilt=impact(game,{roll:-15*deg});
   assert.match(tilt,/Use D to unwind LEFT tilt/);
   assert.match(tilt,/class="lesson"/);
   assert.match(tilt,/<kbd>D<\/kbd> Brake/);
-  game.key('Space',101);
+  game.key('Space',6600);
   assert.equal(game.nodes['#report'].innerHTML,'');
   assert.equal(window.flight.phase,'manual');
   assert.doesNotMatch(impact(open(),{vx:-6*ft}),/class="lesson"/);

@@ -53,6 +53,13 @@ test('public documentation links to the deployed game, including replay and insp
     assert.ok(readme.includes(']('+game+route+')'),route);
 });
 
+test('the briefing identifies the optional landing marker and the clock has a reserve warning',()=>{
+  const html=read('public/index.html').toString();
+  const intro=html.slice(html.indexOf('<div id="intro">'),html.indexOf('<section id="report"'));
+  assert.match(intro,/Blue marker.*Armstrong’s landing site.*optional, unscored/);
+  assert.match(html,/id="reserveWarning" hidden>IN RESERVE · LAND NOW\.<\/h2>/);
+});
+
 test('release pages keep media out of speculative requests and link credits',()=>{
   const index=read('public/index.html').toString();
   const markup=index.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');

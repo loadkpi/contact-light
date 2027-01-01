@@ -17,7 +17,7 @@ if (!phone) {
   styled=new Promise(resolve=>{
     const link=document.createElement('link');
     link.rel='stylesheet';
-    link.href='./cabin.css?v=8b481e15a0';
+    link.href='./cabin.css?v=1ab984ff7f';
     link.onload=link.onerror=resolve;
     document.head.append(link);
   });
@@ -102,7 +102,11 @@ document.body.classList.toggle('original',new URLSearchParams(location.search).g
     <article><h2>Clearance <small>ft</small></h2><output id="agl"></output><svg class="tape lm" id="feetTape" viewBox="0 -30 62 60"></svg></article>
     <article><h2>Vertical <small>ft/s</small> <span id="safety"></span></h2><output id="actual"></output><svg class="tape lm" id="rateTape" viewBox="0 -30 62 60"></svg></article>
     <article><h2>Cmd <small>ft/s</small> <span id="match"></span></h2><output id="cmd"></output></article>
-    <article><h2>Est. to reserve <small>sec</small></h2><output id="fuel"></output></article>
+    <article>
+      <h2 id="reserveWarning" hidden>IN RESERVE · LAND NOW.</h2>
+      <h2>Est. to reserve <small>sec</small></h2>
+      <output id="fuel"></output>
+    </article>
   </div>
   <div id="silent" role="status" hidden>Radio unavailable · Flying silent</div>
   <div id="auto" hidden>
@@ -133,6 +137,7 @@ document.body.classList.toggle('original',new URLSearchParams(location.search).g
       <dt>V　 M</dt><dd>Camera　 Landing marker</dd>
       <dt>Esc　 R</dt><dd>Pause / resume　 Restart</dd>
     </dl>
+    <p class="note"><b>Blue marker</b> · Armstrong’s landing site (optional, unscored)</p>
     <p>Eagle starts tilted AFT to slow forward drift. S tilts farther back. Release to hold tilt. Level with W <b>before</b> FWD hits zero or you’ll drift backward.</p>
     <p class="note">Pass the boulders beyond West. Aim for level ground, ≤4 ft/s vertical, ≤3 ft/s drift and ≤6° tilt. Green checks vertical speed only. Blue means pad contact and auto cutoff.</p>
     <p class="note">Hover time excludes reserve and trapped fuel. NASA radio follows Apollo 11. Trust your instruments when calls differ.</p>
@@ -166,7 +171,7 @@ if (phone) {
   document.querySelector('main').replaceWith(document.querySelector('#preview').content);
   document.querySelector('video').src='./assets/descent.mp4#t=0.1';
 } else if (!location.hash && !params.has('flight')) {
-  const site=import('./site.js?v=011a228a6a');
+  const site=import('./site.js?v=577654822a');
   await styled;
   document.querySelector('main').hidden=false;
   const compare=document.querySelector('#compare');
