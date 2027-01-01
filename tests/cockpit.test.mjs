@@ -79,7 +79,7 @@ export function harness(t,ground,automatic=false,scale=.75,approach=false,transp
   let frame,now=0;
   t.mock.method(performance,'now',()=>now);
   const node=id=>nodes[id]??={querySelector:node,append(child){child.parentElement=this;},
-    insertAdjacentHTML(){},setAttribute(){},style:{}};
+    insertAdjacentHTML(){},setAttribute(name,value){this[name]=String(value);},style:{}};
   const globals={window:{},document:{getElementById:node,querySelector:node},
     addEventListener:(type,fn)=>handlers[type]=fn,
     requestAnimationFrame:fn=>{frame=fn;},cancelAnimationFrame:()=>{frame=null;}};
@@ -431,6 +431,7 @@ test('crash locks the score and silences radio, Space opens results after three 
   assert.equal(nodes['#report'].hidden,true);
   render(53000);
   assert.match(nodes.keys.textContent,/Space · See results/);
+  assert.equal(nodes.keys['data-alert'],'true');
   key('Space',53000);
   assert.equal(window.flight.phase,'results');
   assert.equal(scene.getObjectByName('Impact dust'),undefined);
@@ -634,6 +635,7 @@ test('holding Q warns, ends directly outside the area, silences radio and allows
     render(15500);
     assert.equal(window.flight.phase,'manual');
     assert.match(nodes.keys.textContent,/2,000 FT CLEARANCE LIMIT.*HOLD E/);
+    assert.equal(nodes.keys['data-alert'],'true');
     render(30000);
     const s=window.flight.state;
     assert.equal(window.flight.phase,'results');
@@ -648,6 +650,7 @@ test('holding Q warns, ends directly outside the area, silences radio and allows
     render(31000);
     assert.deepEqual(window.flight.state,takeover(()=>0));
     assert.doesNotMatch(nodes.keys.textContent,/CLEARANCE LIMIT/);
+    assert.equal(nodes.keys['data-alert'],'false');
   }
 });
 
@@ -708,6 +711,19 @@ test('AUTO follows radio time through stalls and pause, Space seeks to the hando
   assert.equal(nodes.auto.hidden,true);
   assert.deepEqual(starts,[0,47]);
   assert.match(nodes.keys.textContent,/You have control/);
+});
+
+test('AUTO, takeover and the five-second change to drift hints keep normal styling',t=>{
+  for(const chase of [false,true]) {
+    const {nodes,render}=harness(t,()=>0,false,.75,true,null,chase);
+    nodes.button.onclick();
+    for(const [ms,hint] of [[0,/West Crater/],[46999,/Stand by/],[47000,/You have control/],
+      [51999,/You have control/],[52000,/^Drift /]]) {
+      render(ms);
+      assert.match(nodes.keys.textContent,hint);
+      assert.equal(nodes.keys['data-alert'],'false');
+    }
+  }
 });
 
 test('natural, skipped and repeated P66 entry agree exactly through first tick',t=>{

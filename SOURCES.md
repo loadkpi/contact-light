@@ -581,3 +581,9 @@ Repeated the 096 timing protocol on the same Iris Xe in Chrome 159 at 1920 × 10
 | Full 47 s | 43.27 | 48.73 | 299/2035 | 181/2291 |
 
 The first 20 s were the slower window with HIA. This single pair moved in the opposite direction from the earlier four runs. Performance varies with system load, so the measurements do not establish a consistent FPS cost or gain.
+
+## Feedback 100 · Hint strip
+
+[Owner feedback](docs/PROMPTS.md#100--received-2027-01-01t1826460200). Original interface change. Routine hints use the existing off-white color and the larger 0.92 em type throughout flight. Amber on the strip flags a boundary warning or locked controls. The five-second change from the takeover message to the drift reminder retains its timing.
+
+Stepped headless Chrome 159 through all seven AUTO tips, takeover and the 4.999 s and 5.000 s manual frames. Color, font size and letter spacing stayed constant within each layout and the line fit at 1024 × 681, 1366 × 681 and 1920 × 1080 across all five layouts in both cameras. The altitude warning still turned amber. The automated test also checks the impact message and retry.

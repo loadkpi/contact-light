@@ -1,5 +1,5 @@
 import {deg,gravity,mass} from './flight.js';
-import {fov,sightY} from './cockpit.js?v=4f1c87f3fd';
+import {fov,sightY} from './cockpit.js?v=9a1c245ad4';
 import {BufferGeometry,DoubleSide,Float32BufferAttribute,Group,Mesh,
   PlaneGeometry,Quaternion,ShaderMaterial,Vector3} from './vendor/three/r180/three.module.js';
 

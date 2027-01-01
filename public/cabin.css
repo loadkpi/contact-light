@@ -33,7 +33,7 @@ i {width:2.3em;height:2.3em;border-radius:100%;background:radial-gradient(circle
 #bank {position:absolute;bottom:4.7%;height:13%;width:100%;padding:0 2.2%;display:flex;gap:.55%}
 article {position:relative;flex:1;display:grid;align-content:center;gap:1vh}
 article output {background:#0d0f0f;box-shadow:inset 2px 3px 4px #000,0 1px #565855;border-radius:.1em;margin:auto;width:86%;padding:.17em 0;font-size:min(2.15vw,4.1vh)}
-#keys {position:absolute;bottom:0;background:#101314;width:100%;text-align:center;line-height:4vh;color:#c3bfae;font-size:.9em}
+#keys {position:absolute;bottom:0;background:#101314;width:100%;text-align:center;line-height:4vh;color:#c3bfae;font-size:.92em;letter-spacing:.045em}
 #intro {position:fixed;inset:0 auto 0 0;width:min(38vw,74vh);padding:1.75vh 2.6vw;display:flex;flex-direction:column;justify-content:center;gap:2.5vh;background:linear-gradient(100deg,#101416,#111518);border-right:1px solid #99825c;box-shadow:2vw 0 5vw #0007;font:normal min(1.31vw,2.33vh)/1.4 Arial,sans-serif}
 .kicker,dt {color:#ffc376;font:bold .83em monospace}
 h1,p,dl,dd {margin:0}
@@ -137,7 +137,6 @@ article[data-band="FAST"] :is(#actual,#safety) {color:#ff8878!important}
 #reserveWarning {letter-spacing:.03em}
 #reserveWarning:not([hidden]) + h2 {display:none}
 #intro .note b {color:#66efff}
-#keys {font-size:.8em;letter-spacing:.07em}
 #keys[data-alert="true"] {color:#ffca72}
 #intro {gap:1.75vh}
 #report:not([hidden]) {
@@ -225,7 +224,6 @@ main:has(#report:not([hidden])) #lamp[data-on="true"] {
 #silent {background:#101314;color:#ffca89;padding:.35em .7em;font-size:.86em}
 #intro,.inboard #intro {gap:1.2vh;overflow:auto;justify-content:safe center}
 .tape text {font-size:12px}
-#keys[data-alert="true"] {font-size:.92em;letter-spacing:.045em}
 #auto {
   position:absolute;top:8vh;left:50%;transform:translateX(-50%);
   display:flex;align-items:center;gap:1.2em;white-space:nowrap;

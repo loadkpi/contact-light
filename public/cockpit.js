@@ -109,7 +109,7 @@ export function instruments(s,ground) {
   const left=inReserve?usableSeconds(s):0;
   const clock=left>0?(left<1?'<1':'≈'+Math.round(left))+' s hover':String(fuel);
   return {safety,contact:!!s.contact,inReserve,edge:warning(s,ground,clearance),down,clearance:Math.max(0,agl),colour,match,agl:Number.isFinite(agl)?fixed(Math.max(0,agl)):'—',actual:rate(-s.vy/ft),cmd:rate(s.down/ft),
-    speed:fixed(speed),trend,drift:signed(f,'FWD','AFT')+'  '+signed(r,'R','L'),x:r*k,y:-f*k,
+    locked:!!s.result,speed:fixed(speed),trend,drift:signed(f,'FWD','AFT')+'  '+signed(r,'R','L'),x:r*k,y:-f*k,
     tilt:(Math.abs(pitch)<.05 && Math.abs(roll)<.05?'LEVEL':signed(pitch,'FWD','AFT')+'  '+signed(roll,'R','L')),
     pitch,roll,fuel:clock,fuelBand:fuel===0?'red':fuel<=30?'amber':'normal'};
 }
@@ -185,7 +185,7 @@ export function panel(doc=document) {
       'Drift '+s.trend+'　 W S Pitch　 A D Roll　 Release holds tilt · Level before zero　 Q E Less / more down　 V View　 M Marker　 Esc Pause　 R Retry');
     if(el('keys').textContent!==reminder) {
       el('keys').textContent=reminder;
-      el('keys').setAttribute('data-alert',!!s.edge || !!s.message);
+      el('keys').setAttribute('data-alert',!!s.edge || s.locked);
     }
     for(const id of ['agl','actual','cmd','speed','drift','tilt','fuel'])
       if(el(id).textContent!==s[id]) el(id).textContent=s[id];

@@ -2167,3 +2167,9 @@ In replay mode, I see a "restart replay" button, but I don't see how to return t
 ````text
 3 FPS difference is fine. Bring back the far HIA layer.
 ````
+
+## 100 · Received 2027-01-01T18:26:46+02:00
+
+````text
+The bottom hint line is amber during AUTO and the first 5 s of control, then turns white, and it looks like a bug.
+````
