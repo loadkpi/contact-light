@@ -537,7 +537,7 @@ Node 24.22.0 passed 109 tests including retry at 999 and 1000 ms, repeated and d
 
 ## Feedback 096 · AUTO terrain trial and climb limit
 
-[Owner request](docs/PROMPTS.md#096--received-2027-01-01t1754220200). **Terrain trial reverted** because measured AUTO FPS fell. The shipped [regional photograph and sampling](#feedback-081--wider-auto-photography) remain unchanged. The distant softness remains visible.
+[Owner request](docs/PROMPTS.md#096--received-2027-01-01t1754220200). The initial trial was reverted after measured AUTO FPS fell. [Feedback 099](#feedback-099--far-hia-restored) restores the wider coverage with owner approval.
 
 The local trial combined the same registered LROC HIA and HIB sources and corrections as 081. NASA/GSFC/Arizona State University, [source links and rights](#feedback-081--wider-auto-photography). Extend HIA to −10,560 through +6,640 m east and −11,088 through +11,312 m south relative to Eagle. Keep the 4096 × 2560 image centred around (+1440, +112) m with 880 and 608 m inner spans, bends 1550 and 1280 m, asymmetric east-west normalization. Fade HIB into HIA between 1888 and 2688 m absolute south coordinate. Bake the outer fade and up to 1.65× distant contrast into WebP at quality 68, method 5. The ignored data/checks/096/trial-terrain.py regional_photo() produced trial region.webp SHA-256 `fe191e997ce94091bc2528349a16a71ea709b9a9e6675fbf97f25793db8745a3`. Matching captures at 0 and 13 s showed more distant crater texture. This extends photographic coverage only. No mesh changes.
 
@@ -563,3 +563,21 @@ Holding Q from manual takeover in the fixed terrain check triggered a warning at
 [Owner feedback](docs/PROMPTS.md#098--received-2027-01-01t1808280200). Original interface change. Back to game and G use the existing manual takeover state and radio cue. The button moves from the briefing to the replay badge and then to the report. Leaving clears the replay query parameter while preserving the other URL options.
 
 Stepped headless Chrome 159 with radio unavailable. The briefing fit all five layouts at 1024 × 681, 1366 × 681 and 1920 × 1080. Checked button hit targets in chase and cockpit. Clicked from pause and results and pressed G from the briefing. Each started at 410.0 ft, accepted pitch input and stayed manual on R. The automated test also checks the 47 s radio seek. No new assets or changes to flight dynamics.
+
+## Feedback 099 · Far HIA restored
+
+[Owner approval](docs/PROMPTS.md#099--received-2027-01-01t1816270200) accepts the performance cost of the [096 terrain trial](#feedback-096--auto-terrain-trial-and-climb-limit). Its coverage, mapping, contrast and compression settings now ship in place of 081. Same [LROC HIA and HIB products, registration, credit and rights](#feedback-081--wider-auto-photography), NASA/GSFC/Arizona State University. The contrast adjustment is for legibility. Alignment remains less certain away from the measured patches.
+
+Rebuild from the owner rasters with the [offline toolchain](README.md#offline-rebuild) and libwebp 1.3.2. Run `PYTHONPATH=scripts python3 -c 'from terrain import photos; photos()'` and `sha256sum -c assets.sha256`. Regenerating the regional image alone from scripts/terrain.py reproduced the 096 SHA-256 exactly. The 4096 × 2560 WebP is 1,199,012 bytes, up 3,094 bytes. Both layers share one texture sample. The outer fade is baked into the image. No change to the elevation mesh, near detail map or results photograph.
+
+Desktop files through results, measured as in tests/site.test.mjs, total 9,954,081 bytes raw and 8,241,724 bytes with gzip level 9 on text files. These are local file totals, excluding the phone video and inspection page.
+
+Repeated the 096 timing protocol on the same Iris Xe in Chrome 159 at 1920 × 1080 with 1440 × 665 terrain. Ran 706cf47 once and the restoration once, in that order. Both reached takeover without warnings. Intervals above 33.34 ms count as slow.
+
+| AUTO window | 706cf47 FPS | Restored FPS | Slow intervals before | Slow intervals restored |
+|---|---:|---:|---:|---:|
+| First 20 s | 43.83 | 48.22 | 121/878 | 89/966 |
+| Remaining 27 s | 42.85 | 49.11 | 178/1157 | 92/1325 |
+| Full 47 s | 43.27 | 48.73 | 299/2035 | 181/2291 |
+
+The first 20 s were the slower window with HIA. This single pair moved in the opposite direction from the earlier four runs. Performance varies with system load, so the measurements do not establish a consistent FPS cost or gain.

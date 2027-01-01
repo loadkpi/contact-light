@@ -206,7 +206,7 @@ def photos():
     with Image.open(path) as flight:
         wall = flight.crop((2470,1210,2530,1350)).convert('L')
         assert np.asarray(wall).std()<3
-    regional_photo().save(out/'region.webp',quality=77,method=5)
+    regional_photo().save(out/'region.webp',quality=68,method=5)
 
 
 def finish_photo(a,x,z,r):
@@ -241,16 +241,17 @@ def finish_photo(a,x,z,r):
 # Concentrate the existing regional texture on AUTO. The shader reverses
 # this mapping. Beyond the straight section, pitch increases continuously.
 def coordinates(count, centre, inner, bend, reach):
-    limit = inner + (reach-inner)*bend/(reach-inner+bend)
-    t = ((np.arange(count)+.5)*2/count-1)*limit
+    reach = np.asarray(reach)
+    lo, hi = inner + (reach-inner)*bend/(reach-inner+bend)
+    t = (np.arange(count)+.5)*(lo+hi)/count-lo
     extra = np.maximum(abs(t)-inner,0)
     offset = t+np.sign(t)*extra**2/(bend-extra)
     # Check every pixel centre through the shader's single-precision map.
     d = offset.astype('f')
     tail = np.maximum(abs(d)-inner,0)
-    uv = .5+(d-np.sign(d)*tail**2/(tail+bend))/(2*limit)
+    uv = (d-np.sign(d)*tail**2/(tail+bend)+lo)/(lo+hi)
     assert np.max(abs(uv*count-(np.arange(count)+.5))) < .001
-    assert np.all(np.diff(offset)>0) and abs(offset).max()<reach
+    assert np.all(np.diff(offset)>0) and -reach[0]<offset[0]<offset[-1]<reach[1]
     return centre+offset
 
 
@@ -285,18 +286,29 @@ def resample(product,x,z):
 
 
 def regional_photo():
-    x = coordinates(4096,1440,944,1088,4608)
-    z = coordinates(2560,112,672,704,2688)
-    # Correct HIA registration before sampling. Stay inside the valid HIB
-    # footprint even at the widest filter support. Fade inside that margin.
+    # Extend the HIA layer on the western approach and both flanks. The
+    # eastern edge is closer because the mosaic ends near +7.4 km.
+    x = coordinates(4096,1440,880,1550,(12000,5200))
+    z = coordinates(2560,112,608,1280,(11200,11200))
     wide = finish_photo(resample(hia,x-2,z+23),x[None,:],z[:,None],hia)
+    # Retain HIB in the landing corridor. Hand off to HIA before the
+    # filter reaches the edges of the high-resolution strip.
     keep = (x>=-576)&(x<=1856)
-    u = x[keep]
-    mid = finish_photo(resample(hib,u,z),u[None,:],z[:,None],hib)
-    weight = smooth(np.minimum(u+576,1856-u)/192)
-    assert np.all(weight[(u>=-384)&(u<=1664)]==1)
-    assert np.max(abs(np.diff(weight))) < .03
-    wide[:,keep] += weight*(mid-wide[:,keep])
+    rows = abs(z)<=2688
+    u,v = x[keep],z[rows]
+    mid = finish_photo(resample(hib,u,v),u[None,:],v[:,None],hib)
+    weight = smooth(np.minimum(u+576,1856-u)/192)*smooth((2688-abs(v[:,None]))/800)
+    assert np.all(weight[np.ix_(abs(v)<=1888,(u>=-384)&(u<=1664))]==1)
+    for axis in (0,1):
+        assert np.max(abs(np.diff(weight,axis=axis))) < .03
+    patch = np.ix_(rows,keep)
+    wide[patch] += weight*(mid-wide[patch])
+    # Compensate for lost contrast after downsampling the distant HIA.
+    # Feather to neutral in the image so the GPU still reads one map.
+    dx,dz = (x-1440).astype('f'),(z[:,None]-112).astype('f')
+    distance = np.hypot(dx,dz)
+    fade = smooth((1-(dx/np.where(dx>0,5200,12000))**2-(dz/11200)**2)/.48)
+    wide = 138+(wide-138)*(1+.65*smooth((distance-1400)/1800))*fade
     return Image.fromarray(wide.astype('uint8'))
 
 

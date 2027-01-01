@@ -119,7 +119,11 @@ The cockpit uses versioned URLs to avoid stale imports. For future incompatible 
 
 ## AUTO chase photography
 
-[Start the approach in chase view](https://loadkpi.github.io/contact-light/?view=chase&marker=0). Drag sideways during AUTO. The same 2011 LROC HIB image now extends past the narrow landing strip. At the start Eagle is already east of the HIB footprint. The first rear view uses registered LROC HIA. Both layers share one [regional texture](SOURCES.md#feedback-081--wider-auto-photography). Far terrain gradually loses detail.
+[Start the approach in chase view](https://loadkpi.github.io/contact-light/?view=chase&marker=0). Watch the distant craters on both sides during the first 20 seconds. The [wider LROC HIA layer](SOURCES.md#feedback-099--far-hia-restored) adds photographic detail there and fades toward the horizon. Higher-resolution HIB covers the landing corridor. Both share one regional texture. The terrain heights and collision surface are unchanged.
+
+The desktop files through results total **9,954,081 bytes** or **8,241,724 bytes** with gzip level 9 on text files. The [earlier AUTO trial](SOURCES.md#feedback-096--auto-terrain-trial-and-climb-limit) measured 48.50 FPS with the narrower coverage and 45.35 FPS with the restored coverage on Iris Xe. A single repeat on the current build gave 43.27 and 48.73 FPS respectively. The difference varied across runs.
+
+### Earlier camera checks
 
 Compared a6be489 and e7da774 in Linux headless Chrome 159.0.8154.58 with GPU enabled, ANGLE Mesa Intel Iris Xe ADL GT2, OpenGL 4.6. Viewport 1920 × 1080, terrain 1440 × 665, antialiasing on. Run the integrated replay with silent clock and marker hidden. Hold chase orbit at the yaw offsets below, lift +6° throughout. Advance at native animation-frame cadence for 3.75 seconds starting at each replay time. Count intervals starting at least 0.75 seconds into each window. Run before, after, after, before. Take stills separately. Each cell gives FPS in the two runs for that build.
 

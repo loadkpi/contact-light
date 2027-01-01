@@ -2161,3 +2161,9 @@ About radio: maybe add short line to the in-game radio note that the clock uses 
 ````text
 In replay mode, I see a "restart replay" button, but I don't see how to return to the game.
 ````
+
+## 099 · Received 2027-01-01T18:16:27+02:00
+
+````text
+3 FPS difference is fine. Bring back the far HIA layer.
+````

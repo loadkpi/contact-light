@@ -236,12 +236,12 @@ export const fragmentShader = `
   }
   // Inverse of coordinates() in scripts/terrain.py. Evaluate in world space
   // so changes of mesh density never move the photo or its mip gradients.
-  const vec2 reach=vec2(4608.,2688.);
   vec2 regionalUV(vec2 offset) {
-    const vec2 inner=vec2(944.,672.), bend=vec2(1088.,704.);
-    const vec2 limit=inner+(reach-inner)*bend/(reach-inner+bend);
+    const vec2 inner=vec2(880.,608.), bend=vec2(1550.,1280.);
+    const vec2 west=vec2(12000.,11200.)-inner, east=vec2(5200.,11200.)-inner;
+    const vec2 lo=inner+west*bend/(west+bend), hi=inner+east*bend/(east+bend);
     vec2 extra=max(abs(offset)-inner,0.);
-    return .5+(offset-sign(offset)*extra*extra/(extra+bend))/(2.*limit);
+    return (offset-sign(offset)*extra*extra/(extra+bend)+lo)/(lo+hi);
   }
   float soilAt(vec3 q,vec3 w) {
     #ifdef LOCAL_SCATTER
@@ -258,12 +258,9 @@ export const fragmentShader = `
     vec2 uv=(p.xz+vec2(512.,409.6))/vec2(1638.4,819.2);
     vec2 offset=p.xz-vec2(1440.,112.);
     vec2 wide=regionalUV(offset);
-    // Let the regional photo dissolve over the distant relief, with no
-    // straight border across the view when looking back at the approach.
-    vec2 radial=offset/reach;
-    float coverage=1.-smoothstep(.30,1.,dot(radial,radial));
+    // The HIA fringe already fades to neutral before the clamped edges.
     float base=138./255.;
-    float albedo=mix(base,texture2D(region,vec2(wide.x,1.-wide.y),groundBias).r,coverage);
+    float albedo=texture2D(region,vec2(wide.x,1.-wide.y),groundBias).r;
     albedo=mix(albedo,texture2D(detail,vec2(uv.x,1.-uv.y),groundBias).r,edge(uv));
     vec3 normalDir=normalize(n);
     #ifdef WEST_ROCK
@@ -427,7 +424,7 @@ export async function renderSite(canvas,cockpit=false) {
   const loader=new THREE.TextureLoader();
   const [site,bytes,light,detail,region]=await Promise.all([
     fetch('./assets/site.json').then(r=>r.json()),load('height.pack'),load('light.pack'),
-    loader.loadAsync('./assets/detail.webp'),loader.loadAsync('./assets/region.webp?v=45881b9806')
+    loader.loadAsync('./assets/detail.webp'),loader.loadAsync('./assets/region.webp?v=fe191e997c')
   ]);
   const grain=soil();
   for (const map of [grain,detail,region]) map.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());
