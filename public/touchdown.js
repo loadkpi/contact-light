@@ -103,7 +103,10 @@ export function grade(m) {
   const crash=m.outside?'outside':m.fuel?'fuel':m.rock?'rock':m.structure?'structure':
     worstBreach([['vertical',v,10],['drift',h,envelope,envelope || 4],
       ['tilt',tilt,12],['slope',slope,12],['footing',gap,1.8]]);
-  const cause=crash || worstBreach([['vertical',v,4],['drift',h,3],
+  // Only a steep descent can make less than half the normal drift limit
+  // a crash. Coach the descent in that case, keeping the grade unchanged.
+  const crashCause=crash==='drift' && h<2?'vertical':crash;
+  const cause=crashCause || worstBreach([['vertical',v,4],['drift',h,3],
     ['tilt',tilt,6],['slope',slope,6],['footing',gap,.95]]);
   const [title,hint]=advice[cause]??['All four pads within support limits',''];
   const result={...m,cause,title,hint,grade:m.outside?'OUTSIDE LANDING AREA':crash?'CRASH':

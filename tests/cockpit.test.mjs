@@ -1189,6 +1189,11 @@ test('vertical and damaged impacts leave the first tilt lesson available across 
     return nodes['#report'].innerHTML;
   }
   const game=open();
+  const hard=impact(game,{vy:-10*ft,down:10*ft,vx:.02*ft});
+  assert.match(hard,/CRASH/);
+  assert.match(hard,/Hard vertical impact/);
+  assert.doesNotMatch(hard,/class="lesson"/);
+  game.key('Space',6600);
   assert.match(impact(game,{vy:-12*ft}),/Hard vertical impact/);
   game.key('Space',6600);
   assert.match(impact(game,{vx:3.5*ft}),/DAMAGED LANDING/);

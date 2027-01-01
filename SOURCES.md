@@ -591,3 +591,11 @@ Stepped headless Chrome 159 through all seven AUTO tips, takeover and the 4.999 
 ## Feedback 101 · Dashed zone
 
 [Owner feedback](docs/PROMPTS.md#101--received-2027-01-01t1901290200). The map legend and accessible label now call the white rectangle the dashed zone, matching the landing hint and scoring note. Its [bounds and scoring](#feedback-085--time-to-reserve), photo and overlay geometry are unchanged.
+
+## Feedback 102 · Hard vertical impact
+
+[Owner feedback](docs/PROMPTS.md#102--received-2027-01-01t2211370200). At 10 ft/s down, the [combined speed limit](#day-5--first-contact-and-comparison) allows zero drift. A landing at 0.02 ft/s drift therefore crashed with “Excessive horizontal drift” even though slowing the descent was the useful correction.
+
+This is a feedback rule for the simulation. Keep [the existing ranking](#feedback-088--play-test-feedback). If drift ranks first for CRASH and horizontal speed is below 2 ft/s (half the full 4 ft/s limit), show “Hard vertical impact” during impact and on the report. Recommend Q and save the drift lesson for a later crash. This can only happen above 8.5 ft/s vertical. At exactly 10 ft/s down with zero drift on level, unobstructed ground and all other checks safe, the result remains DAMAGED LANDING.
+
+Compared with fde348c across 67,200 synthetic combinations of vertical and horizontal speed, tilt, slope, pad gap and priority failures. All grades matched. Only 1,256 leading causes changed, all from drift to vertical within the rule. These counts describe the test grid. Node 24 passed 118 tests including the fixed landing at tick 8137 and offset at 8346. Eight asset hashes matched. Headless Chrome 159 at 1024 × 681 checked isolated safe, crash and replay reports. Each map legend fit one line with the heading and retry controls in view.

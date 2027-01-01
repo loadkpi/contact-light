@@ -206,6 +206,20 @@ test('inclusive damage and crash limits, coupled envelope and corrective advice'
   assert.equal(grade({...safe,vertical:8.5,horizontal:2.001}).grade,'CRASH');
 });
 
+test('a steep descent with little drift gets vertical advice even as the drift limit closes',()=>{
+  for(const [vertical,horizontal,want] of [[10,0,'DAMAGED LANDING'],[10,.001,'CRASH'],
+    [9.999,.01,'CRASH'],[9,1.5,'CRASH'],[10.001,.01,'CRASH']]) {
+    const result=grade({...safe,vertical,horizontal});
+    assert.equal(result.grade,want);
+    assert.equal(result.cause,'vertical');
+    assert.equal(result.title,'Hard vertical impact');
+    assert.match(result.hint,/Tap Q earlier/);
+    assert.doesNotMatch(report({...level,result},true),/Excessive horizontal drift|class="lesson"/);
+  }
+  assert.equal(grade({...safe,vertical:10,horizontal:2}).cause,'drift');
+  assert.equal(grade({...safe,vertical:10,horizontal:.01,rock:true}).cause,'rock');
+});
+
 test('lead with the largest relative breach within the grade, keeping ties stable',()=>{
   for(const [changes,want] of [
     [{vertical:4.5,horizontal:3.75},'drift'],
