@@ -135,6 +135,8 @@ Pooled 56.78 → 58.77 FPS. Intervals above 33.34 ms fell from 33/1708 to 18/176
 
 ## Landing replay
 
+After a **CRASH**, choose **Watch a successful landing replay** beside the retry prompt. This opens the example flight in the same tab.
+
 [Watch with NASA radio in the dark cockpit](https://loadkpi.github.io/contact-light/?replay=integrated) or [start in chase view](https://loadkpi.github.io/contact-light/?replay=integrated&view=chase). Click **Start replay with radio** to enable the recording. Space skips the 47-second approach and seeks to the matching radio cue. The recorded calls follow Apollo 11. There are quiet intervals and no added engine sounds. Esc pauses and V switches cameras. R restarts the full replay.
 
 [Watch the same landing silently](https://loadkpi.github.io/contact-light/?replay=landing&view=chase) or [watch C full size](https://loadkpi.github.io/contact-light/?cab=split&replay=landing&scale=1). This link starts at takeover automatically without activating audio. R repeats from takeover. In both landing modes, Space after safe contact opens results and Space from results starts a manual attempt.

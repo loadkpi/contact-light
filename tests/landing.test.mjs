@@ -246,6 +246,17 @@ test('top grade uses inclusive zone and speed limits, strictly more than 30 s an
   assert.equal(grade({...edge,rock:true}).grade,'CRASH');
 });
 
+test('only crash reports offer the successful landing replay, with or without a lesson',()=>{
+  const html=(change,teach)=>report({...level,result:grade({...safe,...change})},teach);
+  for(const teach of [true,false]) {
+    for(const crash of [{horizontal:8},{vertical:11},{fuel:true}]) {
+      assert.match(html(crash,teach),/<a href="\?replay=integrated">Watch a successful landing replay<\/a>/);
+    }
+    for(const other of [{outside:true},{vertical:5},{vertical:3},{}])
+      assert.doesNotMatch(html(other,teach),/\?replay=/);
+  }
+});
+
 test('only SAFE LANDING lists the outstanding top-grade conditions, using unrounded values',()=>{
   const html=change=>report({...level,result:grade({...safe,...change})});
   assert.match(html({x:41,vertical:2,horizontal:2.5,hover:30}),

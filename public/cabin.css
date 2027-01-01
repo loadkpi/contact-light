@@ -154,7 +154,9 @@ article[data-band="FAST"] :is(#actual,#safety) {color:#ff8878!important}
 #report thead {text-transform:uppercase;color:#ffcd8b;background:#ffffff0b}
 #report td:last-child,#report small {color:#bdbdb4}
 #report small {display:block;margin-top:.7em}
-#report strong {align-self:flex-start;border:1px solid #ffca89;color:#ffc376;padding:.65em 1em;font: bold .94em monospace;letter-spacing:.1em}
+#report footer {display:flex;align-items:center;gap:1.4em}
+#report footer a {color:#94dbff;font-size:.9em;text-underline-offset:.2em;padding:.5em 0}
+#report strong {border:1px solid #ffca89;color:#ffc376;padding:.65em 1em;font: bold .94em monospace;letter-spacing:.1em}
 .plate {position:relative;background:black;aspect-ratio:2}
 .plate img,.plate svg {position:absolute;width:100%;height:100%;inset:0}
 .plate text {font-size:50px;fill:white;paint-order:stroke;stroke:#141414;stroke-width:9px}

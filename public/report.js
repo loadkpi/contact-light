@@ -108,5 +108,8 @@ export function report(s,teach) {
     Other NASA estimates at landing range from 43 s firing to 63.5 s hovering.</small>
     </div><div>${map(m)}</div></div>
     ${teach && tip?lesson(tip):''}
-    <strong>SPACE　 RETRY FROM TAKEOVER</strong>`;
+    <footer>
+      <strong>SPACE　 RETRY FROM TAKEOVER</strong>
+      ${m.grade==='CRASH'?'<a href="?replay=integrated">Watch a successful landing replay</a>':''}
+    </footer>`;
 }
