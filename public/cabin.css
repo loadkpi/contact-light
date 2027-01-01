@@ -204,6 +204,12 @@ main:has(#report:not([hidden])) #lamp[data-on="true"] {
 #report:not([hidden]) {background:linear-gradient(115deg,#1b1f20,#101415)}
 #report .columns {margin:.3em 0}
 #report th,#report td {padding:.37em .1em}
+#replayBadge {
+  position:absolute;top:1.2vh;left:1vw;pointer-events:none;
+  padding:.42em .72em;background:#08151ef2;border:1px solid #94dbff;
+  color:#b5e5ff;font:bold 1.16em monospace;letter-spacing:.14em
+}
+#replayBadge:not([hidden]) + #silent {left:10vw;top:1.2vh}
 #silent {position:absolute;top:.5vh;left:1vw;background:#101314;color:#ffca89;padding:.35em .7em;font-size:.86em}
 #intro,.inboard #intro {gap:1.2vh;overflow:auto;justify-content:safe center}
 .tape text {font-size:12px}

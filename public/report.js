@@ -13,7 +13,7 @@ const offset=(x,z)=>distance(x)+(x<0?' W':' E')+'　'+distance(z)+(z<0?' N':' S'
 const speed=v=>v.toFixed(2)+' ft/s / '+(v*ft).toFixed(2)+' m/s';
 const mass=kg=>fixed(kg/.45359237)+' lb / '+fixed(kg)+' kg';
 
-function map(m) {
+function map(m,replay) {
   const p=pixel(m.x,m.z),lm=pixel(0,0);
   const a=pixel(zone.west,zone.north),b=pixel(zone.east,zone.south);
   return `<div class="plate">
@@ -28,7 +28,7 @@ function map(m) {
     </svg>
     <div class="detail" style="${p.u<620 && p.v<650?'left:45%':''}">EAGLE · 4×</div>
   </div>
-  <div class="legend">○ Apollo 11　┄ Clear area　<b>${p.inside?'◇ Your position':'Your position outside crop'}</b></div>
+  <div class="legend">○ Apollo 11　┄ Clear area　<b>${p.inside?'◇ ':''}${replay?'Replay':'Your'} position${p.inside?'':' outside crop'}</b></div>
   <p>From Eagle　${offset(m.x,m.z)}</p>
   <small>2011 LROC HIB · NASA / GSFC / ASU · Markings over original image</small>`;
 }
@@ -84,16 +84,16 @@ function lesson({direction,accelerate,brake,reverse}) {
   </div>`;
 }
 
-export function report(s,teach) {
+export function report(s,teach,replay=false) {
   const m=s.result, impact=!!m.pads, tip=correction(s);
   const row=(label,you,apollo)=>`<tr><th>${label}</th><td>${you}</td><td>${apollo}</td></tr>`;
   const angle=a=>fixed(Math.abs(a)/deg)+'°';
-  return `<div class="kicker">EAGLE　 /　 P66　 + ${(s.elapsed??s.tick/hz).toFixed(2)} s　 /　
+  return `<div class="kicker">${replay?'<span>REPLAY</span>　 /　 ':''}EAGLE　 /　 P66　 + ${(s.elapsed??s.tick/hz).toFixed(2)} s　 /　
     ${s.contact?'<span>● PAD CONTACT</span>　 AUTO CUTOFF':m.fuel?'ENGINE OUT':'FLIGHT ENDED'}</div>
     <h1>${m.grade}</h1>
     <h3>${m.title}</h3><p>${tip?.hint??m.hint}</p>
     <div class="columns"><div>
-    <table><thead><tr><th>${impact?'Impact':'In flight'}</th><th>Your flight</th><th>Apollo 11 ≈</th></tr></thead><tbody>
+    <table><thead><tr><th>${impact?'Impact':'In flight'}</th><th>${replay?'Replay':'Your flight'}</th><th>Apollo 11 ≈</th></tr></thead><tbody>
     ${row('Vertical',speed(m.vertical),speed(armstrong.vertical))}
     ${row('Horizontal',speed(m.horizontal),speed(armstrong.horizontal))}
     ${row('P66 time',fixed(s.elapsed??s.tick/hz)+' s','137.9 s')}
@@ -106,10 +106,10 @@ export function report(s,teach) {
     <small>¹ Game rule · Safe in dashed zone, vertical ≤${armstrong.vertical} ft/s, drift ≤${armstrong.horizontal} ft/s and &gt;${armstrong.toReserve} s to reserve at level hover.
     NASA gives no speed tolerance. At cutoff, 50 s calculated to depletion (45 s indicated) − 20 s reserve = 30 s.
     Other NASA estimates at landing range from 43 s firing to 63.5 s hovering.</small>
-    </div><div>${map(m)}</div></div>
+    </div><div>${map(m,replay)}</div></div>
     ${teach && tip?lesson(tip):''}
     <footer>
-      <strong>SPACE　 RETRY FROM TAKEOVER</strong>
+      <strong>SPACE　 ${replay?'FLY':'RETRY'} FROM TAKEOVER</strong>
       ${m.grade==='CRASH'?'<a href="?replay=integrated">Watch a successful landing replay</a>':''}
     </footer>`;
 }

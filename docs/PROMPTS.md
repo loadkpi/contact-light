@@ -2125,3 +2125,15 @@ Play the game with a subagent as a first-time player in headless Chrome and give
 ````text
 Players cannot find the replay inside the game now. On the result screen after a crash add a small link for it.
 ````
+
+## 093 · Received 2027-01-01T17:28:52+02:00
+
+````text
+1. If the flight duration exceeds the length of the audio recording, the radio currently goes silent. I suggest playing a looped segment of actual background noise—taken from the same audio recording—instead. There should be no synthesized sounds or noticeable edit points (seams). The crew’s report should still play at the moment of landing, while in the event of an accident, everything should cut out completely. 2. At zero the reserve clock looks like the fuel is gone, but about some burn remain? This is not clear from the counter and the warning.
+````
+
+## 094 · Received 2027-01-01T17:30:24+02:00
+
+````text
+When a replay is playing, it should be clear that it’s a replay; right now, it isn’t.
+````

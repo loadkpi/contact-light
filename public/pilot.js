@@ -2,16 +2,16 @@ import {PerspectiveCamera} from './vendor/three/r180/three.module.js';
 import {run,replay,landingReplay,offsetReplay,endTick,hz,ft,deg,seconds,reserve,trapped} from './flight.js';
 
 import {marker} from './marker.js?v=6b0854204f';
-import {report} from './report.js?v=f5b559051a';
+import {report} from './report.js?v=3dd4f9abb0';
 import {assess,successfulLanding} from './touchdown.js';
 import {impactShot,skipImpact} from './impact.js?v=9e3851e674';
 import {timings} from "./timing.js";
 
-import {panel,pose,instruments,fov,baffle,windowCull,classicTaper,darkTaper} from './cockpit.js?v=e9b00f6b71';
+import {panel,pose,instruments,fov,baffle,windowCull,classicTaper,darkTaper} from './cockpit.js?v=5c2b182631';
 
 import {approach,duration,guidanceText} from './approach.js';
 import {plume,decay} from './dust.js?v=f3ab31583a';
-import {surround} from './surround.js?v=e337a19df1';
+import {surround} from './surround.js?v=4ed508e477';
 import {chasePose,chaseFov,chaseOrbit,exterior} from './chase.js?v=dcba061b24';
 
 export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false,radio=null,shadow=null,withApproach=false,view={}) {
@@ -40,6 +40,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
   // Elapsed is relative to the most recent start, skip, retry or contact.
   // With sound the audio device is the clock. Silent runs use RAF time.
   const sheet=cockpit && document.querySelector('#report');
+  const badge=cockpit && document.getElementById('replayBadge');
   const orbit=cockpit ? chaseOrbit(canvas,()=>chase && !impact && sheet.hidden,
     ()=>!ready || paused || (!!stop && !ending),draw) : null;
   let hud,taught=false;
@@ -69,6 +70,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     if (cockpit) {
       if(ready) intro.hidden=true;
       status.hidden=true;
+      badge.hidden=!ready || !automatic;
       sheet.hidden=true;
       sheet.innerHTML='';
       if (ready) radio?.restart(duration+offset);
@@ -212,7 +214,8 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     ending=0;
     radio?.stop();
     const s=flight.state;
-    sheet.innerHTML=report(s,firstLesson(s.result));
+    badge.hidden=true;
+    sheet.innerHTML=report(s,firstLesson(s.result),!!automatic);
     sheet.hidden=false;
     // A Space press meant for "See results" can arrive after an automatic transition.
     const delay=1000;
@@ -328,9 +331,10 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     renderer.render(scene,camera);
     if(cockpit) {
       const reading=instruments(s,surface);
+      const replayKeys='V View　 M Marker　 Esc Pause　 R Restart replay'+(chase?'　 Drag to look around':'');
       if(s.tick<0) {
         reading.edge='';
-        reading.message=guidanceText(duration+s.tick/hz);
+        reading.message=automatic?replayKeys:guidanceText(duration+s.tick/hz);
         if(ready) {
           const remaining=Math.ceil(-s.tick/hz);
           const action=automatic?'P66 replay starts':'you take control';
@@ -343,10 +347,10 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
         reading.message='Pad contact · Engine off · Controls locked　 Space · See results';
       } else if(chase && orbit.dragging && !paused && !reading.edge) {
         reading.message='Drag with either button　 Earth ↓ ¼ screen　 Sun ← ⅓ screen and slightly down　 Release to reset';
+      } else if(automatic && !reading.edge) {
+        reading.message=(integrated?'':'Silent replay　 ')+replayKeys;
       } else if(!reading.edge && s.tick<5*hz) {
-        const mode=automatic && !integrated?'Silent replay':automatic?'Replay':'You have control';
-        reading.message='P66 · '+mode+
-          (automatic?'':'　 AFT tilt slows FWD')+
+        reading.message='P66 · You have control　 AFT tilt slows FWD'+
           '　 W S Pitch　 A D Roll　 Q E Less / more down　 V View　 M Marker　 Esc Pause'+
           (chase?'　 Drag with either button':'');
       }

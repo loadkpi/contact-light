@@ -9,7 +9,9 @@ const hoverFlow = landed*gravity/exhaust;
 export const trapped = residual-50*hoverFlow, reserve = 20*hoverFlow;
 const inert = landed-residual;
 export const mass = s => inert+s.prop;
-export const seconds = s => Math.max(0,exhaust/gravity*Math.log(mass(s)/(inert+trapped+reserve)));
+const hoverUntil = (s,remaining) => Math.max(0,exhaust/gravity*Math.log(mass(s)/(inert+trapped+remaining)));
+export const seconds = s => hoverUntil(s,reserve);
+export const usableSeconds = s => hoverUntil(s,0);
 
 export function takeover(ground) {
   const x = 2700*ft, z = 400*ft;

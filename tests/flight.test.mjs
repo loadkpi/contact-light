@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {axis,controls,deg,exhaust,ft,gravity,hz,mass,maximum,minimum,reserve,
-  seconds,step,takeover,trapped} from '../public/flight.js';
+  seconds,usableSeconds,step,takeover,trapped} from '../public/flight.js';
 
 const near = (a,b,tol=1e-9)=>assert.ok(Math.abs(a-b)<tol,`${a} vs ${b}`);
 const level = ()=>({...takeover(()=>0),pitch:0,roll:0,vx:0,vy:0,vz:0,down:0});
@@ -61,6 +61,20 @@ test('mass and tilt compensation, hover time, reserves and last partial burn',()
   step(s);
   near(s.thrust,0);
 });
+test('usable hover time includes reserve, excludes trapped mass and follows actual burn',()=>{
+  const s={...level(),prop:trapped+reserve};
+  const remaining=usableSeconds(s);
+  near(seconds(s),0);
+  near(remaining,20.4431,.0001);
+  advance(s,hz);
+  near(usableSeconds(s),remaining-1);
+  s.pitch=.5;
+  advance(s,hz);
+  assert.ok(usableSeconds(s)<remaining-2);
+  s.prop=trapped;
+  assert.equal(usableSeconds(s),0);
+});
+
 test('climb, descent, saturation and loss of authority',()=>{
   const s = level();
   for (const down of [-1,2]) {

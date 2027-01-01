@@ -26,7 +26,7 @@ test('point feet, actual and selected ft/s, time to reserve',()=>{
   assert.equal(b.agl,'409.0');
   assert.equal(b.actual,a.actual);
   assert.equal(b.cmd,'UP 1.0');
-  assert.equal(b.fuel,'0');
+  assert.equal(b.fuel,'≈20 s hover');
 });
 
 test('motion and tilt independent in all quadrants, small drift and overscale',()=>{
@@ -584,7 +584,8 @@ test('reserve warning follows displayed seconds through hover and retry',t=>{
   nodes.fuel.setAttribute=(name,value)=>{if(name==='data-band') band=value;};
   for(const [remaining,expected] of [[31.5,'normal'],[30.5,'amber'],[1.5,'amber'],[.5,'red'],[-1,'red']]) {
     render((start-remaining)*1000);
-    assert.equal(nodes.fuel.textContent,String(Math.max(0,Math.floor(remaining))));
+    const text=remaining===.5?'≈21 s hover':remaining===-1?'≈19 s hover':String(Math.floor(remaining));
+    assert.equal(nodes.fuel.textContent,text);
     assert.equal(band,expected);
     assert.equal(nodes.reserveWarning.hidden,expected!=='red');
   }
@@ -595,22 +596,23 @@ test('reserve warning follows displayed seconds through hover and retry',t=>{
   assert.equal(nodes.reserveWarning.hidden,true);
 });
 
-test('zero on the reserve clock permits powered hover until actual exhaustion',t=>{
+test('reserve shows usable hover time until actual exhaustion',t=>{
   const {render,nodes,audio}=harness(t,()=>0);
   nodes.button.onclick();
   render(0);
   const s=window.flight.state;
   Object.assign(s,{pitch:0,roll:0,vx:0,vy:0,vz:0,down:0,prop:trapped+reserve+2});
   render(1000);
-  assert.equal(nodes.fuel.textContent,'0');
+  assert.equal(nodes.fuel.textContent,'≈20 s hover');
   assert.ok(s.prop<trapped+reserve && s.thrust>0);
   assert.equal(window.flight.phase,'manual');
   render(20000);
-  assert.equal(nodes.fuel.textContent,'0');
+  assert.equal(nodes.fuel.textContent,'<1 s hover');
   assert.ok(s.prop>trapped && s.thrust>0);
   assert.equal(nodes['#report'].hidden,true);
   render(22000);
   assert.equal(s.thrust,0);
+  assert.equal(nodes.fuel.textContent,'0');
   assert.equal(s.prop,trapped);
   assert.equal(s.result.cause,'fuel');
   assert.equal(nodes.reserveWarning.hidden,true);
@@ -712,6 +714,25 @@ test('natural, skipped and repeated P66 entry agree exactly through first tick',
   }
 });
 
+test('replay stays identified after takeover and across pause and camera changes',t=>{
+  for(const mode of [false,'integrated','landing','offset']) {
+    const {nodes,render,key}=harness(t,()=>0,mode,.75,mode==='integrated');
+    if(!mode || mode==='integrated') {
+      assert.equal(nodes.replayBadge.hidden,true);
+      nodes.button.onclick();
+    }
+    render(0);
+    if(mode==='integrated') key('Space',10);
+    render(20);
+    render(9900);
+    assert.equal(nodes.replayBadge.hidden,!mode);
+    assert.equal(nodes.keys.textContent.includes('Pitch'),!mode);
+    key('Escape',10000);
+    key('KeyV',10010);
+    assert.equal(nodes.replayBadge.hidden,!mode);
+  }
+});
+
 test('integrated landing reaches the marker through stalls, pauses and retry',t=>{
   t.mock.method(console,'table',()=>{});
   const read=name=>readFileSync(new URL('../public/assets/'+name,import.meta.url));
@@ -726,6 +747,8 @@ test('integrated landing reaches the marker through stalls, pauses and retry',t=
   render(0);
   render(38300);
   assert.equal(nodes.countdown.textContent,'AUTO · P66 replay starts in 0:09');
+  assert.equal(nodes.replayBadge.hidden,false);
+  assert.match(nodes.keys.textContent,/Restart replay/);
   handlers.blur();
   render(60000);
   assert.equal(window.flight.state.tick,-522);
@@ -742,6 +765,7 @@ test('integrated landing reaches the marker through stalls, pauses and retry',t=
   key('KeyV',208101);
   assert.equal(window.flight.view,'cockpit');
   render(208200);
+  assert.equal(nodes.replayBadge.hidden,false);
   render(208800);
   const atPause=frames.at(-1);
   document.hidden=true;
@@ -760,6 +784,9 @@ test('integrated landing reaches the marker through stalls, pauses and retry',t=
   render(315000);
   assert.equal(window.flight.phase,'results');
   assert.match(nodes['#report'].innerHTML,/BETTER THAN ARMSTRONG/);
+  assert.equal(nodes.replayBadge.hidden,true);
+  assert.match(nodes['#report'].innerHTML,/REPLAY/);
+  assert.doesNotMatch(nodes['#report'].innerHTML,/Your flight|Your position/);
   key('KeyR',316000);
   assert.equal(window.flight.state.tick,-2820);
   key('Space',317000);
@@ -774,6 +801,7 @@ test('integrated landing reaches the marker through stalls, pauses and retry',t=
   key('Space',651000);
   assert.equal(window.flight.phase,'results');
   key('Space',652000);
+  assert.equal(nodes.replayBadge.hidden,true);
   assert.deepEqual(window.flight.events,[]);
   assert.deepEqual(window.flight.state,takeover(ground));
 });

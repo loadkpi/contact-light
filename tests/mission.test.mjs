@@ -44,17 +44,50 @@ function device(){
   const buffer={duration:235,sampleRate:1000,getChannelData:()=>pcm};
   let failures=0;
   const context={state:'running',currentTime:0,resume:async()=>{},decodeAudioData:async()=>buffer,
+    createBuffer(channels,size,rate){
+      assert.equal(channels,1);
+      const data=new Float32Array(size);
+      return {duration:size/rate,sampleRate:rate,getChannelData:()=>data};
+    },
+    createGain(){
+      const steps=[];
+      const record=(value,at)=>steps.push({value,at});
+      return {connect(){},disconnect(){},steps,gain:{setValueAtTime:record,linearRampToValueAtTime:record}};
+    },
     createBufferSource(){
-      const node={connect(){},start(at,offset,length){Object.assign(this,{at,offset,length});},
-        stop(){this.stopped=true;},disconnect(){this.disconnected=true;}};
+      const node={connect(volume){this.steps=volume.steps;},
+        start(at,offset,length){Object.assign(this,{at,offset,length});},
+        stop(at=0){this.stopAt=at;},disconnect(){this.disconnected=true;}};
       nodes.push(node);
       return node;
     }};
   const transport=radio(()=>failures++,()=>context,async()=>new ArrayBuffer(0));
-  return {nodes,pcm,context,transport,failures:()=>failures};
+  return {nodes,pcm,buffer,context,transport,failures:()=>failures};
 }
-test('audio thread stops in-flight playback at hold even across a suspended frame',async()=>{
-  for(const time of [hold,hold+30,hold+1000]) {
+const cleared=n=>n.stopAt===0 && n.disconnected;
+
+test('only recorded line noise loops, continuing at the next sample on entry and every wrap',async()=>{
+  const {pcm,nodes,transport}=device();
+  for(let i=180000;i<183080;i++) pcm[i]=(i-180000)/4000;
+  pcm.fill(-1,183080);
+  const original=pcm.slice();
+  await transport.activate();
+  transport.restart(47);
+  const [flight,loop]=nodes;
+  assert.equal(flight.loop,false);
+  assert.equal(flight.offset+flight.length,hold);
+  assert.equal(loop.at,136);
+  assert.equal(loop.loop,true);
+  assert.equal(loop.buffer.duration,3);
+  const samples=loop.buffer.getChannelData(0);
+  assert.equal(samples[0],pcm[183000]);
+  near(samples[40],(pcm[183040]+pcm[180040])*Math.SQRT1_2,1e-6);
+  assert.deepEqual(samples.slice(80),pcm.slice(180080,183000));
+  assert.deepEqual(pcm,original);
+});
+
+test('audio thread holds through stalls, pause and restart without unlocking the report',async()=>{
+  for(const time of [hold+.01,hold+30.75,hold+1000]) {
     const {nodes,context,transport}=device();
     await transport.activate();
     transport.restart(0);
@@ -62,27 +95,41 @@ test('audio thread stops in-flight playback at hold even across a suspended fram
     context.currentTime=hold-.01;
     const elapsed=transport.elapsed();
     transport.pause();
-    assert.ok(nodes[0].stopped && nodes[0].disconnected);
+    assert.ok(nodes.every(cleared));
     context.currentTime+=10;
     transport.resume(elapsed);
-    near(nodes[1].length,.01);
-    near(nodes[1].offset+nodes[1].length,hold);
+    near(nodes[2].length,.01);
+    near(nodes[2].offset+nodes[2].length,hold);
+    near(nodes[3].at,hold+10);
     context.currentTime=time+10;
-    assert.equal(nodes.length,2);
+    assert.equal(nodes.length,4);
+    transport.pause();
+    transport.resume(time);
+    assert.equal(nodes.length,5);
+    assert.ok(nodes[4].loop);
+    near(nodes[4].offset,(time-hold)%3);
     near(transport.land('SAFE LANDING'),end-hold);
-    assert.equal(nodes[2].offset,hold);
-    assert.equal(nodes[2].at,context.currentTime);
-    context.currentTime+=9;
+    assert.equal(nodes[5].offset,hold);
+    assert.equal(nodes[5].at,context.currentTime);
+    near(nodes[4].stopAt,context.currentTime+.08);
+    context.currentTime+=.04;
     transport.pause();
     context.currentTime+=111;
+    transport.resume(.04);
+    assert.equal(nodes[6].loop,true);
+    near(nodes[6].offset,(time-hold+.04)%3);
+    near(nodes[7].offset,hold+.04);
+    for(const n of nodes.slice(6)) near(n.steps[0].value,Math.SQRT1_2);
+    context.currentTime+=9;
+    transport.pause();
     transport.resume(9);
-    near(nodes[3].offset,hold+9);
-    near(nodes[3].length,end-hold-9);
+    near(nodes.at(-1).offset,hold+9);
+    near(nodes.at(-1).length,end-hold-9);
     transport.restart(47);
-    assert.ok(nodes.slice(0,-1).every(n=>n.stopped && n.disconnected));
-    near(nodes.at(-1).length,136);
+    assert.ok(nodes.slice(0,-2).every(cleared));
+    near(nodes.at(-2).length,136);
     transport.stop();
-    assert.ok(nodes.at(-1).stopped);
+    assert.ok(nodes.every(cleared));
   }
 });
 
@@ -93,16 +140,20 @@ test('early success finishes a loud phrase, plays one tail, cancels even a futur
   context.currentTime=60;
   pcm.fill(.12,107000,107500);
   near(transport.land('SAFE LANDING'),.62+end-hold);
-  near(nodes[1].offset,107);
-  near(nodes[1].length,.62);
+  near(nodes[0].stopAt,60.70);
+  near(nodes[1].stopAt,60.70);
   near(nodes[2].at,60.62);
   near(nodes[2].offset,hold);
+  for(const [i,{value,at}] of nodes[0].steps.entries()) {
+    near(value**2+nodes[2].steps[i].value**2,1);
+    near(at,nodes[2].steps[i].at);
+  }
   transport.pause();
   transport.resume(.2);
   near(nodes[3].offset,107.2);
   near(nodes[4].at,60.42);
   transport.stop();
-  assert.ok(nodes.every(n=>n.stopped && n.disconnected));
+  assert.ok(nodes.every(cleared));
 });
 
 test('the top grade also unlocks the historical contact and report',async()=>{
@@ -111,8 +162,10 @@ test('the top grade also unlocks the historical contact and report',async()=>{
   transport.restart(47);
   context.currentTime=hold-47;
   near(transport.land('BETTER THAN ARMSTRONG'),end-hold);
+  assert.equal(nodes[1].stopAt,0);
   assert.equal(nodes.at(-1).offset,hold);
   near(nodes.at(-1).length,end-hold);
+  assert.deepEqual(nodes.at(-1).steps,[]);
 });
 
 test('damage, crash or boundary never authorizes contact or report',async()=>{
@@ -122,19 +175,20 @@ test('damage, crash or boundary never authorizes contact or report',async()=>{
     transport.restart(47);
     context.currentTime+=150;
     transport.land(grade);
-    assert.ok(nodes.every(n=>n.stopped && n.offset+n.length===hold));
+    assert.ok(nodes.every(cleared));
+    assert.ok(nodes.every(n=>n.loop || n.offset+n.length===hold));
   }
-  assert.equal(nodes.length,3);
+  assert.equal(nodes.length,6);
 });
 
 test('a late decode never schedules audio by itself, failure permits silent retry',async()=>{
-  const {context,nodes,transport,failures}=device();
+  const {context,nodes,transport,failures,buffer}=device();
   let resolve;
   context.decodeAudioData=()=>new Promise(done=>{resolve=done;});
   const ready=transport.activate();
   await Promise.resolve();
   transport.stop();
-  resolve({duration:235});
+  resolve(buffer);
   await ready;
   assert.equal(nodes.length,0);
   transport.restart(47);
@@ -143,9 +197,9 @@ test('a late decode never schedules audio by itself, failure permits silent retr
   context.state='interrupted';
   assert.equal(transport.elapsed(),undefined);
   assert.equal(failures(),1);
-  assert.ok(nodes[1].stopped);
+  assert.ok(nodes.every(cleared));
   transport.restart(47);
-  assert.equal(nodes.length,2);
+  assert.equal(nodes.length,4);
   const unavailable=radio(()=>{},()=>{throw Error('no device');});
   await unavailable.activate();
   unavailable.restart(47);

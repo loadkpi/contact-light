@@ -1,6 +1,6 @@
 import {warning} from './touchdown.js';
 import {faces} from './faces.js';
-import {axis,deg,ft,seconds} from './flight.js';
+import {axis,deg,ft,seconds,usableSeconds} from './flight.js';
 import {BufferGeometry,Float32BufferAttribute,Mesh,MeshBasicMaterial,DoubleSide,Plane,Frustum,Matrix4} from './vendor/three/r180/three.module.js';
 
 export const fov=74, depression=30;
@@ -104,11 +104,13 @@ export function instruments(s,ground) {
     else match=error*Math.sign(s.down)>0?'FAST':'SLOW';
   }
   const safety=agl<=100?(Math.abs(down)<=4+1e-9?'OK':Math.abs(down)<=10+1e-9?'HARD':'FAST'):'';
-  const fuel=Math.floor(seconds(s));
-  return {safety,contact:!!s.contact,inReserve:fuel===0 && !s.result,edge:warning(s,ground),down,clearance:Math.max(0,agl),colour,match,agl:Number.isFinite(agl)?fixed(Math.max(0,agl)):'—',actual:rate(-s.vy/ft),cmd:rate(s.down/ft),
+  const fuel=Math.floor(seconds(s)),inReserve=fuel===0 && !s.result;
+  const left=inReserve?usableSeconds(s):0;
+  const clock=left>0?(left<1?'<1':'≈'+Math.round(left))+' s hover':String(fuel);
+  return {safety,contact:!!s.contact,inReserve,edge:warning(s,ground),down,clearance:Math.max(0,agl),colour,match,agl:Number.isFinite(agl)?fixed(Math.max(0,agl)):'—',actual:rate(-s.vy/ft),cmd:rate(s.down/ft),
     speed:fixed(speed),trend,drift:signed(f,'FWD','AFT')+'  '+signed(r,'R','L'),x:r*k,y:-f*k,
     tilt:(Math.abs(pitch)<.05 && Math.abs(roll)<.05?'LEVEL':signed(pitch,'FWD','AFT')+'  '+signed(roll,'R','L')),
-    pitch,roll,fuel:String(fuel),fuelBand:fuel===0?'red':fuel<=30?'amber':'normal'};
+    pitch,roll,fuel:clock,fuelBand:fuel===0?'red':fuel<=30?'amber':'normal'};
 }
 
 export function panel(doc=document) {

@@ -17,7 +17,7 @@ if (!phone) {
   styled=new Promise(resolve=>{
     const link=document.createElement('link');
     link.rel='stylesheet';
-    link.href='./cabin.css?v=784ec05142';
+    link.href='./cabin.css?v=14e6711254';
     link.onload=link.onerror=resolve;
     document.head.append(link);
   });
@@ -108,6 +108,7 @@ document.body.classList.toggle('original',new URLSearchParams(location.search).g
       <output id="fuel"></output>
     </article>
   </div>
+  <div id="replayBadge" hidden>REPLAY</div>
   <div id="silent" role="status" hidden>Radio unavailable · Flying silent</div>
   <div id="auto" hidden>
     <span id="countdown"></span>
@@ -164,14 +165,14 @@ document.body.classList.toggle('original',new URLSearchParams(location.search).g
     <footer>Simulated flight · LROC NASA / GSFC / ASU · LOLA NASA / GSFC / MIT · NASA radio via DVIDS 32156<br>Not affiliated with NASA.</footer>
   </article>
 </template>
-<script type="importmap">{"imports":{"./shadow.js":"./shadow.js?v=6f488885f1","./eagle.js":"./eagle.js?v=7237cfc04c","./flight.js":"./flight.js?v=a64f2ff32d","./touchdown.js":"./touchdown.js?v=34d0927a52","./radio.js":"./radio.js?v=eb3b00e5a2"}}</script>
+<script type="importmap">{"imports":{"./shadow.js":"./shadow.js?v=6f488885f1","./eagle.js":"./eagle.js?v=7237cfc04c","./flight.js":"./flight.js?v=256b0e3be1","./touchdown.js":"./touchdown.js?v=34d0927a52","./radio.js":"./radio.js?v=42e92ee66d"}}</script>
 <script type="module">
 const params=new URLSearchParams(location.search);
 if (phone) {
   document.querySelector('main').replaceWith(document.querySelector('#preview').content);
   document.querySelector('video').src='./assets/descent.mp4#t=0.1';
 } else if (!location.hash && !params.has('flight')) {
-  const site=import('./site.js?v=ea70200599');
+  const site=import('./site.js?v=9f01ab82ad');
   await styled;
   document.querySelector('main').hidden=false;
   const compare=document.querySelector('#compare');
