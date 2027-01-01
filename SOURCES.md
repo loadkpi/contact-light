@@ -520,3 +520,17 @@ Node 24.22.0 passed 109 tests including retry at 999 and 1000 ms, repeated and d
 ## Feedback 094 · Replay identification
 
 [Owner request](docs/PROMPTS.md#094--received-2027-01-01t1730240200). Original interface labels, no new assets. The REPLAY badge follows the active automatic flight across views and pauses. The report identifies replay data and the next manual attempt clears the label. Headless Chrome 159 measured the badge against the countdown and silent warning and checked the reserve text in five layouts, two views and seven window sizes. All 70 combinations fit. Node 24 passed 113 tests, including both fixed landing replays, flight controls, reserve use and audio transitions. All eight asset hashes matched.
+
+## Feedback 095 · Radio and replay synchronization
+
+[Owner observation](docs/PROMPTS.md#095--received-2027-01-01t1746280200) reproduced on c8550a0. The [historical calls](#flight-radio-and-edit-boundaries) follow the original NASA recording. The replay uses the simulated mass and thrust history to estimate level-hover time to the operating reserve. It flies its own control inputs and reaches the surface with 33.554 s to reserve, so its countdown never reaches 30 s. The [landing edit](#feedback-093--radio-and-reserve) occurs after both calls.
+
+| Shipped clip time | Recorded cue or replay event | Tick after P66 | Estimated seconds to reserve | Display |
+|---|---|---:|---:|---:|
+| 147.50 s | Near the 60-second call | 6030 | 68.704 | 68 |
+| 176.40 s | Near the 30-second call | 7764 | 39.759 | 39 |
+| 177.20 s | 0.8 s later | 7812 | 38.959 | 38 |
+| 182.64 s | First sampled frame after contact | 8137 | 33.554 | 33 |
+
+- Source check using the [recorded radio](#recorded-radio). FFmpeg decoded the shipped 146–150 and 175–179 s windows and the original left channel at the 1720 s offset with 1 s of search margin on both sides. At 8 kHz the maximum cross-correlation was at zero lag for both windows, with Pearson correlations 0.9976 and 0.9972. Cue labels are approximate, separate from sample alignment.
+- Headless Chrome 159, integrated replay controller, actual terrain, instrument panel and radio, stubbed 3D rendering. Run from start and again with Space at the beginning. Suspend 48 kHz mono OfflineAudioContext at the sample times above, step the controller using its audio clock and read the HUD. Both runs gave the same ticks and readings. The output from clip 146 to 179 s matched the decoded MP3 sample for sample in both runs after accounting for the 47 s skip. The Node fixed replay gave the same readings. Offline checks exclude device latency and visible frame pacing. No changes to playback, simulation or display.

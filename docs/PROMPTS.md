@@ -2137,3 +2137,9 @@ Players cannot find the replay inside the game now. On the result screen after a
 ````text
 When a replay is playing, it should be clear that it’s a replay; right now, it isn’t.
 ````
+
+## 095 · Received 2027-01-01T17:46:28+02:00
+
+````text
+Check the synchronization between the audio and the replay. He says "30 seconds," while the display shows around 38.
+````
