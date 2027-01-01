@@ -287,7 +287,11 @@ test('only crash reports offer the successful landing replay, with or without a 
 
 test('only SAFE LANDING lists the outstanding top-grade conditions, using unrounded values',()=>{
   const html=change=>report({...level,result:grade({...safe,...change})});
-  assert.match(html({x:41,vertical:2,horizontal:2.5,hover:30}),
+  const outsideZone=html({x:41,vertical:2,horizontal:2.5,hover:30});
+  assert.match(outsideZone,/┄ Dashed zone/);
+  assert.match(outsideZone,/aria-label="Landing positions and dashed zone"/);
+  assert.match(outsideZone,/Game rule · Safe in dashed zone/);
+  assert.match(outsideZone,
     /<p>Still needed for BETTER THAN ARMSTRONG · Land in the dashed zone · Vertical ≤1.7 ft\/s · Drift ≤2.1 ft\/s · >30 s to reserve<\/p>/);
   assert.match(html({hover:30,vertical:1.7,horizontal:2.1}),/ARMSTRONG · >30 s to reserve<\/p>/);
   assert.match(html({vertical:1.700001}),/ARMSTRONG · Vertical ≤1.7 ft\/s<\/p>/);

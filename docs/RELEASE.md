@@ -28,11 +28,11 @@ Fly Eagle over real lunar terrain with the Apollo 11 crew on the radio. Land bef
 
 I built a desktop WebGL 2 game with Astra. A 47-second reconstructed approach hands you the controls at 410 feet. LROC elevation and imagery blend into broader LOLA relief. The in-game ground has the later mission hardware removed. The comparison map retains the original orbital photograph.
 
-A fixed-step simulation checks individual landing pads against terrain and boulders. Thrust, height and drift drive the dust. Recorded air-to-ground calls stay on the mission clock until the landing edit. A crash cuts the radio before the crew can report success. The result compares position, speeds, time and total propellant at cutoff. The top grade is a game challenge to land safely in the clearing within the Apollo 11 speed estimates with more than 30 seconds to reserve.
+A fixed-step simulation checks individual landing pads against terrain and boulders. Thrust, height and drift drive the dust. Recorded air-to-ground calls stay on the mission clock until the landing edit. A crash cuts the radio before the crew can report success. The result compares position, speeds, time and total propellant at cutoff. The top grade is a game challenge to land safely in the dashed zone at or below the Apollo 11 speed estimates with more than 30 seconds to reserve.
 
 **Instructions for judges**
 
-Use a desktop keyboard and click Start descent for radio. Space skips to takeover. S pitches back to brake. Start levelling with W before forward drift reaches zero. Q reduces descent. Press V for chase view, M to hide the practice marker. Space retries after a result. Append `?marker=0&replay=integrated` to the game URL for the recorded inputs used in the clip.
+Use a desktop keyboard and click Start descent for radio. Space skips to takeover. S pitches back to brake. Start levelling with W before forward drift reaches zero. Q reduces descent. Press V for chase view, M to hide the practice marker. After a result, press Space when the retry prompt appears. Open the [landing replay](https://loadkpi.github.io/contact-light/?marker=0&replay=integrated) for the recorded inputs used in the clip. Press G or click Back to game to take control at 410 feet.
 
 ## Submission links
 

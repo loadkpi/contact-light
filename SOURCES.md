@@ -128,7 +128,7 @@ NASA reference PDFs, local research only. Page counts and titles checked, SHA-25
 
 ## Day 3 • P66 at 102:43:22
 
-Page numbers below count PDF pages. NASA mission and engineering data, Grumman handbook and NASA-hosted Eppler presentation used for facts only. No scans, figures, transcript or audio added. Retain all original rights and notices. [Download URLs and titles](docs/PLAN.md#mission-references), hashes in downloads.sha256. No modification of orbital products or radio. Online constants checked separately by Sol.
+Page numbers below count PDF pages. NASA mission and engineering data, Grumman handbook and NASA-hosted Eppler presentation used for facts only. No scans, figures, transcript or audio added. Retain all original rights and notices. [Download URLs and titles](docs/PLAN.md#mission-references-for-offline-work), hashes in downloads.sha256. No modification of orbital products or radio. Online constants checked separately by Sol.
 
 ### Observations and reconstruction
 
@@ -473,7 +473,7 @@ Both runs reached tick 8137, 362.402693 kg total, all pads supported. Space from
 
 ## Feedback 085 · Time to reserve
 
-**Game rule.** This supersedes the earlier mass-based achievement and its evidence gate. First apply the normal safety checks at interpolated first contact. The vehicle centre must lie within the existing dashed clearing, −45 to +40 m east and −32 to +48 m south of the mapped Eagle location, inclusive. Use vertical speed magnitude ≤1.7 ft/s and horizontal speed magnitude ≤2.1 ft/s in the local surface frame. Require **strictly more than 30 s** of modeled level hover before reserve at automatic cutoff. Compare unrounded values, with no speed tolerance, mass threshold or proximity bonus. Both safe grades allow the landing radio and dust sequence. The grade makes no claim about historical pilot performance.
+**Game rule.** This supersedes the earlier mass-based achievement and its evidence gate. First apply the normal safety checks at interpolated first contact. The vehicle centre must lie within the existing dashed zone, −45 to +40 m east and −32 to +48 m south of the mapped Eagle location, inclusive. Use vertical speed magnitude ≤1.7 ft/s and horizontal speed magnitude ≤2.1 ft/s in the local surface frame. Require **strictly more than 30 s** of modeled level hover before reserve at automatic cutoff. Compare unrounded values, with no speed tolerance, mass threshold or proximity bonus. Both safe grades allow the landing radio and dust sequence. The grade makes no claim about historical pilot performance.
 
 - [Apollo 11 Mission Report, §9.8, printed p. 9-24, PDF p. 181](https://www.nasa.gov/wp-content/uploads/static/apollo50th/pdf/A11_MissionReport.pdf#page=181). At engine cutoff the indication was 45 s to depletion. The postflight calculation gave 50 s to oxidizer tank 2 depletion. Subtract the 20 s land-or-abort reserve for a game threshold of 30 s. The player clock uses the existing mass and thrust model in [Engine and mass budget](#engine-and-mass-budget). The historical estimate and simulated hover clock are approximations.
 - [Mission Report §5.4, PDF pp. 55–56](https://www.nasa.gov/wp-content/uploads/static/apollo50th/pdf/A11_MissionReport.pdf#page=55) and [NASA TN D-6850, printed p. 16](https://ntrs.nasa.gov/api/citations/19720018253/downloads/19720018253.pdf). Approximate touchdown rates of 1.7 ft/s down and 2.1 ft/s left with negligible forward motion. No numerical speed tolerance is stated. The game uses those magnitudes as inclusive limits.
@@ -587,3 +587,7 @@ The first 20 s were the slower window with HIA. This single pair moved in the op
 [Owner feedback](docs/PROMPTS.md#100--received-2027-01-01t1826460200). Original interface change. Routine hints use the existing off-white color and the larger 0.92 em type throughout flight. Amber on the strip flags a boundary warning or locked controls. The five-second change from the takeover message to the drift reminder retains its timing.
 
 Stepped headless Chrome 159 through all seven AUTO tips, takeover and the 4.999 s and 5.000 s manual frames. Color, font size and letter spacing stayed constant within each layout and the line fit at 1024 × 681, 1366 × 681 and 1920 × 1080 across all five layouts in both cameras. The altitude warning still turned amber. The automated test also checks the impact message and retry.
+
+## Feedback 101 · Dashed zone
+
+[Owner feedback](docs/PROMPTS.md#101--received-2027-01-01t1901290200). The map legend and accessible label now call the white rectangle the dashed zone, matching the landing hint and scoring note. Its [bounds and scoring](#feedback-085--time-to-reserve), photo and overlay geometry are unchanged.

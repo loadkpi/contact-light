@@ -18,25 +18,27 @@ Identify **measured** data (mission events, orbital products, recorded voices an
 
 | Ground elapsed time | Experience |
 |---|---|
-| 102:42:35 | Start the reconstructed automatic approach with fixed view and concise control guidance. Indicate the hazardous intended landing area. |
+| 102:42:35 | Start the reconstructed automatic approach with concise control guidance. Indicate the hazardous intended landing area. |
 | 102:42:43 and 102:42:58 | Historical 1202 alarms. Use the recorded exchange where present. No synthesized alarm. |
 | 102:43:13 | Historical attitude hold selection. Reconstruct the crew's actions up to handover. |
 | 102:43:22 | P66 takeover after 47 seconds. Use the same state on every restart. |
 | 102:44:28 | Historical low propellant indication. The player's live fuel state can differ. |
 | 102:45:40 | Historical landing reference, 138 seconds after takeover. Player timing is free. |
 
-Derive position, attitude, altitude, velocities and fuel from the mission record. The original 900 m and 150 m estimates are provisional. Document any necessary coverage adjustment. No marker guides the player to the actual touchdown point.
+Derive position, attitude, altitude, velocities and fuel from the mission record. The original 900 m and 150 m estimates are provisional. Document any necessary coverage adjustment. The optional [practice marker](../SOURCES.md#feedback-058--armstrong-landing-marker) shows the mapped touchdown point by default. Toggling it has no effect on scoring.
 
 ### Cockpit and controls
 
-Start with the opening scene frozen, title, premise, controls, radio explanation, Start descent, credits, repository link and “Not affiliated with NASA.” A click enables audio. Keep flight keyboard-only. Reconstruct the commander's window, structural framing, landing-point markings, contact light and selected instruments from code. Fixed view, no inspection mode. Use legible engineering typography, subdued amber and off-white on dark panels.
+Start with the opening scene frozen, title, premise, controls, radio explanation, Start descent, credits, repository link and “Not affiliated with NASA.” A click enables audio. Keep flight keyboard-only. Reconstruct the commander's window, structural framing, landing-point markings, contact light and selected instruments from code. Start in the dark cockpit. In [chase view](../README.md#how-to-fly), drag to look around without steering. Use legible engineering typography, subdued amber and off-white on dark panels.
 
 | Input | Effect |
 |---|---|
 | W / ↑ and S / ↓ | Command forward and backward pitch rates |
 | A / ← and D / → | Command left and right roll rates |
 | Q / E | Reduce / increase commanded descent by 1 ft/s per pulse, with controlled key repeat |
-| Space | Skip approach, dismiss the completed landing sequence or retry from takeover on the result screen |
+| Space | Skip approach, dismiss a safe landing, skip impact after three seconds or retry when the prompt appears one second after results open |
+| R | Restart at takeover in manual play or restart the current replay |
+| V / M | Switch cockpit and chase views / toggle the practice marker outside the impact sequence |
 | Esc | Pause or resume simulation and audio together |
 | G / Back to game | Leave the replay and start a fresh manual attempt at takeover, even while paused |
 
@@ -64,9 +66,9 @@ Implement basic contact and automatic engine cutoff first. Late in development, 
 
 Test each pad against terrain and boulders. Distinguish hard vertical impact, tipping from lateral speed or tilt, unsafe footpad support from rock or slope, and fuel exhaustion. Warn before leaving supported geography or climbing to 2,000 ft of local terrain clearance. Either limit ends the attempt with “Outside landing area” separately from physical failures.
 
-Grades are **crash**, **damaged landing**, **safe landing** and **better than Armstrong**. Under [feedback 085](../SOURCES.md#feedback-085--time-to-reserve), the highest grade is a game achievement requiring a safe landing in the dashed clearing beyond West Crater, vertical speed ≤1.7 ft/s, horizontal speed ≤2.1 ft/s and more than 30 s to reserve. Score unrounded values with no added speed tolerance. Never score distance to Armstrong's exact spot. Do not award an unsupported historical comparison.
+Grades are **crash**, **damaged landing**, **safe landing** and **better than Armstrong**. Under [feedback 085](../SOURCES.md#feedback-085--time-to-reserve), the highest grade is a game achievement requiring a safe landing in the dashed zone beyond West Crater, vertical speed ≤1.7 ft/s, horizontal speed ≤2.1 ft/s and more than 30 s to reserve. Score unrounded values with no added speed tolerance. Never score distance to Armstrong's exact spot. Do not award an unsupported historical comparison.
 
-Show player and historical locations, horizontal and vertical speeds, remaining fuel and elapsed flight time over comparable intervals. Use an unretouched 2011 orbital crop showing the actual descent stage with separate markers and zone overlay. Preserve the underlying pixels and keep the stage visible. Label estimates and missing comparisons honestly.
+Show player and historical locations, horizontal and vertical speeds, remaining fuel and elapsed flight time over comparable intervals. Use an unretouched 2011 orbital crop showing the actual descent stage with separate markers and the dashed zone overlay. Preserve the underlying pixels and keep the stage visible. Label estimates and missing comparisons honestly.
 
 One difficulty. Aim for most players to crash first and succeed on attempts three to five. Observe 3–5 newcomers without coaching. Tune control response, instrument readability and hints before revisiting any physical assumptions.
 
@@ -78,6 +80,8 @@ One difficulty. Aim for most players to crash first and succeed on attempts thre
 - Phones get a short gameplay video and desktop invitation. The owner aims to capture 30–45 seconds for mobile and X. Open with a strong flight frame and “Real lunar terrain. Real Apollo 11 voices. Can you land it?” in the first 2–3 seconds. Show takeover, crater, fuel call, dust, contact, report and comparison.
 - External creative material must come from NASA or verified official mission-partner products. Credit every source in SOURCES.md and in game. No NASA logo, patch, astronaut likenesses or figures, or implication of endorsement. Use Lunar Surface Journal timestamps as facts only. Never copy transcript or commentary.
 
-### Scope review
+### Original scope review plan
+
+The release includes the [chase camera](../README.md#how-to-fly) and [practice marker](../SOURCES.md#feedback-058--armstrong-landing-marker). The following was the original priority order.
 
 On December 31 discuss progress and budget with the owner. Ghost trajectory, external camera and guidance computer display stay out unless the core is complete by then and additions are agreed. Event-triggered radio may be reconsidered after that review. Cut in order from ghost, external camera, guidance display, key-line subtitles, then automatic approach. If needed, begin at takeover with matched radio. Protect the four essentials and January 1 recording.

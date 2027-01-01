@@ -18,7 +18,7 @@ function map(m,replay) {
   const a=pixel(zone.west,zone.north),b=pixel(zone.east,zone.south);
   return `<div class="plate">
     <img src="./assets/result.png" alt="Unretouched 2011 LROC orbital photograph">
-    <svg viewBox="0 0 2560 1280" fill="none" stroke-width="6" aria-label="Landing positions and comparison area">
+    <svg viewBox="0 0 2560 1280" fill="none" stroke-width="6" aria-label="Landing positions and dashed zone">
       <rect x="${a.u}" y="${a.v}" width="${b.u-a.u}" height="${b.v-a.v}" stroke="#fff" stroke-dasharray="16 14"/>
       <circle cx="${lm.u}" cy="${lm.v}" r="50" stroke="white"/>
       ${p.inside?`<path transform="translate(${p.u} ${p.v})" stroke="#ffb24c" stroke-width="10" d="M0 -34L34 0L0 34L-34 0Z"/>`:''}
@@ -28,7 +28,7 @@ function map(m,replay) {
     </svg>
     <div class="detail" style="${p.u<620 && p.v<650?'left:45%':''}">EAGLE · 4×</div>
   </div>
-  <div class="legend">○ Apollo 11　┄ Clear area　<b>${p.inside?'◇ ':''}${replay?'Replay':'Your'} position${p.inside?'':' outside crop'}</b></div>
+  <div class="legend">○ Apollo 11　┄ Dashed zone　<b>${p.inside?'◇ ':''}${replay?'Replay':'Your'} position${p.inside?'':' outside crop'}</b></div>
   <p>From Eagle　${offset(m.x,m.z)}</p>
   <small>2011 LROC HIB · NASA / GSFC / ASU · Markings over original image</small>`;
 }

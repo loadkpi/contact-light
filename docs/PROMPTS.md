@@ -2173,3 +2173,15 @@ In replay mode, I see a "restart replay" button, but I don't see how to return t
 ````text
 The bottom hint line is amber during AUTO and the first 5 s of control, then turns white, and it looks like a bug.
 ````
+
+## 101 · Received 2027-01-01T19:01:29+02:00
+
+````text
+1. The map legend says "Clear area" but the hints say "dashed zone". Use one name in both. 2. Are the docs up to date ?
+````
+
+## 102 · Received 2027-01-01T22:11:37+02:00
+
+````text
+Landing straight down at 10 ft/s with almost no drift is called "Excessive horizontal drift". Probably it should say "Hard vertical impact"
+````
