@@ -41,7 +41,19 @@ test('phone entry wins over inspection routes, even with an inconsistent mobile 
   }
 });
 
-test('release pages keep media out of speculative requests and link local credits',()=>{
+test('public documentation links to the deployed game, including replay and inspection routes',()=>{
+  const game='https://loadkpi.github.io/contact-light/';
+  for(const file of ['README.md','docs/DAY-7.md','docs/PLAN.md','docs/RELEASE.md']) {
+    const doc=read(file).toString();
+    assert.ok(doc.includes(']('+game),file);
+    assert.doesNotMatch(doc,/https?:\/\/(?:localhost|127\.0\.0\.1)\b/i,file);
+  }
+  const readme=read('README.md').toString();
+  for(const route of ['?replay=integrated','?flight=replay','#west','#compare'])
+    assert.ok(readme.includes(']('+game+route+')'),route);
+});
+
+test('release pages keep media out of speculative requests and link credits',()=>{
   const index=read('public/index.html').toString();
   const markup=index.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
   assert.doesNotMatch(markup,/\b(?:src|href)\s*=\s*["'][^"']*\.(mp4|mp3|js|css)\b/i);
@@ -50,6 +62,8 @@ test('release pages keep media out of speculative requests and link local credit
   for(const file of ['index.html','inspect.html']) {
     const page=read('public/'+file).toString();
     assert.match(page,/href="\.\/vendor\/three\/r180\/LICENSE"/);
+    assert.ok(page.includes('href="https://github.com/loadkpi/contact-light"'));
+    assert.ok(page.includes('href="https://github.com/loadkpi/contact-light/blob/main/SOURCES.md"'));
     for(const credit of ['LROC','LOLA','DVIDS 32156','Not affiliated with NASA']) assert.ok(page.includes(credit));
   }
 });

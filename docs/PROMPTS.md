@@ -2101,3 +2101,9 @@ Before the results screen, show what happened to the "Eagle" following an unsucc
 ````text
 I've pushed the code to github. Feedback from the play-test: 1. When several limits are broken it's better to lead with the worst one relative to its limit. 2. On SAFE LANDING show the next goal in one line: what is needed for BETTER THAN ARMSTRONG. 3. The time-to-reserve clock reaches zero silently. Turn it amber at 30 s, red at 0.
 ````
+
+## 089 · Received 2027-01-01T16:13:09+02:00
+
+````text
+Replace the localhost links in docs and credits/
+````

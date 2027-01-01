@@ -1,6 +1,6 @@
 # Contact Light · Owner release kit
 
-Local drafts only. Confirm the repository destination and give publication approval before making anything public. Use the project deadline of **January 4, 2027**. The signed-in form and public links have not been tested.
+The game and repository are public. The X post and YC entry are drafts for the owner. Use the project deadline of **January 4, 2027**. Check the signed-in form and open each public link signed out before submitting.
 
 ## X draft
 
@@ -8,7 +8,7 @@ Local drafts only. Confirm the repository destination and give publication appro
 >
 > In Contact Light, you take control of Eagle at 410 feet. Clear West Crater, brake before the dust hides the ground, then compare your landing with Apollo 11.
 >
-> Play on desktop → [GAME URL]
+> Play on desktop → https://loadkpi.github.io/contact-light/
 
 Attach the approved local `data/raw/contact-light-rough.mp4` (1080p, 40.6 seconds, marker hidden). Check the first line is visible in the preview, listen for the radio at contact and check the map at the end. [Shot timings](DAY-7.md). The web preview uses the same edit at 540p. The approved cut shows SAFE LANDING. The same inputs now earn BETTER THAN ARMSTRONG under the time-based rule. Keep the master out of Git.
 
@@ -34,14 +34,14 @@ A fixed-step simulation checks individual landing pads against terrain and bould
 
 Use a desktop keyboard and click Start descent for radio. Space skips to takeover. S pitches back to brake. Start levelling with W before forward drift reaches zero. Q reduces descent. Press V for chase view, M to hide the practice marker. Space retries after a result. Append `?marker=0&replay=integrated` to the game URL for the recorded inputs used in the clip.
 
-## Links to fill after publication
+## Submission links
 
 | Destination | Value |
 |---|---|
-| Game URL | Verified public game root ending in `/` |
-| Source URL | Verified public GitHub repository root |
-| Prompts | Repository root + `/blob/main/docs/PROMPTS.md` |
-| Sources | Repository root + `/blob/main/SOURCES.md` |
+| Game URL | [Play Contact Light](https://loadkpi.github.io/contact-light/) |
+| Source URL | [GitHub repository](https://github.com/loadkpi/contact-light) |
+| Prompts | [Prompt history](https://github.com/loadkpi/contact-light/blob/main/docs/PROMPTS.md) |
+| Sources | [Sources and credits](https://github.com/loadkpi/contact-light/blob/main/SOURCES.md) |
 | X post | Copy the public status permalink after posting |
 
 Check every link signed out before using the [YC entry form](https://astra-games.ycombinator.com/?submit=1). Use the game as the main link. Supply source and prompt history and associate the X post, editing the entry if necessary. Follow the [public YC instructions](https://astra-games.ycombinator.com/llms.txt) and the actual form. Save the confirmation and entry URL.

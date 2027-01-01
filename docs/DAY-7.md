@@ -1,6 +1,6 @@
 # Day 7 rough cut
 
-[Run locally](../README.md#run-locally), open [the integrated replay](http://localhost:8000/?marker=0&replay=integrated) and click **Start replay with radio**. Keep the tab visible. Leave Space alone for the full approach. V switches cameras. The replay has no benchmark overlay. Keep M untouched. The capture URL hides the Armstrong marker and range panel in both views. The final comparison map keeps its landing symbols. Use headphones to check the calls against [the recording notes](../SOURCES.md#recorded-radio).
+Open [the integrated replay](https://loadkpi.github.io/contact-light/?marker=0&replay=integrated) and click **Start replay with radio**. Keep the tab visible. Leave Space alone for the full approach. V switches cameras. The replay has no benchmark overlay. Keep M untouched. The capture URL hides the Armstrong marker and range panel in both views. The final comparison map keeps its landing symbols. Use headphones to check the calls against [the recording notes](../SOURCES.md#recorded-radio).
 
 ## Shot list
 
