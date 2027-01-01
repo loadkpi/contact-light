@@ -561,6 +561,26 @@ test('command lamp compares live rates including climb, hover and inclusive band
   }
 });
 
+test('reserve warning follows displayed seconds through hover and retry',t=>{
+  const {render,nodes,key}=harness(t,()=>0);
+  nodes.button.onclick();
+  render(0);
+  const s=window.flight.state;
+  Object.assign(s,{pitch:0,roll:0,vx:0,vy:0,vz:0,down:0,prop:trapped+reserve+124});
+  const start=seconds(s);
+  let band;
+  nodes.fuel.setAttribute=(name,value)=>{if(name==='data-band') band=value;};
+  for(const [remaining,expected] of [[31.5,'normal'],[30.5,'amber'],[1.5,'amber'],[.5,'red'],[-1,'red']]) {
+    render((start-remaining)*1000);
+    assert.equal(nodes.fuel.textContent,String(Math.max(0,Math.floor(remaining))));
+    assert.equal(band,expected);
+  }
+  key('KeyR',(start+2)*1000);
+  render((start+2)*1000);
+  assert.ok(Number(nodes.fuel.textContent)>30);
+  assert.equal(band,'normal');
+});
+
 test('zero on the reserve clock permits powered hover until actual exhaustion',t=>{
   const {render,nodes,audio}=harness(t,()=>0);
   nodes.button.onclick();

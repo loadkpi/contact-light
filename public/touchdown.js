@@ -54,11 +54,14 @@ const topGrade='BETTER THAN ARMSTRONG';
 export function successfulLanding(grade) {
   return grade==='SAFE LANDING' || grade===topGrade;
 }
-function eligible(m) {
-  return m.grade==='SAFE LANDING' &&
-    m.x>=zone.west && m.x<=zone.east && m.z>=zone.north && m.z<=zone.south &&
-    m.vertical<=armstrong.vertical && m.horizontal<=armstrong.horizontal &&
-    m.hover>armstrong.toReserve;
+function remainingGoals(m) {
+  const goals=[];
+  if(!(m.x>=zone.west && m.x<=zone.east && m.z>=zone.north && m.z<=zone.south))
+    goals.push('Land in the dashed zone');
+  if(!(m.vertical<=armstrong.vertical)) goals.push(`Vertical ≤${armstrong.vertical} ft/s`);
+  if(!(m.horizontal<=armstrong.horizontal)) goals.push(`Drift ≤${armstrong.horizontal} ft/s`);
+  if(!(m.hover>armstrong.toReserve)) goals.push(`>${armstrong.toReserve} s to reserve`);
+  return goals;
 }
 export function measures(s) {
   return {x:s.x,z:s.z,vertical:Math.abs(s.vy)/ft,horizontal:Math.hypot(s.vx,s.vz)/ft,
@@ -75,19 +78,34 @@ const advice={
   fuel:['Usable propellant exhausted','Begin the final descent sooner. Zero on the clock means reserve.'],
   outside:['Left the mapped terrain','Brake opposite your drift when the boundary warning appears.']
 };
+function worstBreach(limits) {
+  let worst='',ratio=0;
+  for(const [cause,value,limit,scale=limit] of limits) {
+    if(value>limit+1e-9 && value/scale>ratio) {
+      worst=cause;
+      ratio=value/scale;
+    }
+  }
+  return worst;
+}
 export function grade(m) {
   const {vertical:v,horizontal:h,tilt,slope,gap}=m;
-  const over=(a,b)=>a>b+1e-9;
   const envelope=Math.max(0,Math.min(4,4*(10-v)/3));
+  // When the envelope closes, any drift still fails. Use its full 4 ft/s
+  // scale for ranking so a trace of drift cannot mask a hard impact.
   const crash=m.outside?'outside':m.fuel?'fuel':m.rock?'rock':m.structure?'structure':
-    over(v,10)?'vertical':over(h,envelope)?'drift':over(tilt,12)?'tilt':
-    over(slope,12)?'slope':over(gap,1.8)?'footing':'';
-  const cause=crash || (over(v,4)?'vertical':over(h,3)?'drift':over(tilt,6)?'tilt':
-    over(slope,6)?'slope':over(gap,.95)?'footing':'');
+    worstBreach([['vertical',v,10],['drift',h,envelope,envelope || 4],
+      ['tilt',tilt,12],['slope',slope,12],['footing',gap,1.8]]);
+  const cause=crash || worstBreach([['vertical',v,4],['drift',h,3],
+    ['tilt',tilt,6],['slope',slope,6],['footing',gap,.95]]);
   const [title,hint]=advice[cause]??['All four pads within support limits',''];
   const result={...m,cause,title,hint,grade:m.outside?'OUTSIDE LANDING AREA':crash?'CRASH':
     cause?'DAMAGED LANDING':'SAFE LANDING'};
-  if(eligible(result)) result.grade=topGrade;
+  if(result.grade==='SAFE LANDING') {
+    const goals=remainingGoals(m);
+    if(goals.length) result.hint=`Still needed for ${topGrade} · ${goals.join(' · ')}`;
+    else result.grade=topGrade;
+  }
   return result;
 }
 

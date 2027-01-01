@@ -7,11 +7,11 @@ import {assess,successfulLanding} from './touchdown.js';
 import {impactShot,skipImpact} from './impact.js?v=9e3851e674';
 import {timings} from "./timing.js";
 
-import {panel,pose,instruments,fov,baffle,windowCull,classicTaper,darkTaper} from './cockpit.js?v=6d597627a3';
+import {panel,pose,instruments,fov,baffle,windowCull,classicTaper,darkTaper} from './cockpit.js?v=f7ac075c02';
 
 import {approach,duration,guidanceText} from './approach.js';
 import {plume,decay} from './dust.js?v=f3ab31583a';
-import {surround} from './surround.js?v=66117d2860';
+import {surround} from './surround.js?v=828ece5c48';
 import {chasePose,chaseFov,chaseOrbit,exterior} from './chase.js?v=dcba061b24';
 
 export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false,radio=null,shadow=null,withApproach=false,view={}) {

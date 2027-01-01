@@ -206,6 +206,22 @@ test('inclusive damage and crash limits, coupled envelope and corrective advice'
   assert.equal(grade({...safe,vertical:8.5,horizontal:2.001}).grade,'CRASH');
 });
 
+test('lead with the largest relative breach within the grade, keeping ties stable',()=>{
+  for(const [changes,want] of [
+    [{vertical:4.5,horizontal:3.75},'drift'],
+    [{vertical:6,tilt:8},'vertical'],
+    [{vertical:6,tilt:9},'vertical'],
+    [{vertical:5,tilt:8,slope:10},'slope'],
+    [{vertical:5,gap:1.6},'footing'],
+    [{vertical:8.5,horizontal:3,tilt:16},'drift'], // 3/2 beats 16/12
+    [{vertical:9,tilt:12.1},'tilt'], // crash takes precedence over damage
+    [{vertical:12,horizontal:.01},'vertical'],
+    [{vertical:12,horizontal:6},'drift'],
+    [{vertical:12,tilt:17,gap:3},'footing'],
+    [{vertical:12,horizontal:15,rock:true},'rock']
+  ]) assert.equal(grade({...safe,...changes}).cause,want,JSON.stringify(changes));
+});
+
 test('reserve is flyable, depletion ends with trapped mass, boundary is separate',()=>{
   const s={...level,prop:trapped+reserve/2};
   step(s);
@@ -228,6 +244,16 @@ test('top grade uses inclusive zone and speed limits, strictly more than 30 s an
     assert.equal(grade({...edge,...change}).grade,'SAFE LANDING',JSON.stringify(change));
   assert.equal(grade({...edge,gap:1}).grade,'DAMAGED LANDING');
   assert.equal(grade({...edge,rock:true}).grade,'CRASH');
+});
+
+test('only SAFE LANDING lists the outstanding top-grade conditions, using unrounded values',()=>{
+  const html=change=>report({...level,result:grade({...safe,...change})});
+  assert.match(html({x:41,vertical:2,horizontal:2.5,hover:30}),
+    /<p>Still needed for BETTER THAN ARMSTRONG · Land in the dashed zone · Vertical ≤1.7 ft\/s · Drift ≤2.1 ft\/s · >30 s to reserve<\/p>/);
+  assert.match(html({hover:30,vertical:1.7,horizontal:2.1}),/ARMSTRONG · >30 s to reserve<\/p>/);
+  assert.match(html({vertical:1.700001}),/ARMSTRONG · Vertical ≤1.7 ft\/s<\/p>/);
+  for(const change of [{},{vertical:5},{rock:true},{outside:true}])
+    assert.doesNotMatch(html(change),/Still needed/);
 });
 
 test('registered original crop, off-map positions and dual units',()=>{
@@ -309,6 +335,7 @@ test('landing replay stops on the marker through the solid field at both regular
 test('offset replay preserves the previous touchdown and benchmark is still airborne at 138 s',()=>{
   const a=run(ground,offsetReplay,Infinity,assess);
   assert.equal(a.advance(150000),'SAFE LANDING');
+  assert.match(report(a.state),/<p>Still needed for BETTER THAN ARMSTRONG · Drift ≤2.1 ft\/s<\/p>/);
   assert.equal(a.state.tick,8346);
   near(a.state.prop,348.702609);
   near(Math.hypot(a.state.x,a.state.z)/ft,146.140044);
@@ -323,7 +350,7 @@ test('first-attempt input traces over West select the correction for the impact 
   for(const [events,tick,cause,hint,keys] of [
     [[],2345,'drift',/AFT tilt was already slowing FWD drift.*levelling with W/,['W','S','W']],
     [[[0,'KeyS',true],[120,'KeyS',false]],2361,'drift',/Tilt FWD with W to slow AFT drift.*levelling with S/,['S','W','S']],
-    [[[0,'KeyE',true],[1,'KeyE',false]],2146,'vertical',/Tap Q earlier/,[]]
+    [[[0,'KeyE',true],[1,'KeyE',false]],2146,'drift',/AFT tilt.*Use Q earlier.*levelling with W/,['W','S','W']]
   ]) {
     const f=run(ground,events,Infinity,assess);
     assert.equal(f.advance(50000),'CRASH');

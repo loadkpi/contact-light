@@ -131,6 +131,9 @@ body:not(.original) .dial #velocity {border-radius:5%;background:#151613}
 article[data-band="OK"] :is(#actual,#safety) {color:#92e7a3!important}
 article[data-band="HARD"] :is(#actual,#safety) {color:#ffdc67!important}
 article[data-band="FAST"] :is(#actual,#safety) {color:#ff8878!important}
+#fuel {color:#fff4d5}
+#fuel[data-band="amber"] {color:#ffb43e}
+#fuel[data-band="red"] {color:#ff7666}
 #keys {font-size:.8em;letter-spacing:.07em}
 #keys[data-alert="true"] {color:#ffca72}
 #intro {gap:1.75vh}

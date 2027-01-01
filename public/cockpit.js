@@ -104,10 +104,11 @@ export function instruments(s,ground) {
     else match=error*Math.sign(s.down)>0?'FAST':'SLOW';
   }
   const safety=agl<=100?(Math.abs(down)<=4+1e-9?'OK':Math.abs(down)<=10+1e-9?'HARD':'FAST'):'';
+  const fuel=Math.floor(seconds(s));
   return {safety,contact:!!s.contact,edge:warning(s,ground),down,clearance:Math.max(0,agl),colour,match,agl:Number.isFinite(agl)?fixed(Math.max(0,agl)):'—',actual:rate(-s.vy/ft),cmd:rate(s.down/ft),
     speed:fixed(speed),trend,drift:signed(f,'FWD','AFT')+'  '+signed(r,'R','L'),x:r*k,y:-f*k,
     tilt:(Math.abs(pitch)<.05 && Math.abs(roll)<.05?'LEVEL':signed(pitch,'FWD','AFT')+'  '+signed(roll,'R','L')),
-    pitch,roll,fuel:Math.floor(seconds(s)).toString()};
+    pitch,roll,fuel:String(fuel),fuelBand:fuel===0?'red':fuel<=30?'amber':'normal'};
 }
 
 export function panel(doc=document) {
@@ -170,6 +171,7 @@ export function panel(doc=document) {
     el('lamp').setAttribute('data-on',s.contact);
     el('safety').textContent=s.safety;
     el('actual').parentElement?.setAttribute('data-band',s.safety);
+    el('fuel').setAttribute('data-band',s.fuelBand);
     const hideAuto=!s.countdown;
     if(el('auto').hidden!==hideAuto) el('auto').hidden=hideAuto;
     if(s.countdown && el('countdown').textContent!==s.countdown)

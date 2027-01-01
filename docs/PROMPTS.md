@@ -2095,3 +2095,9 @@ Remove the "Burnable" row from the result table. The grade compares time, not po
 ````text
 Before the results screen, show what happened to the "Eagle" following an unsuccessful landing. 1. Failed landing: The "Eagle" remains on the surface, tilted, with one leg bent or broken. 2. Crash: A heavy impact, a large cloud of dust, and the "Eagle" falls onto its side, partially obscured by dust. 3. No explosion, no fire, and no debris scattering. The Space key allows you to skip this sequence after a few seconds. 4. Keep the physics, scores, replays, and FPS settings unchanged.
 ````
+
+## 088 · Received 2027-01-01T15:56:20+02:00
+
+````text
+I've pushed the code to github. Feedback from the play-test: 1. When several limits are broken it's better to lead with the worst one relative to its limit. 2. On SAFE LANDING show the next goal in one line: what is needed for BETTER THAN ARMSTRONG. 3. The time-to-reserve clock reaches zero silently. Turn it amber at 30 s, red at 0.
+````

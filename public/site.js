@@ -453,7 +453,7 @@ export async function renderSite(canvas,cockpit=false) {
     region.anisotropy=Math.min(4,region.anisotropy);
     grain.anisotropy=Math.min(4,grain.anisotropy);
     scene.add(...blocks(grid,material,cockpit));
-    const {fly} = await import("./pilot.js?v=e3c4fd13cf");
+    const {fly} = await import("./pilot.js?v=cc788dd1ef");
     const scale=params.get("scale") ?? (cockpit?"0.75":"1");
     const ground=coreHeight(site,grid);
     if(cockpit) {
