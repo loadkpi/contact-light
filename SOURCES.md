@@ -557,3 +557,9 @@ Holding Q from manual takeover in the fixed terrain check triggered a warning at
 ## Feedback 097 · Radio note
 
 [Owner request](docs/PROMPTS.md#097--received-2027-01-01t1757320200). The opening note connects [NASA’s postflight calculation](#feedback-085--time-to-reserve) to the live fuel model. The 50 s estimate at historical cutoff informs the inaccessible mass. The displayed clock also depends on the simulated burn. [Replay timing](#feedback-095--radio-and-replay-synchronization) and audio are unchanged. Checked the briefing in all five layouts at 1024 × 681, 1366 × 681 and 1920 × 1080 in Chrome 159. All 115 tests passed including both landing replays.
+
+## Feedback 098 · Leaving the replay
+
+[Owner feedback](docs/PROMPTS.md#098--received-2027-01-01t1808280200). Original interface change. Back to game and G use the existing manual takeover state and radio cue. The button moves from the briefing to the replay badge and then to the report. Leaving clears the replay query parameter while preserving the other URL options.
+
+Stepped headless Chrome 159 with radio unavailable. The briefing fit all five layouts at 1024 × 681, 1366 × 681 and 1920 × 1080. Checked button hit targets in chase and cockpit. Clicked from pause and results and pressed G from the briefing. Each started at 410.0 ft, accepted pitch input and stayed manual on R. The automated test also checks the 47 s radio seek. No new assets or changes to flight dynamics.

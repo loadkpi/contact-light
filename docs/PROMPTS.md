@@ -2155,3 +2155,9 @@ Check the synchronization between the audio and the replay. He says "30 seconds,
 ````text
 About radio: maybe add short line to the in-game radio note that the clock uses NASA's later estimate.
 ````
+
+## 098 · Received 2027-01-01T18:08:28+02:00
+
+````text
+In replay mode, I see a "restart replay" button, but I don't see how to return to the game.
+````

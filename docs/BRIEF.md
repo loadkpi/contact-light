@@ -38,6 +38,7 @@ Start with the opening scene frozen, title, premise, controls, radio explanation
 | Q / E | Reduce / increase commanded descent by 1 ft/s per pulse, with controlled key repeat |
 | Space | Skip approach, dismiss the completed landing sequence or retry from takeover on the result screen |
 | Esc | Pause or resume simulation and audio together |
+| G / Back to game | Leave the replay and start a fresh manual attempt at takeover, even while paused |
 
 Release a tilt key to stop rotation and hold the new attitude. Tilt against motion to brake, then level out to stop horizontal acceleration. Show this during approach and retain a compact key reminder. Fixed heading simplifies yaw. P66-style guidance throttles within engine limits to achieve commanded vertical rate, compensating for tilt and changing mass. Allow hover and climb within physical limits. No hidden leveling, horizontal braking or adaptive physics.
 

@@ -135,7 +135,7 @@ Pooled 56.78 → 58.77 FPS. Intervals above 33.34 ms fell from 33/1708 to 18/176
 
 ## Landing replay
 
-After a **CRASH**, choose **Watch a successful landing replay** beside the retry prompt. This opens the example flight in the same tab. A blue **REPLAY** badge stays visible in both views through touchdown. The key strip shows playback controls. Replay results label the flight and map separately from your own attempts. Space after the retry delay starts manual flight and clears the replay label.
+After a **CRASH**, choose **Watch a successful landing replay** beside the retry prompt. This opens the example flight in the same tab. A blue **REPLAY** badge stays visible in both views through touchdown. Click **Back to game** or press **G** at any point, including while paused, to start a fresh manual flight at 410 ft. This keeps your current camera and marker settings. Replay results label the flight and map separately from your own attempts.
 
 [Watch with NASA radio in the dark cockpit](https://loadkpi.github.io/contact-light/?replay=integrated) or [start in chase view](https://loadkpi.github.io/contact-light/?replay=integrated&view=chase). Click **Start replay with radio** to enable the recording. Space skips the 47-second approach and seeks to the matching radio cue. The recorded calls follow Apollo 11. There are quiet intervals and no added engine sounds. Esc pauses and V switches cameras. R restarts the full replay.
 

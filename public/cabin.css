@@ -6,7 +6,7 @@ canvas {background:black}
 canvas[data-view="chase"] + #frame,.depth .metal-frame {display:none}
 canvas[data-view="chase"]:not([data-impact]) {cursor:grab;user-select:none}
 canvas[data-view="chase"]:not([data-impact]):active {cursor:grabbing}
-canvas[data-view="chase"] ~ :is(#status,#auto,#lamp,#silent) {pointer-events:none}
+canvas[data-view="chase"] ~ :is(#status,#auto,#lamp) {pointer-events:none}
 canvas[data-view="chase"] ~ #intro {
   left:auto;right:0;border-left:1px solid #99825c;border-right:none;box-shadow:-2vw 0 5vw #0007
 }
@@ -204,13 +204,25 @@ main:has(#report:not([hidden])) #lamp[data-on="true"] {
 #report:not([hidden]) {background:linear-gradient(115deg,#1b1f20,#101415)}
 #report .columns {margin:.3em 0}
 #report th,#report td {padding:.37em .1em}
-#replayBadge {
+#startActions {display:flex;gap:.55em}
+#startActions button:first-child {flex:1}
+#startActions:has(#backToGame) button {font-size:.84em;letter-spacing:.04em;padding-inline:.55em}
+#flightNotes {
   position:absolute;top:1.2vh;left:1vw;pointer-events:none;
-  padding:.42em .72em;background:#08151ef2;border:1px solid #94dbff;
+  display:flex;align-items:center;gap:.65em
+}
+#replayBadge {
+  display:flex;align-items:center;gap:.7em;
+  padding-left:.72em;background:#08151ef2;border:1px solid #94dbff;
   color:#b5e5ff;font:bold 1.16em monospace;letter-spacing:.14em
 }
-#replayBadge:not([hidden]) + #silent {left:10vw;top:1.2vh}
-#silent {position:absolute;top:.5vh;left:1vw;background:#101314;color:#ffca89;padding:.35em .7em;font-size:.86em}
+#backToGame {
+  pointer-events:auto;white-space:nowrap;font-size:.82em;letter-spacing:.06em;
+  padding:.6em .75em;background:#102633;color:#b5e5ff;border-color:#94dbff
+}
+#backToGame:is(:hover,:focus-visible) {background:#214862;color:white}
+#backToGame kbd {border:1px solid currentColor;padding:.05em .26em;border-radius:.2em}
+#silent {background:#101314;color:#ffca89;padding:.35em .7em;font-size:.86em}
 #intro,.inboard #intro {gap:1.2vh;overflow:auto;justify-content:safe center}
 .tape text {font-size:12px}
 #keys[data-alert="true"] {font-size:.92em;letter-spacing:.045em}

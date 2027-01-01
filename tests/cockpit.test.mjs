@@ -78,7 +78,8 @@ export function harness(t,ground,automatic=false,scale=.75,approach=false,transp
   const handlers={},nodes={},audio=[];
   let frame,now=0;
   t.mock.method(performance,'now',()=>now);
-  const node=id=>nodes[id]??={querySelector:node,insertAdjacentHTML(){},setAttribute(){},style:{}};
+  const node=id=>nodes[id]??={querySelector:node,append(child){child.parentElement=this;},
+    insertAdjacentHTML(){},setAttribute(){},style:{}};
   const globals={window:{},document:{getElementById:node,querySelector:node},
     addEventListener:(type,fn)=>handlers[type]=fn,
     requestAnimationFrame:fn=>{frame=fn;},cancelAnimationFrame:()=>{frame=null;}};
@@ -759,6 +760,45 @@ test('replay stays identified after takeover and across pause and camera changes
   }
 });
 
+test('Back to game starts fresh at takeover from the briefing, playback or pause',t=>{
+  for(const [mode,stage] of [['integrated','opening'],['integrated','approach'],
+    ['integrated','paused'],['landing','manual'],['offset','paused']]) {
+    const ground=()=>0,seeks=[];
+    const radio={enabled:true,restart:s=>seeks.push(s),pause(){}};
+    const {nodes,render,key,handlers}=harness(t,ground,mode,.75,mode==='integrated',radio,true);
+    const back=nodes.backToGame;
+    if(stage==='opening') assert.equal(back.parentElement,nodes.startActions);
+    else {
+      if(mode==='integrated') nodes.button.onclick();
+      render(0);
+      render(5000);
+      assert.equal(back.parentElement,nodes.replayBadge);
+      assert.match(nodes.keys.textContent,/G Back to game/);
+      if(stage==='paused') key('Escape',5001);
+    }
+    const replay=window.flight;
+    key('KeyG',5002,true);
+    handlers.keydown({type:'keydown',code:'KeyG',ctrlKey:true});
+    handlers.keydown({type:'keydown',code:'Space',target:back});
+    assert.equal(window.flight,replay);
+    if(stage==='paused') key('KeyG',5003);
+    else back.onclick();
+    assert.equal(nodes.replayBadge.hidden,true);
+    assert.equal(nodes['#intro'].hidden,true);
+    assert.equal(window.flight.paused,false);
+    assert.equal(window.flight.view,'chase');
+    assert.deepEqual(window.flight.state,takeover(ground));
+    assert.deepEqual(window.flight.events,[]);
+    assert.equal(seeks.at(-1),47);
+    render(5010);
+    key('KeyW',5020);
+    assert.equal(window.flight.events.length,1);
+    key('KeyR',5030);
+    assert.deepEqual(window.flight.state,takeover(ground));
+    assert.deepEqual(window.flight.events,[]);
+  }
+});
+
 test('integrated landing reaches the marker through stalls, pauses and retry',t=>{
   t.mock.method(console,'table',()=>{});
   const read=name=>readFileSync(new URL('../public/assets/'+name,import.meta.url));
@@ -812,6 +852,7 @@ test('integrated landing reaches the marker through stalls, pauses and retry',t=
   assert.match(nodes['#report'].innerHTML,/BETTER THAN ARMSTRONG/);
   assert.equal(nodes.replayBadge.hidden,true);
   assert.match(nodes['#report'].innerHTML,/REPLAY/);
+  assert.equal(nodes.backToGame.parentElement,nodes.footer);
   assert.doesNotMatch(nodes['#report'].innerHTML,/Your flight|Your position/);
   key('KeyR',316000);
   assert.equal(window.flight.state.tick,-2820);

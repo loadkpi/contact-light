@@ -41,6 +41,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
   // With sound the audio device is the clock. Silent runs use RAF time.
   const sheet=cockpit && document.querySelector('#report');
   const badge=cockpit && document.getElementById('replayBadge');
+  const back=cockpit && document.getElementById('backToGame');
   const orbit=cockpit ? chaseOrbit(canvas,()=>chase && !impact && sheet.hidden,
     ()=>!ready || paused || (!!stop && !ending),draw) : null;
   let hud,taught=false;
@@ -71,6 +72,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
       if(ready) intro.hidden=true;
       status.hidden=true;
       badge.hidden=!ready || !automatic;
+      if(automatic) (ready?badge:document.getElementById('startActions')).append(back);
       sheet.hidden=true;
       sheet.innerHTML='';
       if (ready) radio?.restart(duration+offset);
@@ -134,6 +136,14 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     flight.events.push([tick,key,pressed]);
   }
   function key(e) {
+    if(cockpit && automatic && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if(e.target===back && e.code==='Space') return;
+      if(e.code==='KeyG') {
+        e.preventDefault();
+        if(e.type==='keydown' && !e.repeat && !document.hidden) playGame();
+        return;
+      }
+    }
     if(cockpit && (e.code==='KeyV'||e.code==='KeyM') && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
       if(!impact && e.type==='keydown' && !e.repeat) {
@@ -164,11 +174,24 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
       else if(ending) {
         if(!impact || elapsed>=skipImpact) results();
       } else if(flight.state.result && e.timeStamp>=retryAt) {
-        automatic=false;
-        begin(false);
+        playGame();
       }
     } else if(!paused && !stop) change(e.code,e.type==='keydown',e.timeStamp);
   }
+  function playGame() {
+    if(loading) return;
+    if(automatic) {
+      cancelAnimationFrame(raf);
+      automatic=false;
+      if(window.history) {
+        const url=new URL(window.location.href);
+        url.searchParams.delete('replay');
+        window.history.replaceState(window.history.state,'',url);
+      }
+    }
+    begin(false);
+  }
+  if(cockpit) back.onclick=playGame;
   function begin(fromStart) {
     if(loading) return;
     function enter() {
@@ -216,6 +239,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     const s=flight.state;
     badge.hidden=true;
     sheet.innerHTML=report(s,firstLesson(s.result),!!automatic);
+    if(automatic) sheet.querySelector('footer').append(back);
     sheet.hidden=false;
     // A Space press meant for "See results" can arrive after an automatic transition.
     const delay=1000;
@@ -331,7 +355,7 @@ export function fly(canvas,renderer,scene,ground,automatic,scale=1,cockpit=false
     renderer.render(scene,camera);
     if(cockpit) {
       const reading=instruments(s,surface);
-      const replayKeys='V View　 M Marker　 Esc Pause　 R Restart replay'+(chase?'　 Drag to look around':'');
+      const replayKeys='V View　 M Marker　 Esc Pause　 R Restart replay　 G Back to game'+(chase?'　 Drag to look around':'');
       if(s.tick<0) {
         reading.edge='';
         reading.message=automatic?replayKeys:guidanceText(duration+s.tick/hz);
